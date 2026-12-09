@@ -8,11 +8,11 @@ Imports System.Runtime.InteropServices
 
 ' Revisar los valores de los atributos del ensamblado
 
-<Assembly: AssemblyTitle("AAP Test")> 
-<Assembly: AssemblyDescription("")> 
-<Assembly: AssemblyCompany("Hewlett-Packard")> 
-<Assembly: AssemblyProduct("AAP Test")> 
-<Assembly: AssemblyCopyright("Copyright © Hewlett-Packard 2011")> 
+<Assembly: AssemblyTitle("RF Analyzer")>
+<Assembly: AssemblyDescription("Desktop user interface for the RF Analyzer hardware")>
+<Assembly: AssemblyCompany("")>
+<Assembly: AssemblyProduct("RF Analyzer")>
+<Assembly: AssemblyCopyright("")>
 <Assembly: AssemblyTrademark("")> 
 
 <Assembly: ComVisible(False)>

@@ -2,6 +2,10 @@
 *.ccspjt
 build*/
 debug*/
+dist/
+**/dist/
+.audit-build/
+.dotnet-cli/
 **/nbproject/*
 !**/nbproject/configurations.xml
 !**/nbproject/project.properties
@@ -36,7 +40,22 @@ x64/
 x86/
 bld/
 [Oo]bj/
+[Bb]in/
 [Ll]og/
+
+# Local EAGLE project/session state and obsolete autorouter reports
+*.epf
+*.pro
+
+# CCS compiler and IDE-generated artifacts
+*.cof
+*.err
+*.lst
+*.mcs
+*.mcw
+*.sta
+*.sym
+*.tre
 
 # Visual Studio 2015/2017 cache/options directory
 .vs/

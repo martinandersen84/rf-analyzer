@@ -7,28 +7,24 @@ void main() {
 		
 		/* envia por SERIAL la informacion recibida por RF */
 		if(DataReady() == TRUE){	//comprueba si la trama esta completa
-			RFMantenido = TRUE;
+			TiempoEntreRecepciones = GetAndRestartInterFrameTime();
 			
-			TiempoEntreRecepciones = ((int32)VueltasTimer2 * 256) + get_timer2();
-			VueltasTimer2 = 0;
-			set_timer2(0);
-			
-			//RecibAnteriorAnterior.Completo = RecibAnterior.Completo;
-			//RecibAnterior.Completo = Recibido.Completo;
 			Recibido.Completo = rfBuffer.Completo;
-				
-			//if((RecibAnteriorAnterior.Completo == RecibAnterior.Completo) && (RecibAnterior.Completo == Recibido.Completo)){
-			//if(RecibAnterior.Completo == Recibido.Completo){
-				RF2TTL();
-			//}
+
+			RF2TTL();
+
+			//LED SIG on while frames keep arriving; Timer2 turns it off.
+			disable_interrupts(INT_TIMER2);
+			LedHoldTicks = LED_HOLD_TICKS;
+			flagLedRx = TRUE;
+			enable_interrupts(INT_TIMER2);
 		}
-		
+
 		/* envia por RF la informacion recibida por SERIAL */
 		if(flagRecepcionOK == TRUE){
-			flagRecepcionOK = FALSE;
 			TTL2RF();
 		}
-		
-		LED = RFmantenido;
+
+		LED = flagLedRx;
 	}while(TRUE);
 }

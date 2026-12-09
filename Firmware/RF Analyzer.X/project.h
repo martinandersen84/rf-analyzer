@@ -29,28 +29,68 @@
 #define HEADER1			0xFF
 #define HEADER2			0x55
 
+//Legacy-compatible discovery request: FF 55 52 46 41 00 00 ("RFA").
+#define DEVICE_ID_HI		0x52
+#define DEVICE_ID_MI		0x46
+#define DEVICE_ID_LO		0x41
+#define SERIAL_PROTOCOL_VERSION	1
+#define CAP_RF_RX_TX		0x01	//bit 0: RF receive and transmit
+#define CAP_TX_ACK			0x02	//bit 1: replies to every TX command with a TX ack frame
+#define CAP_FREE_TIMING		0x04	//bit 2: accepts any frame time in TX_FRAME_MS_MIN..TX_FRAME_MS_MAX
+#define DEVICE_CAPABILITIES	(CAP_RF_RX_TX | CAP_TX_ACK | CAP_FREE_TIMING)
+
+//TX ack (13 bytes): FF 55 52 46 41 54 58 frame_ms reps Hi Mi Lo status
+//An RX report can never carry these bytes: they would mean a ~1400 s frame.
+#define TX_ACK_MARKER_1		0x54	//'T'
+#define TX_ACK_MARKER_2		0x58	//'X'
+#define TX_STATUS_OK		0x00	//transmitted
+#define TX_STATUS_REJECTED	0x01	//invalid frame time or zero repetitions; nothing transmitted
+
+//Frame times 16/32/48/64 use the calibrated rf_library routines; any other
+//value in this range uses TX_FreeTiming() in funciones.c.
+#define TX_FRAME_MS_MIN		10
+#define TX_FRAME_MS_MAX		100
+
 #define ENCENDIDO		TRUE
 #define APAGADO			FALSE
 
 #define TX_BUFF_LEN		13
 #define RX_BUFF_LEN		7
 
+//Timer2 runs at 2us/tick and interrupts every 512us (prescaler 16, PR2 255).
+#define TIMER2_TICK_US		2
+#define TIMER2_OVERFLOW_US	512
+#bit TIMER2_ON = getenv("bit:TMR2ON")
+
+//LED SIG stays on while valid frames keep arriving (button held), and turns
+//off this long after the last one. Same value as the library's default
+//RF_MANTENIDO_TIME_OUT, but measured from the last valid frame.
+#define LED_HOLD_MS			200
+#define LED_HOLD_TICKS		((LED_HOLD_MS * 1000) / TIMER2_OVERFLOW_US)
+
+//A partial serial command is discarded after this much silence (~20 ms), so a
+//lost byte cannot shift the next command.
+#define UART_IDLE_TIMEOUT_TICKS	40
+
 //config comunicacion
 //#use rs232(baud=115200, UART1)
-#use rs232(baud=250000, xmit=P_TX_TTL, rcv=P_RX_TTL, DISABLE_INTS)
+#use rs232(baud=250000, xmit=P_TX_TTL, rcv=P_RX_TTL, ERRORS)
 
-int1 flagRecepcionOK = FALSE;
-int16 VueltasTimer2 = 0;
+volatile int1 flagRecepcionOK = FALSE;
+volatile int32 VueltasTimer2 = 0;
+volatile int16 LedHoldTicks = 0;		//counts down in the Timer2 ISR
+volatile int1 flagLedRx = FALSE;		//TRUE while LedHoldTicks has not expired
+volatile int8 UartIdleTicks = 0;		//Timer2 overflows since the last UART byte
 int32 TiempoEntreRecepciones = 0;
+int1 HasPreviousRFFrame = FALSE;
 
 char RxBuff[RX_BUFF_LEN];
+int8 RxIndex = 0;
 
 #include "rf_library/rf_remotes.h"
 #include "rf_library/rf_rx.c"
 #include "rf_library/rf_tx.c"
 
-rfRemote RecibAnteriorAnterior;
-rfRemote RecibAnterior;	//direccion rf recibida
 rfRemote Recibido;		//direccion rf recibida
 rfRemote Transmision;	//direccion RF a enviar
 

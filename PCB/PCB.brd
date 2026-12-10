@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!DOCTYPE eagle SYSTEM "eagle.dtd">
-<eagle version="6.5.0">
+<eagle version="9.5.1">
 <drawing>
 <settings>
 <setting alwaysvectorfont="no"/>
+<setting keepoldvectorfont="yes"/>
 <setting verticaltext="up"/>
 </settings>
-<grid distance="0.254" unitdist="mm" unit="mm" style="lines" multiple="1" display="no" altdistance="5" altunitdist="mil" altunit="mil"/>
+<grid distance="0.254" unitdist="mm" unit="mm" style="lines" multiple="1" display="yes" altdistance="5" altunitdist="mil" altunit="mil"/>
 <layers>
 <layer number="1" name="Top" color="4" fill="1" visible="yes" active="yes"/>
 <layer number="2" name="Route2" color="1" fill="3" visible="no" active="no"/>
@@ -29,15 +30,15 @@
 <layer number="19" name="Unrouted" color="6" fill="1" visible="yes" active="yes"/>
 <layer number="20" name="Dimension" color="15" fill="1" visible="yes" active="yes"/>
 <layer number="21" name="tPlace" color="7" fill="1" visible="yes" active="yes"/>
-<layer number="22" name="bPlace" color="7" fill="1" visible="no" active="yes"/>
+<layer number="22" name="bPlace" color="7" fill="1" visible="yes" active="yes"/>
 <layer number="23" name="tOrigins" color="15" fill="1" visible="yes" active="yes"/>
-<layer number="24" name="bOrigins" color="15" fill="1" visible="no" active="yes"/>
+<layer number="24" name="bOrigins" color="15" fill="1" visible="yes" active="yes"/>
 <layer number="25" name="tNames" color="7" fill="1" visible="no" active="yes"/>
 <layer number="26" name="bNames" color="7" fill="1" visible="no" active="yes"/>
 <layer number="27" name="tValues" color="7" fill="1" visible="yes" active="yes"/>
-<layer number="28" name="bValues" color="7" fill="1" visible="no" active="yes"/>
-<layer number="29" name="tStop" color="7" fill="3" visible="no" active="yes"/>
-<layer number="30" name="bStop" color="7" fill="6" visible="no" active="yes"/>
+<layer number="28" name="bValues" color="7" fill="1" visible="yes" active="yes"/>
+<layer number="29" name="tStop" color="7" fill="3" visible="yes" active="yes"/>
+<layer number="30" name="bStop" color="7" fill="6" visible="yes" active="yes"/>
 <layer number="31" name="tCream" color="7" fill="4" visible="no" active="yes"/>
 <layer number="32" name="bCream" color="7" fill="5" visible="no" active="yes"/>
 <layer number="33" name="tFinish" color="6" fill="3" visible="no" active="yes"/>
@@ -46,14 +47,14 @@
 <layer number="36" name="bGlue" color="7" fill="5" visible="no" active="yes"/>
 <layer number="37" name="tTest" color="7" fill="1" visible="no" active="yes"/>
 <layer number="38" name="bTest" color="7" fill="1" visible="no" active="yes"/>
-<layer number="39" name="tKeepout" color="4" fill="11" visible="no" active="yes"/>
-<layer number="40" name="bKeepout" color="1" fill="11" visible="no" active="yes"/>
+<layer number="39" name="tKeepout" color="4" fill="11" visible="yes" active="yes"/>
+<layer number="40" name="bKeepout" color="1" fill="11" visible="yes" active="yes"/>
 <layer number="41" name="tRestrict" color="4" fill="10" visible="no" active="yes"/>
 <layer number="42" name="bRestrict" color="1" fill="10" visible="no" active="yes"/>
 <layer number="43" name="vRestrict" color="2" fill="10" visible="no" active="yes"/>
-<layer number="44" name="Drills" color="7" fill="1" visible="no" active="yes"/>
-<layer number="45" name="Holes" color="7" fill="1" visible="no" active="yes"/>
-<layer number="46" name="Milling" color="3" fill="1" visible="no" active="yes"/>
+<layer number="44" name="Drills" color="7" fill="1" visible="yes" active="yes"/>
+<layer number="45" name="Holes" color="7" fill="1" visible="yes" active="yes"/>
+<layer number="46" name="Milling" color="3" fill="1" visible="yes" active="yes"/>
 <layer number="47" name="Measures" color="7" fill="1" visible="no" active="yes"/>
 <layer number="48" name="Document" color="7" fill="1" visible="no" active="yes"/>
 <layer number="49" name="Reference" color="7" fill="1" visible="no" active="yes"/>
@@ -63,6 +64,10 @@
 <layer number="53" name="tGND_GNDA" color="7" fill="9" visible="no" active="no"/>
 <layer number="54" name="bGND_GNDA" color="1" fill="9" visible="no" active="no"/>
 <layer number="56" name="wert" color="7" fill="1" visible="no" active="yes"/>
+<layer number="57" name="tCAD" color="7" fill="1" visible="no" active="no"/>
+<layer number="59" name="tCarbon" color="7" fill="1" visible="no" active="no"/>
+<layer number="60" name="bCarbon" color="7" fill="1" visible="no" active="no"/>
+<layer number="90" name="Modules" color="5" fill="1" visible="no" active="no"/>
 <layer number="91" name="Nets" color="2" fill="1" visible="no" active="no"/>
 <layer number="92" name="Busses" color="1" fill="1" visible="no" active="no"/>
 <layer number="93" name="Pins" color="2" fill="1" visible="no" active="no"/>
@@ -71,6 +76,7 @@
 <layer number="96" name="Values" color="7" fill="1" visible="no" active="no"/>
 <layer number="97" name="Info" color="7" fill="1" visible="no" active="no"/>
 <layer number="98" name="Guide" color="6" fill="1" visible="no" active="no"/>
+<layer number="99" name="SpiceOrder" color="7" fill="1" visible="no" active="no"/>
 <layer number="100" name="Muster" color="7" fill="1" visible="no" active="no"/>
 <layer number="101" name="Patch_Top" color="12" fill="4" visible="no" active="yes"/>
 <layer number="102" name="Vscore" color="7" fill="1" visible="no" active="yes"/>
@@ -81,12 +87,36 @@
 <layer number="107" name="Crop" color="7" fill="1" visible="no" active="yes"/>
 <layer number="108" name="tplace-old" color="10" fill="1" visible="no" active="yes"/>
 <layer number="109" name="ref-old" color="11" fill="1" visible="no" active="yes"/>
+<layer number="110" name="fp0" color="7" fill="1" visible="no" active="yes"/>
+<layer number="111" name="LPC17xx" color="7" fill="1" visible="no" active="yes"/>
+<layer number="112" name="tSilk" color="7" fill="1" visible="no" active="yes"/>
+<layer number="113" name="IDFDebug" color="4" fill="1" visible="no" active="yes"/>
+<layer number="114" name="Badge_Outline" color="7" fill="1" visible="no" active="yes"/>
+<layer number="115" name="ReferenceISLANDS" color="7" fill="1" visible="no" active="yes"/>
 <layer number="116" name="Patch_BOT" color="9" fill="4" visible="no" active="yes"/>
+<layer number="117" name="BACKMAAT1" color="7" fill="1" visible="no" active="yes"/>
+<layer number="118" name="Rect_Pads" color="7" fill="1" visible="no" active="yes"/>
+<layer number="119" name="KAP_TEKEN" color="7" fill="1" visible="no" active="yes"/>
+<layer number="120" name="KAP_MAAT1" color="7" fill="1" visible="no" active="yes"/>
 <layer number="121" name="_tsilk" color="7" fill="1" visible="no" active="yes"/>
 <layer number="122" name="_bsilk" color="7" fill="1" visible="no" active="yes"/>
+<layer number="123" name="tTestmark" color="7" fill="1" visible="no" active="yes"/>
+<layer number="124" name="bTestmark" color="7" fill="1" visible="no" active="yes"/>
 <layer number="125" name="_tNames" color="7" fill="1" visible="no" active="yes"/>
+<layer number="126" name="_bNames" color="7" fill="1" visible="no" active="yes"/>
+<layer number="127" name="_tValues" color="7" fill="1" visible="no" active="yes"/>
+<layer number="128" name="_bValues" color="7" fill="1" visible="no" active="yes"/>
+<layer number="129" name="Mask" color="7" fill="1" visible="no" active="yes"/>
+<layer number="130" name="SMDSTROOK" color="7" fill="1" visible="no" active="yes"/>
+<layer number="131" name="tAdjust" color="7" fill="1" visible="no" active="yes"/>
+<layer number="132" name="bAdjust" color="7" fill="1" visible="no" active="yes"/>
 <layer number="144" name="Drill_legend" color="7" fill="1" visible="no" active="yes"/>
+<layer number="150" name="Notes" color="7" fill="1" visible="no" active="yes"/>
 <layer number="151" name="HeatSink" color="7" fill="1" visible="no" active="yes"/>
+<layer number="152" name="_bDocu" color="7" fill="1" visible="no" active="yes"/>
+<layer number="153" name="FabDoc1" color="7" fill="1" visible="no" active="yes"/>
+<layer number="154" name="FabDoc2" color="7" fill="1" visible="no" active="yes"/>
+<layer number="155" name="FabDoc3" color="7" fill="1" visible="no" active="yes"/>
 <layer number="199" name="Contour" color="7" fill="1" visible="no" active="yes"/>
 <layer number="200" name="200bmp" color="1" fill="10" visible="no" active="no"/>
 <layer number="201" name="201bmp" color="2" fill="1" visible="no" active="no"/>
@@ -113,55 +143,52 @@
 <layer number="222" name="222bmp" color="23" fill="1" visible="no" active="no"/>
 <layer number="223" name="223bmp" color="24" fill="1" visible="no" active="no"/>
 <layer number="224" name="224bmp" color="25" fill="1" visible="no" active="no"/>
+<layer number="225" name="225bmp" color="7" fill="1" visible="no" active="yes"/>
+<layer number="226" name="226bmp" color="7" fill="1" visible="no" active="yes"/>
+<layer number="227" name="227bmp" color="7" fill="1" visible="no" active="yes"/>
+<layer number="228" name="228bmp" color="7" fill="1" visible="no" active="yes"/>
+<layer number="229" name="229bmp" color="7" fill="1" visible="no" active="yes"/>
+<layer number="230" name="230bmp" color="7" fill="1" visible="no" active="yes"/>
+<layer number="231" name="231bmp" color="7" fill="1" visible="no" active="yes"/>
+<layer number="232" name="Eagle3D_PG2" color="7" fill="1" visible="no" active="yes"/>
+<layer number="233" name="Eagle3D_PG3" color="7" fill="1" visible="no" active="yes"/>
+<layer number="248" name="Housing" color="7" fill="1" visible="no" active="yes"/>
+<layer number="249" name="Edge" color="7" fill="1" visible="no" active="yes"/>
 <layer number="250" name="Descript" color="3" fill="1" visible="no" active="no"/>
 <layer number="251" name="SMDround" color="12" fill="11" visible="no" active="no"/>
 <layer number="254" name="cooling" color="7" fill="1" visible="no" active="yes"/>
+<layer number="255" name="routoute" color="7" fill="1" visible="no" active="yes"/>
 </layers>
 <board>
 <plain>
-<wire x1="44.958" y1="1.27" x2="43.688" y2="0" width="0" layer="20" curve="-90"/>
-<wire x1="43.688" y1="0" x2="2.286" y2="0" width="0" layer="20"/>
-<wire x1="2.286" y1="0" x2="1.016" y2="1.27" width="0" layer="20" curve="-90"/>
-<wire x1="1.016" y1="1.27" x2="1.016" y2="15.494" width="0" layer="20"/>
-<wire x1="43.688" y1="16.764" x2="43.942" y2="16.764" width="0" layer="20"/>
-<wire x1="43.942" y1="16.764" x2="44.958" y2="15.748" width="0" layer="20" curve="-90"/>
-<wire x1="44.958" y1="15.748" x2="44.958" y2="1.27" width="0" layer="20"/>
-<text x="37.084" y="5.842" size="1.27" layer="28" font="vector" ratio="15" rot="MR0">ideaalab.com</text>
-<wire x1="1.016" y1="15.494" x2="2.286" y2="16.764" width="0" layer="20" curve="-90"/>
-<wire x1="2.286" y1="16.764" x2="43.688" y2="16.764" width="0" layer="20"/>
-<text x="43.18" y="9.652" size="1.016" layer="27" ratio="15" rot="SR270">USB</text>
-<text x="5.842" y="12.192" size="0.8128" layer="27" font="vector" ratio="15" rot="SR270">GND</text>
-<text x="13.462" y="12.192" size="0.8128" layer="27" font="vector" ratio="15" rot="SR270">GND</text>
-<text x="13.462" y="6.35" size="0.8128" layer="27" font="vector" ratio="15" rot="SR270">GND</text>
-<text x="5.842" y="6.35" size="0.8128" layer="27" font="vector" ratio="15" rot="SR270">GND</text>
-<text x="3.302" y="12.192" size="0.8128" layer="27" font="vector" ratio="15" rot="SR270">5v</text>
-<text x="10.922" y="12.192" size="0.8128" layer="27" font="vector" ratio="15" rot="SR270">5v</text>
-<text x="10.922" y="5.588" size="0.8128" layer="27" font="vector" ratio="15" rot="SR270">5v</text>
-<text x="3.302" y="5.588" size="0.8128" layer="27" font="vector" ratio="15" rot="SR270">5v</text>
-<text x="8.128" y="12.446" size="1.016" layer="27" font="vector" ratio="15" rot="SR270">TX</text>
-<text x="8.128" y="5.842" size="1.016" layer="27" font="vector" ratio="15" rot="SR270">RX</text>
-<text x="36.83" y="9.652" size="1.27" layer="28" font="vector" ratio="15" rot="MR0">RF Analyzer</text>
-<text x="37.084" y="1.27" size="0.8128" layer="28" font="vector" ratio="15" rot="MR0">Rev 1.1</text>
+<wire x1="37.846" y1="1.27" x2="36.576" y2="0" width="0" layer="20" curve="-90"/>
+<wire x1="36.576" y1="0" x2="1.27" y2="0" width="0" layer="20"/>
+<wire x1="1.27" y1="0" x2="0" y2="1.27" width="0" layer="20" curve="-90"/>
+<wire x1="0" y1="1.27" x2="0" y2="15.494" width="0" layer="20"/>
+<wire x1="36.576" y1="16.764" x2="36.83" y2="16.764" width="0" layer="20"/>
+<wire x1="36.83" y1="16.764" x2="37.846" y2="15.748" width="0" layer="20" curve="-90"/>
+<wire x1="37.846" y1="15.748" x2="37.846" y2="1.27" width="0" layer="20"/>
+<text x="17.78" y="0.508" size="1.27" layer="28" font="vector" ratio="15" rot="MR0">ideaalab.com</text>
+<wire x1="0" y1="15.494" x2="1.27" y2="16.764" width="0" layer="20" curve="-90"/>
+<wire x1="1.27" y1="16.764" x2="36.576" y2="16.764" width="0" layer="20"/>
+<text x="36.068" y="9.652" size="1.016" layer="27" ratio="15" rot="SR270">USB</text>
+<text x="13.716" y="10.414" size="1.016" layer="28" font="vector" ratio="15" rot="SMR0">GND</text>
+<text x="10.922" y="5.334" size="1.016" layer="27" font="vector" ratio="15" rot="SR0">GND</text>
+<text x="13.716" y="5.334" size="1.016" layer="28" font="vector" ratio="15" rot="SMR0">5v</text>
+<text x="10.922" y="10.414" size="1.016" layer="27" font="vector" ratio="15" rot="SR0">5v</text>
+<text x="13.716" y="7.874" size="1.016" layer="28" font="vector" ratio="15" rot="SMR0">TX</text>
+<text x="10.922" y="7.874" size="1.016" layer="27" font="vector" ratio="15" rot="SR0">RX</text>
+<text x="26.924" y="14.732" size="1.27" layer="28" font="vector" ratio="15" rot="MR0">RF Analyzer</text>
+<text x="33.02" y="0.508" size="0.8128" layer="28" font="vector" ratio="15" rot="MR0">Rev 1.2</text>
+<dimension x1="0" y1="15.494" x2="37.846" y2="15.748" x3="18.923" y3="19.05" textsize="1.016" textratio="15" layer="47" dtype="horizontal" visible="yes"/>
+<dimension x1="1.27" y1="16.764" x2="1.27" y2="0" x3="-2.286" y3="8.382" textsize="1.016" textratio="15" layer="47" dtype="vertical" visible="yes"/>
+<text x="9.652" y="15.494" size="0.8128" layer="28" font="vector" ratio="15" rot="MR0">JLCJLCJLCJLC</text>
+<hole x="3.81" y="8.382" drill="1.152"/>
+<hole x="34.798" y="8.382" drill="1.152"/>
 </plain>
 <libraries>
 <library name="Marttyn">
 <packages>
-<package name="0805">
-<description>&lt;b&gt;Ceramic Chip Capacitor KEMET 0805 reflow solder&lt;/b&gt;&lt;p&gt;
-Metric Code Size 2012</description>
-<wire x1="-1.973" y1="0.983" x2="1.973" y2="0.983" width="0.0508" layer="39"/>
-<wire x1="1.973" y1="-0.983" x2="-1.973" y2="-0.983" width="0.0508" layer="39"/>
-<wire x1="-1.973" y1="-0.983" x2="-1.973" y2="0.983" width="0.0508" layer="39"/>
-<wire x1="-0.381" y1="0.66" x2="0.381" y2="0.66" width="0.1016" layer="51"/>
-<wire x1="-0.356" y1="-0.66" x2="0.381" y2="-0.66" width="0.1016" layer="51"/>
-<wire x1="1.973" y1="0.983" x2="1.973" y2="-0.983" width="0.0508" layer="39"/>
-<smd name="1" x="-1.0508" y="0" dx="1.27" dy="1.524" layer="1"/>
-<smd name="2" x="1.0508" y="0" dx="1.27" dy="1.524" layer="1"/>
-<text x="-1.905" y="1.27" size="0.8128" layer="25" font="vector" ratio="15">&gt;NAME</text>
-<text x="-1.905" y="-2.54" size="0.8128" layer="27" font="vector" ratio="15">&gt;VALUE</text>
-<rectangle x1="-1.0922" y1="-0.7239" x2="-0.3421" y2="0.7262" layer="51"/>
-<rectangle x1="0.3556" y1="-0.7239" x2="1.1057" y2="0.7262" layer="51"/>
-</package>
 <package name="DFN8-3X3">
 <wire x1="-1.55" y1="-1.55" x2="-1.55" y2="-1.3716" width="0.127" layer="21"/>
 <wire x1="-1.55" y1="1.3716" x2="-1.55" y2="1.55" width="0.127" layer="21"/>
@@ -196,62 +223,6 @@ Metric Code Size 2012</description>
 <pad name="VPP" x="-4" y="0" drill="0.4" shape="square"/>
 <pad name="DAT" x="2" y="0" drill="0.4"/>
 <pad name="CLK" x="4" y="0" drill="0.4"/>
-</package>
-<package name="PINHEAD-FEM-5H-LOCK">
-<text x="-6.35" y="-2.54" size="1.27" layer="25" font="vector" ratio="15">&gt;NAME</text>
-<text x="-4.572" y="2.032" size="1.27" layer="27" font="vector" ratio="15" rot="R90">&gt;VALUE</text>
-<text x="3.175" y="2.54" size="1.27" layer="51" font="vector" ratio="15" rot="R90">4</text>
-<text x="5.715" y="2.54" size="1.27" layer="51" font="vector" ratio="15" rot="R90">5</text>
-<pad name="1" x="-5.08" y="0.254" drill="1.016" diameter="1.8796" rot="R90"/>
-<pad name="2" x="-2.54" y="-0.254" drill="1.016" diameter="1.8796" rot="R90"/>
-<pad name="3" x="0" y="0.254" drill="1.016" diameter="1.8796" rot="R90"/>
-<pad name="4" x="2.54" y="-0.254" drill="1.016" diameter="1.8796" rot="R90"/>
-<pad name="5" x="5.08" y="0.254" drill="1.016" diameter="1.8796" rot="R90"/>
-<rectangle x1="-5.3975" y1="-0.1905" x2="-4.7625" y2="0.1905" layer="51"/>
-<rectangle x1="-2.8575" y1="-0.1905" x2="-2.2225" y2="0.1905" layer="51"/>
-<rectangle x1="-0.3175" y1="-0.1905" x2="0.3175" y2="0.1905" layer="51"/>
-<rectangle x1="2.2225" y1="-0.1905" x2="2.8575" y2="0.1905" layer="51"/>
-<rectangle x1="4.7625" y1="-0.1905" x2="5.3975" y2="0.1905" layer="51"/>
-<wire x1="-6.35" y1="1.66" x2="-6.35" y2="10.16" width="0.1524" layer="51"/>
-<wire x1="-6.35" y1="10.16" x2="-3.81" y2="10.16" width="0.1524" layer="51"/>
-<wire x1="-3.81" y1="10.16" x2="-1.27" y2="10.16" width="0.1524" layer="51"/>
-<wire x1="-1.27" y1="10.16" x2="1.27" y2="10.16" width="0.1524" layer="51"/>
-<wire x1="-6.35" y1="1.66" x2="-3.81" y2="1.66" width="0.1524" layer="51"/>
-<wire x1="-3.81" y1="1.66" x2="-1.27" y2="1.66" width="0.1524" layer="51"/>
-<wire x1="-1.27" y1="1.66" x2="1.27" y2="1.66" width="0.1524" layer="51"/>
-<wire x1="-1.27" y1="10.16" x2="-1.27" y2="1.66" width="0.1524" layer="51"/>
-<wire x1="-3.81" y1="10.16" x2="-3.81" y2="1.66" width="0.1524" layer="51"/>
-<wire x1="1.27" y1="10.16" x2="1.27" y2="1.66" width="0.1524" layer="51"/>
-<text x="-1.905" y="2.54" size="1.27" layer="51" font="vector" ratio="15" rot="R90">2</text>
-<text x="0.635" y="2.54" size="1.27" layer="51" font="vector" ratio="15" rot="R90">3</text>
-<wire x1="3.81" y1="10.16" x2="3.81" y2="1.66" width="0.1524" layer="51"/>
-<wire x1="6.35" y1="10.16" x2="6.35" y2="1.66" width="0.1524" layer="51"/>
-<wire x1="1.27" y1="10.16" x2="3.81" y2="10.16" width="0.1524" layer="51"/>
-<wire x1="3.81" y1="10.16" x2="6.35" y2="10.16" width="0.1524" layer="51"/>
-<wire x1="1.27" y1="1.66" x2="3.81" y2="1.66" width="0.1524" layer="51"/>
-<wire x1="3.81" y1="1.66" x2="6.35" y2="1.66" width="0.1524" layer="51"/>
-</package>
-<package name="TACT-SMD-3X6">
-<wire x1="-3" y1="1.8" x2="3" y2="1.8" width="0.127" layer="21"/>
-<wire x1="3" y1="-1.8" x2="-3" y2="-1.8" width="0.127" layer="21"/>
-<wire x1="-1.3" y1="0.65" x2="1.3" y2="0.65" width="0.127" layer="21"/>
-<wire x1="1.3" y1="0.65" x2="1.3" y2="-0.65" width="0.127" layer="21"/>
-<wire x1="1.3" y1="-0.65" x2="-1.3" y2="-0.65" width="0.127" layer="21"/>
-<wire x1="-1.3" y1="-0.65" x2="-1.3" y2="0.65" width="0.127" layer="21"/>
-<wire x1="3" y1="0.3" x2="4" y2="0.3" width="0.127" layer="51"/>
-<wire x1="4" y1="0.3" x2="4" y2="-0.3" width="0.127" layer="51"/>
-<wire x1="4" y1="-0.3" x2="3" y2="-0.3" width="0.127" layer="51"/>
-<wire x1="-3" y1="0.3" x2="-4" y2="0.3" width="0.127" layer="51"/>
-<wire x1="-4" y1="0.3" x2="-4" y2="-0.3" width="0.127" layer="51"/>
-<wire x1="-4" y1="-0.3" x2="-3" y2="-0.3" width="0.127" layer="51"/>
-<smd name="P$1" x="-3.8" y="0" dx="1.9304" dy="0.9652" layer="1"/>
-<smd name="P$2" x="3.8" y="0" dx="1.9304" dy="0.9652" layer="1"/>
-<text x="-2.54" y="2.54" size="1.016" layer="25" font="vector" ratio="15">&gt;NAME</text>
-<text x="-2.54" y="-3.175" size="1.016" layer="27" font="vector" ratio="15">&gt;VALUE</text>
-<wire x1="-3" y1="-1.8" x2="-3" y2="-0.762" width="0.127" layer="21"/>
-<wire x1="-3" y1="1.8" x2="-3" y2="0.762" width="0.127" layer="21"/>
-<wire x1="3" y1="1.8" x2="3" y2="0.762" width="0.127" layer="21"/>
-<wire x1="3" y1="-0.762" x2="3" y2="-1.8" width="0.127" layer="21"/>
 </package>
 <package name="BOMBILLA8MM-SILKSCREEN">
 <rectangle x1="0.2361" y1="-5.0915" x2="0.4436" y2="-5.0685" layer="21"/>
@@ -1113,845 +1084,6 @@ Metric Code Size 2012</description>
 <rectangle x1="0.6742" y1="4.6837" x2="2.1266" y2="4.7068" layer="21"/>
 <rectangle x1="0.9047" y1="4.7068" x2="1.9191" y2="4.7298" layer="21"/>
 </package>
-<package name="IDEAALAB10MM-SILKSCREEN">
-<rectangle x1="8.1861" y1="-0.010590625" x2="8.3979" y2="0.010590625" layer="21"/>
-<rectangle x1="9.4145" y1="-0.010590625" x2="9.6263" y2="0.010590625" layer="21"/>
-<rectangle x1="7.0847" y1="0.010590625" x2="7.6778" y2="0.03176875" layer="21"/>
-<rectangle x1="8.1225" y1="0.010590625" x2="8.4614" y2="0.03176875" layer="21"/>
-<rectangle x1="8.652" y1="0.010590625" x2="8.7791" y2="0.03176875" layer="21"/>
-<rectangle x1="9.0333" y1="0.010590625" x2="9.1604" y2="0.03176875" layer="21"/>
-<rectangle x1="9.351" y1="0.010590625" x2="9.6898" y2="0.03176875" layer="21"/>
-<rectangle x1="7.0847" y1="0.03176875" x2="7.6778" y2="0.05295" layer="21"/>
-<rectangle x1="8.0802" y1="0.03176875" x2="8.5038" y2="0.05295" layer="21"/>
-<rectangle x1="8.652" y1="0.03176875" x2="8.7791" y2="0.05295" layer="21"/>
-<rectangle x1="9.0333" y1="0.03176875" x2="9.1604" y2="0.05295" layer="21"/>
-<rectangle x1="9.3086" y1="0.03176875" x2="9.7322" y2="0.05295" layer="21"/>
-<rectangle x1="7.0847" y1="0.05295" x2="7.6778" y2="0.07413125" layer="21"/>
-<rectangle x1="8.0378" y1="0.05295" x2="8.5461" y2="0.07413125" layer="21"/>
-<rectangle x1="8.652" y1="0.05295" x2="8.7791" y2="0.07413125" layer="21"/>
-<rectangle x1="9.0333" y1="0.05295" x2="9.1604" y2="0.07413125" layer="21"/>
-<rectangle x1="9.2663" y1="0.05295" x2="9.7746" y2="0.07413125" layer="21"/>
-<rectangle x1="7.0847" y1="0.07413125" x2="7.6778" y2="0.095309375" layer="21"/>
-<rectangle x1="8.0166" y1="0.07413125" x2="8.5673" y2="0.095309375" layer="21"/>
-<rectangle x1="8.652" y1="0.07413125" x2="8.7791" y2="0.095309375" layer="21"/>
-<rectangle x1="9.0333" y1="0.07413125" x2="9.1604" y2="0.095309375" layer="21"/>
-<rectangle x1="9.2451" y1="0.07413125" x2="9.7957" y2="0.095309375" layer="21"/>
-<rectangle x1="7.0847" y1="0.095309375" x2="7.6778" y2="0.116490625" layer="21"/>
-<rectangle x1="7.9954" y1="0.095309375" x2="8.2284" y2="0.116490625" layer="21"/>
-<rectangle x1="8.3767" y1="0.095309375" x2="8.5885" y2="0.116490625" layer="21"/>
-<rectangle x1="8.652" y1="0.095309375" x2="8.7791" y2="0.116490625" layer="21"/>
-<rectangle x1="9.0333" y1="0.095309375" x2="9.1604" y2="0.116490625" layer="21"/>
-<rectangle x1="9.2239" y1="0.095309375" x2="9.4145" y2="0.116490625" layer="21"/>
-<rectangle x1="9.6051" y1="0.095309375" x2="9.8169" y2="0.116490625" layer="21"/>
-<rectangle x1="7.0847" y1="0.116490625" x2="7.2118" y2="0.13766875" layer="21"/>
-<rectangle x1="7.9531" y1="0.116490625" x2="8.1649" y2="0.13766875" layer="21"/>
-<rectangle x1="8.4402" y1="0.116490625" x2="8.6097" y2="0.13766875" layer="21"/>
-<rectangle x1="8.652" y1="0.116490625" x2="8.7791" y2="0.13766875" layer="21"/>
-<rectangle x1="9.0333" y1="0.116490625" x2="9.1604" y2="0.13766875" layer="21"/>
-<rectangle x1="9.2027" y1="0.116490625" x2="9.3721" y2="0.13766875" layer="21"/>
-<rectangle x1="9.6475" y1="0.116490625" x2="9.8381" y2="0.13766875" layer="21"/>
-<rectangle x1="7.0847" y1="0.13766875" x2="7.2118" y2="0.15885" layer="21"/>
-<rectangle x1="7.9531" y1="0.13766875" x2="8.1225" y2="0.15885" layer="21"/>
-<rectangle x1="8.4826" y1="0.13766875" x2="8.6309" y2="0.15885" layer="21"/>
-<rectangle x1="8.652" y1="0.13766875" x2="8.7791" y2="0.15885" layer="21"/>
-<rectangle x1="9.0333" y1="0.13766875" x2="9.1604" y2="0.15885" layer="21"/>
-<rectangle x1="9.1815" y1="0.13766875" x2="9.3298" y2="0.15885" layer="21"/>
-<rectangle x1="9.6898" y1="0.13766875" x2="9.8593" y2="0.15885" layer="21"/>
-<rectangle x1="7.0847" y1="0.15885" x2="7.2118" y2="0.18003125" layer="21"/>
-<rectangle x1="7.9319" y1="0.15885" x2="8.1014" y2="0.18003125" layer="21"/>
-<rectangle x1="8.525" y1="0.15885" x2="8.7791" y2="0.18003125" layer="21"/>
-<rectangle x1="9.0333" y1="0.15885" x2="9.2874" y2="0.18003125" layer="21"/>
-<rectangle x1="9.711" y1="0.15885" x2="9.8805" y2="0.18003125" layer="21"/>
-<rectangle x1="7.0847" y1="0.18003125" x2="7.2118" y2="0.201209375" layer="21"/>
-<rectangle x1="7.9107" y1="0.18003125" x2="8.0802" y2="0.201209375" layer="21"/>
-<rectangle x1="8.5461" y1="0.18003125" x2="8.7791" y2="0.201209375" layer="21"/>
-<rectangle x1="9.0333" y1="0.18003125" x2="9.2663" y2="0.201209375" layer="21"/>
-<rectangle x1="9.7534" y1="0.18003125" x2="9.9017" y2="0.201209375" layer="21"/>
-<rectangle x1="7.0847" y1="0.201209375" x2="7.2118" y2="0.222390625" layer="21"/>
-<rectangle x1="7.8896" y1="0.201209375" x2="8.059" y2="0.222390625" layer="21"/>
-<rectangle x1="8.5673" y1="0.201209375" x2="8.7791" y2="0.222390625" layer="21"/>
-<rectangle x1="9.0333" y1="0.201209375" x2="9.2451" y2="0.222390625" layer="21"/>
-<rectangle x1="9.7746" y1="0.201209375" x2="9.9228" y2="0.222390625" layer="21"/>
-<rectangle x1="7.0847" y1="0.222390625" x2="7.2118" y2="0.24356875" layer="21"/>
-<rectangle x1="7.8896" y1="0.222390625" x2="8.0378" y2="0.24356875" layer="21"/>
-<rectangle x1="8.5885" y1="0.222390625" x2="8.7791" y2="0.24356875" layer="21"/>
-<rectangle x1="9.0333" y1="0.222390625" x2="9.2451" y2="0.24356875" layer="21"/>
-<rectangle x1="9.7746" y1="0.222390625" x2="9.9228" y2="0.24356875" layer="21"/>
-<rectangle x1="7.0847" y1="0.24356875" x2="7.2118" y2="0.26475" layer="21"/>
-<rectangle x1="7.8684" y1="0.24356875" x2="8.0166" y2="0.26475" layer="21"/>
-<rectangle x1="8.5885" y1="0.24356875" x2="8.7791" y2="0.26475" layer="21"/>
-<rectangle x1="9.0333" y1="0.24356875" x2="9.2239" y2="0.26475" layer="21"/>
-<rectangle x1="9.7957" y1="0.24356875" x2="9.944" y2="0.26475" layer="21"/>
-<rectangle x1="7.0847" y1="0.26475" x2="7.2118" y2="0.28593125" layer="21"/>
-<rectangle x1="7.8684" y1="0.26475" x2="7.9954" y2="0.28593125" layer="21"/>
-<rectangle x1="8.6097" y1="0.26475" x2="8.7791" y2="0.28593125" layer="21"/>
-<rectangle x1="9.0333" y1="0.26475" x2="9.2027" y2="0.28593125" layer="21"/>
-<rectangle x1="9.8169" y1="0.26475" x2="9.944" y2="0.28593125" layer="21"/>
-<rectangle x1="7.0847" y1="0.28593125" x2="7.2118" y2="0.307109375" layer="21"/>
-<rectangle x1="7.8472" y1="0.28593125" x2="7.9954" y2="0.307109375" layer="21"/>
-<rectangle x1="8.6097" y1="0.28593125" x2="8.7791" y2="0.307109375" layer="21"/>
-<rectangle x1="9.0333" y1="0.28593125" x2="9.2027" y2="0.307109375" layer="21"/>
-<rectangle x1="9.8169" y1="0.28593125" x2="9.9652" y2="0.307109375" layer="21"/>
-<rectangle x1="7.0847" y1="0.307109375" x2="7.2118" y2="0.328290625" layer="21"/>
-<rectangle x1="7.8472" y1="0.307109375" x2="7.9743" y2="0.328290625" layer="21"/>
-<rectangle x1="8.6309" y1="0.307109375" x2="8.7791" y2="0.328290625" layer="21"/>
-<rectangle x1="9.0333" y1="0.307109375" x2="9.1815" y2="0.328290625" layer="21"/>
-<rectangle x1="9.8381" y1="0.307109375" x2="9.9652" y2="0.328290625" layer="21"/>
-<rectangle x1="7.0847" y1="0.328290625" x2="7.2118" y2="0.34946875" layer="21"/>
-<rectangle x1="7.8472" y1="0.328290625" x2="7.9743" y2="0.34946875" layer="21"/>
-<rectangle x1="8.6309" y1="0.328290625" x2="8.7791" y2="0.34946875" layer="21"/>
-<rectangle x1="9.0333" y1="0.328290625" x2="9.1815" y2="0.34946875" layer="21"/>
-<rectangle x1="9.8381" y1="0.328290625" x2="9.9652" y2="0.34946875" layer="21"/>
-<rectangle x1="7.0847" y1="0.34946875" x2="7.2118" y2="0.37065" layer="21"/>
-<rectangle x1="7.8472" y1="0.34946875" x2="7.9743" y2="0.37065" layer="21"/>
-<rectangle x1="8.6309" y1="0.34946875" x2="8.7791" y2="0.37065" layer="21"/>
-<rectangle x1="9.0333" y1="0.34946875" x2="9.1815" y2="0.37065" layer="21"/>
-<rectangle x1="9.8381" y1="0.34946875" x2="9.9864" y2="0.37065" layer="21"/>
-<rectangle x1="7.0847" y1="0.37065" x2="7.2118" y2="0.39183125" layer="21"/>
-<rectangle x1="7.826" y1="0.37065" x2="7.9531" y2="0.39183125" layer="21"/>
-<rectangle x1="8.652" y1="0.37065" x2="8.7791" y2="0.39183125" layer="21"/>
-<rectangle x1="9.0333" y1="0.37065" x2="9.1604" y2="0.39183125" layer="21"/>
-<rectangle x1="9.8593" y1="0.37065" x2="9.9864" y2="0.39183125" layer="21"/>
-<rectangle x1="7.0847" y1="0.39183125" x2="7.2118" y2="0.413009375" layer="21"/>
-<rectangle x1="7.826" y1="0.39183125" x2="7.9531" y2="0.413009375" layer="21"/>
-<rectangle x1="8.652" y1="0.39183125" x2="8.7791" y2="0.413009375" layer="21"/>
-<rectangle x1="9.0333" y1="0.39183125" x2="9.1604" y2="0.413009375" layer="21"/>
-<rectangle x1="9.8593" y1="0.39183125" x2="9.9864" y2="0.413009375" layer="21"/>
-<rectangle x1="7.0847" y1="0.413009375" x2="7.2118" y2="0.434190625" layer="21"/>
-<rectangle x1="7.826" y1="0.413009375" x2="7.9531" y2="0.434190625" layer="21"/>
-<rectangle x1="8.652" y1="0.413009375" x2="8.7791" y2="0.434190625" layer="21"/>
-<rectangle x1="9.0333" y1="0.413009375" x2="9.1604" y2="0.434190625" layer="21"/>
-<rectangle x1="9.8593" y1="0.413009375" x2="9.9864" y2="0.434190625" layer="21"/>
-<rectangle x1="7.0847" y1="0.434190625" x2="7.2118" y2="0.45536875" layer="21"/>
-<rectangle x1="7.826" y1="0.434190625" x2="7.9531" y2="0.45536875" layer="21"/>
-<rectangle x1="8.652" y1="0.434190625" x2="8.7791" y2="0.45536875" layer="21"/>
-<rectangle x1="9.0333" y1="0.434190625" x2="9.1604" y2="0.45536875" layer="21"/>
-<rectangle x1="9.8593" y1="0.434190625" x2="9.9864" y2="0.45536875" layer="21"/>
-<rectangle x1="7.0847" y1="0.45536875" x2="7.2118" y2="0.47655" layer="21"/>
-<rectangle x1="7.826" y1="0.45536875" x2="7.9531" y2="0.47655" layer="21"/>
-<rectangle x1="8.652" y1="0.45536875" x2="8.7791" y2="0.47655" layer="21"/>
-<rectangle x1="9.0333" y1="0.45536875" x2="9.1604" y2="0.47655" layer="21"/>
-<rectangle x1="9.8593" y1="0.45536875" x2="9.9864" y2="0.47655" layer="21"/>
-<rectangle x1="7.0847" y1="0.47655" x2="7.2118" y2="0.49773125" layer="21"/>
-<rectangle x1="7.826" y1="0.47655" x2="7.9531" y2="0.49773125" layer="21"/>
-<rectangle x1="8.652" y1="0.47655" x2="8.7791" y2="0.49773125" layer="21"/>
-<rectangle x1="9.0333" y1="0.47655" x2="9.1604" y2="0.49773125" layer="21"/>
-<rectangle x1="9.8593" y1="0.47655" x2="9.9864" y2="0.49773125" layer="21"/>
-<rectangle x1="7.0847" y1="0.49773125" x2="7.2118" y2="0.518909375" layer="21"/>
-<rectangle x1="7.826" y1="0.49773125" x2="7.9531" y2="0.518909375" layer="21"/>
-<rectangle x1="8.652" y1="0.49773125" x2="8.7791" y2="0.518909375" layer="21"/>
-<rectangle x1="9.0333" y1="0.49773125" x2="9.1604" y2="0.518909375" layer="21"/>
-<rectangle x1="9.8593" y1="0.49773125" x2="9.9864" y2="0.518909375" layer="21"/>
-<rectangle x1="7.0847" y1="0.518909375" x2="7.2118" y2="0.540090625" layer="21"/>
-<rectangle x1="7.826" y1="0.518909375" x2="7.9531" y2="0.540090625" layer="21"/>
-<rectangle x1="8.652" y1="0.518909375" x2="8.7791" y2="0.540090625" layer="21"/>
-<rectangle x1="9.0333" y1="0.518909375" x2="9.1604" y2="0.540090625" layer="21"/>
-<rectangle x1="9.8593" y1="0.518909375" x2="9.9864" y2="0.540090625" layer="21"/>
-<rectangle x1="7.0847" y1="0.540090625" x2="7.2118" y2="0.56126875" layer="21"/>
-<rectangle x1="7.826" y1="0.540090625" x2="7.9531" y2="0.56126875" layer="21"/>
-<rectangle x1="8.652" y1="0.540090625" x2="8.7791" y2="0.56126875" layer="21"/>
-<rectangle x1="9.0333" y1="0.540090625" x2="9.1604" y2="0.56126875" layer="21"/>
-<rectangle x1="9.8593" y1="0.540090625" x2="9.9864" y2="0.56126875" layer="21"/>
-<rectangle x1="7.0847" y1="0.56126875" x2="7.2118" y2="0.58245" layer="21"/>
-<rectangle x1="7.826" y1="0.56126875" x2="7.9743" y2="0.58245" layer="21"/>
-<rectangle x1="8.6309" y1="0.56126875" x2="8.7791" y2="0.58245" layer="21"/>
-<rectangle x1="9.0333" y1="0.56126875" x2="9.1815" y2="0.58245" layer="21"/>
-<rectangle x1="9.8381" y1="0.56126875" x2="9.9652" y2="0.58245" layer="21"/>
-<rectangle x1="7.0847" y1="0.58245" x2="7.2118" y2="0.60363125" layer="21"/>
-<rectangle x1="7.8472" y1="0.58245" x2="7.9743" y2="0.60363125" layer="21"/>
-<rectangle x1="8.6309" y1="0.58245" x2="8.7791" y2="0.60363125" layer="21"/>
-<rectangle x1="9.0333" y1="0.58245" x2="9.1815" y2="0.60363125" layer="21"/>
-<rectangle x1="9.8381" y1="0.58245" x2="9.9652" y2="0.60363125" layer="21"/>
-<rectangle x1="7.0847" y1="0.60363125" x2="7.2118" y2="0.624809375" layer="21"/>
-<rectangle x1="7.8472" y1="0.60363125" x2="7.9743" y2="0.624809375" layer="21"/>
-<rectangle x1="8.6309" y1="0.60363125" x2="8.7791" y2="0.624809375" layer="21"/>
-<rectangle x1="9.0333" y1="0.60363125" x2="9.1815" y2="0.624809375" layer="21"/>
-<rectangle x1="9.8381" y1="0.60363125" x2="9.9652" y2="0.624809375" layer="21"/>
-<rectangle x1="7.0847" y1="0.624809375" x2="7.2118" y2="0.645990625" layer="21"/>
-<rectangle x1="7.8472" y1="0.624809375" x2="7.9954" y2="0.645990625" layer="21"/>
-<rectangle x1="8.6097" y1="0.624809375" x2="8.7791" y2="0.645990625" layer="21"/>
-<rectangle x1="9.0333" y1="0.624809375" x2="9.2027" y2="0.645990625" layer="21"/>
-<rectangle x1="9.8169" y1="0.624809375" x2="9.9652" y2="0.645990625" layer="21"/>
-<rectangle x1="7.0847" y1="0.645990625" x2="7.2118" y2="0.66716875" layer="21"/>
-<rectangle x1="7.8684" y1="0.645990625" x2="7.9954" y2="0.66716875" layer="21"/>
-<rectangle x1="8.6097" y1="0.645990625" x2="8.7791" y2="0.66716875" layer="21"/>
-<rectangle x1="9.0333" y1="0.645990625" x2="9.2027" y2="0.66716875" layer="21"/>
-<rectangle x1="9.8169" y1="0.645990625" x2="9.944" y2="0.66716875" layer="21"/>
-<rectangle x1="7.0847" y1="0.66716875" x2="7.2118" y2="0.68835" layer="21"/>
-<rectangle x1="7.8684" y1="0.66716875" x2="8.0166" y2="0.68835" layer="21"/>
-<rectangle x1="8.5885" y1="0.66716875" x2="8.7791" y2="0.68835" layer="21"/>
-<rectangle x1="9.0333" y1="0.66716875" x2="9.2239" y2="0.68835" layer="21"/>
-<rectangle x1="9.7957" y1="0.66716875" x2="9.944" y2="0.68835" layer="21"/>
-<rectangle x1="7.0847" y1="0.68835" x2="7.2118" y2="0.70953125" layer="21"/>
-<rectangle x1="7.8896" y1="0.68835" x2="8.0378" y2="0.70953125" layer="21"/>
-<rectangle x1="8.5673" y1="0.68835" x2="8.7791" y2="0.70953125" layer="21"/>
-<rectangle x1="9.0333" y1="0.68835" x2="9.2239" y2="0.70953125" layer="21"/>
-<rectangle x1="9.7746" y1="0.68835" x2="9.9228" y2="0.70953125" layer="21"/>
-<rectangle x1="7.0847" y1="0.70953125" x2="7.2118" y2="0.730709375" layer="21"/>
-<rectangle x1="7.8896" y1="0.70953125" x2="8.0378" y2="0.730709375" layer="21"/>
-<rectangle x1="8.5673" y1="0.70953125" x2="8.7791" y2="0.730709375" layer="21"/>
-<rectangle x1="9.0333" y1="0.70953125" x2="9.2451" y2="0.730709375" layer="21"/>
-<rectangle x1="9.7534" y1="0.70953125" x2="9.9228" y2="0.730709375" layer="21"/>
-<rectangle x1="7.0847" y1="0.730709375" x2="7.2118" y2="0.751890625" layer="21"/>
-<rectangle x1="7.9107" y1="0.730709375" x2="8.059" y2="0.751890625" layer="21"/>
-<rectangle x1="8.5461" y1="0.730709375" x2="8.7791" y2="0.751890625" layer="21"/>
-<rectangle x1="9.0333" y1="0.730709375" x2="9.2663" y2="0.751890625" layer="21"/>
-<rectangle x1="9.7534" y1="0.730709375" x2="9.9017" y2="0.751890625" layer="21"/>
-<rectangle x1="7.0847" y1="0.751890625" x2="7.2118" y2="0.77306875" layer="21"/>
-<rectangle x1="7.9319" y1="0.751890625" x2="8.1014" y2="0.77306875" layer="21"/>
-<rectangle x1="8.525" y1="0.751890625" x2="8.7791" y2="0.77306875" layer="21"/>
-<rectangle x1="9.0333" y1="0.751890625" x2="9.2874" y2="0.77306875" layer="21"/>
-<rectangle x1="9.711" y1="0.751890625" x2="9.8805" y2="0.77306875" layer="21"/>
-<rectangle x1="7.0847" y1="0.77306875" x2="7.2118" y2="0.79425" layer="21"/>
-<rectangle x1="7.9531" y1="0.77306875" x2="8.1225" y2="0.79425" layer="21"/>
-<rectangle x1="8.4826" y1="0.77306875" x2="8.6309" y2="0.79425" layer="21"/>
-<rectangle x1="8.652" y1="0.77306875" x2="8.7791" y2="0.79425" layer="21"/>
-<rectangle x1="9.0333" y1="0.77306875" x2="9.1604" y2="0.79425" layer="21"/>
-<rectangle x1="9.1815" y1="0.77306875" x2="9.3298" y2="0.79425" layer="21"/>
-<rectangle x1="9.6898" y1="0.77306875" x2="9.8593" y2="0.79425" layer="21"/>
-<rectangle x1="7.0847" y1="0.79425" x2="7.2118" y2="0.81543125" layer="21"/>
-<rectangle x1="7.9743" y1="0.79425" x2="8.1649" y2="0.81543125" layer="21"/>
-<rectangle x1="8.4402" y1="0.79425" x2="8.6097" y2="0.81543125" layer="21"/>
-<rectangle x1="8.652" y1="0.79425" x2="8.7791" y2="0.81543125" layer="21"/>
-<rectangle x1="9.0333" y1="0.79425" x2="9.1604" y2="0.81543125" layer="21"/>
-<rectangle x1="9.2027" y1="0.79425" x2="9.3721" y2="0.81543125" layer="21"/>
-<rectangle x1="9.6475" y1="0.79425" x2="9.8593" y2="0.81543125" layer="21"/>
-<rectangle x1="7.0847" y1="0.81543125" x2="7.2118" y2="0.836609375" layer="21"/>
-<rectangle x1="7.9954" y1="0.81543125" x2="8.2073" y2="0.836609375" layer="21"/>
-<rectangle x1="8.3979" y1="0.81543125" x2="8.5885" y2="0.836609375" layer="21"/>
-<rectangle x1="8.652" y1="0.81543125" x2="8.7791" y2="0.836609375" layer="21"/>
-<rectangle x1="9.0333" y1="0.81543125" x2="9.1604" y2="0.836609375" layer="21"/>
-<rectangle x1="9.2239" y1="0.81543125" x2="9.4357" y2="0.836609375" layer="21"/>
-<rectangle x1="9.5839" y1="0.81543125" x2="9.8169" y2="0.836609375" layer="21"/>
-<rectangle x1="7.0847" y1="0.836609375" x2="7.2118" y2="0.857790625" layer="21"/>
-<rectangle x1="8.0166" y1="0.836609375" x2="8.5673" y2="0.857790625" layer="21"/>
-<rectangle x1="8.652" y1="0.836609375" x2="8.7791" y2="0.857790625" layer="21"/>
-<rectangle x1="9.0333" y1="0.836609375" x2="9.1604" y2="0.857790625" layer="21"/>
-<rectangle x1="9.2451" y1="0.836609375" x2="9.7957" y2="0.857790625" layer="21"/>
-<rectangle x1="7.0847" y1="0.857790625" x2="7.2118" y2="0.87896875" layer="21"/>
-<rectangle x1="8.0378" y1="0.857790625" x2="8.5461" y2="0.87896875" layer="21"/>
-<rectangle x1="8.652" y1="0.857790625" x2="8.7791" y2="0.87896875" layer="21"/>
-<rectangle x1="9.0333" y1="0.857790625" x2="9.1604" y2="0.87896875" layer="21"/>
-<rectangle x1="9.2663" y1="0.857790625" x2="9.7746" y2="0.87896875" layer="21"/>
-<rectangle x1="7.0847" y1="0.87896875" x2="7.2118" y2="0.90015" layer="21"/>
-<rectangle x1="8.0802" y1="0.87896875" x2="8.5038" y2="0.90015" layer="21"/>
-<rectangle x1="8.652" y1="0.87896875" x2="8.7791" y2="0.90015" layer="21"/>
-<rectangle x1="9.0333" y1="0.87896875" x2="9.1604" y2="0.90015" layer="21"/>
-<rectangle x1="9.3086" y1="0.87896875" x2="9.7322" y2="0.90015" layer="21"/>
-<rectangle x1="7.0847" y1="0.90015" x2="7.2118" y2="0.92133125" layer="21"/>
-<rectangle x1="8.1225" y1="0.90015" x2="8.4614" y2="0.92133125" layer="21"/>
-<rectangle x1="8.652" y1="0.90015" x2="8.7791" y2="0.92133125" layer="21"/>
-<rectangle x1="9.0333" y1="0.90015" x2="9.1604" y2="0.92133125" layer="21"/>
-<rectangle x1="9.351" y1="0.90015" x2="9.6898" y2="0.92133125" layer="21"/>
-<rectangle x1="7.0847" y1="0.92133125" x2="7.2118" y2="0.942509375" layer="21"/>
-<rectangle x1="8.1861" y1="0.92133125" x2="8.3979" y2="0.942509375" layer="21"/>
-<rectangle x1="9.0333" y1="0.92133125" x2="9.1604" y2="0.942509375" layer="21"/>
-<rectangle x1="9.4145" y1="0.92133125" x2="9.6263" y2="0.942509375" layer="21"/>
-<rectangle x1="7.0847" y1="0.942509375" x2="7.2118" y2="0.963690625" layer="21"/>
-<rectangle x1="9.0333" y1="0.942509375" x2="9.1604" y2="0.963690625" layer="21"/>
-<rectangle x1="7.0847" y1="0.963690625" x2="7.2118" y2="0.98486875" layer="21"/>
-<rectangle x1="9.0333" y1="0.963690625" x2="9.1604" y2="0.98486875" layer="21"/>
-<rectangle x1="7.0847" y1="0.98486875" x2="7.2118" y2="1.00605" layer="21"/>
-<rectangle x1="9.0333" y1="0.98486875" x2="9.1604" y2="1.00605" layer="21"/>
-<rectangle x1="7.0847" y1="1.00605" x2="7.2118" y2="1.02723125" layer="21"/>
-<rectangle x1="9.0333" y1="1.00605" x2="9.1604" y2="1.02723125" layer="21"/>
-<rectangle x1="7.0847" y1="1.02723125" x2="7.2118" y2="1.048409375" layer="21"/>
-<rectangle x1="9.0333" y1="1.02723125" x2="9.1604" y2="1.048409375" layer="21"/>
-<rectangle x1="7.0847" y1="1.048409375" x2="7.2118" y2="1.069590625" layer="21"/>
-<rectangle x1="9.0333" y1="1.048409375" x2="9.1604" y2="1.069590625" layer="21"/>
-<rectangle x1="7.0847" y1="1.069590625" x2="7.2118" y2="1.09076875" layer="21"/>
-<rectangle x1="9.0333" y1="1.069590625" x2="9.1604" y2="1.09076875" layer="21"/>
-<rectangle x1="7.0847" y1="1.09076875" x2="7.2118" y2="1.11195" layer="21"/>
-<rectangle x1="9.0333" y1="1.09076875" x2="9.1604" y2="1.11195" layer="21"/>
-<rectangle x1="7.0847" y1="1.11195" x2="7.2118" y2="1.13313125" layer="21"/>
-<rectangle x1="9.0333" y1="1.11195" x2="9.1604" y2="1.13313125" layer="21"/>
-<rectangle x1="7.0847" y1="1.13313125" x2="7.2118" y2="1.154309375" layer="21"/>
-<rectangle x1="9.0333" y1="1.13313125" x2="9.1604" y2="1.154309375" layer="21"/>
-<rectangle x1="7.0847" y1="1.154309375" x2="7.2118" y2="1.175490625" layer="21"/>
-<rectangle x1="9.0333" y1="1.154309375" x2="9.1604" y2="1.175490625" layer="21"/>
-<rectangle x1="7.0847" y1="1.175490625" x2="7.2118" y2="1.19666875" layer="21"/>
-<rectangle x1="9.0333" y1="1.175490625" x2="9.1604" y2="1.19666875" layer="21"/>
-<rectangle x1="7.0847" y1="1.19666875" x2="7.2118" y2="1.21785" layer="21"/>
-<rectangle x1="9.0333" y1="1.19666875" x2="9.1604" y2="1.21785" layer="21"/>
-<rectangle x1="7.0847" y1="1.21785" x2="7.2118" y2="1.23903125" layer="21"/>
-<rectangle x1="9.0333" y1="1.21785" x2="9.1604" y2="1.23903125" layer="21"/>
-<rectangle x1="9.0333" y1="1.23903125" x2="9.1604" y2="1.260209375" layer="21"/>
-<rectangle x1="9.0333" y1="1.260209375" x2="9.1604" y2="1.281390625" layer="21"/>
-<rectangle x1="-0.0106" y1="2.128590625" x2="0.18" y2="2.14976875" layer="21"/>
-<rectangle x1="1.0908" y1="2.128590625" x2="1.8533" y2="2.14976875" layer="21"/>
-<rectangle x1="3.6959" y1="2.128590625" x2="4.7761" y2="2.14976875" layer="21"/>
-<rectangle x1="5.6233" y1="2.128590625" x2="5.8351" y2="2.14976875" layer="21"/>
-<rectangle x1="7.1906" y1="2.128590625" x2="7.4024" y2="2.14976875" layer="21"/>
-<rectangle x1="8.2073" y1="2.128590625" x2="8.4402" y2="2.14976875" layer="21"/>
-<rectangle x1="9.7746" y1="2.128590625" x2="9.9864" y2="2.14976875" layer="21"/>
-<rectangle x1="-0.0106" y1="2.14976875" x2="0.18" y2="2.17095" layer="21"/>
-<rectangle x1="1.0908" y1="2.14976875" x2="2.0015" y2="2.17095" layer="21"/>
-<rectangle x1="3.6959" y1="2.14976875" x2="4.7761" y2="2.17095" layer="21"/>
-<rectangle x1="5.6233" y1="2.14976875" x2="5.8563" y2="2.17095" layer="21"/>
-<rectangle x1="7.1694" y1="2.14976875" x2="7.4024" y2="2.17095" layer="21"/>
-<rectangle x1="8.2284" y1="2.14976875" x2="8.4402" y2="2.17095" layer="21"/>
-<rectangle x1="9.7746" y1="2.14976875" x2="9.9864" y2="2.17095" layer="21"/>
-<rectangle x1="-0.0106" y1="2.17095" x2="0.18" y2="2.19213125" layer="21"/>
-<rectangle x1="1.0908" y1="2.17095" x2="2.0862" y2="2.19213125" layer="21"/>
-<rectangle x1="3.6959" y1="2.17095" x2="4.7761" y2="2.19213125" layer="21"/>
-<rectangle x1="5.6445" y1="2.17095" x2="5.8563" y2="2.19213125" layer="21"/>
-<rectangle x1="7.1694" y1="2.17095" x2="7.3812" y2="2.19213125" layer="21"/>
-<rectangle x1="8.2284" y1="2.17095" x2="8.4614" y2="2.19213125" layer="21"/>
-<rectangle x1="9.7534" y1="2.17095" x2="9.9864" y2="2.19213125" layer="21"/>
-<rectangle x1="-0.0106" y1="2.19213125" x2="0.18" y2="2.213309375" layer="21"/>
-<rectangle x1="1.0908" y1="2.19213125" x2="2.1498" y2="2.213309375" layer="21"/>
-<rectangle x1="3.6959" y1="2.19213125" x2="4.7761" y2="2.213309375" layer="21"/>
-<rectangle x1="5.6445" y1="2.19213125" x2="5.8775" y2="2.213309375" layer="21"/>
-<rectangle x1="7.1482" y1="2.19213125" x2="7.3812" y2="2.213309375" layer="21"/>
-<rectangle x1="8.2284" y1="2.19213125" x2="8.4614" y2="2.213309375" layer="21"/>
-<rectangle x1="9.7534" y1="2.19213125" x2="9.9652" y2="2.213309375" layer="21"/>
-<rectangle x1="-0.0106" y1="2.213309375" x2="0.18" y2="2.234490625" layer="21"/>
-<rectangle x1="1.0908" y1="2.213309375" x2="2.2133" y2="2.234490625" layer="21"/>
-<rectangle x1="3.6959" y1="2.213309375" x2="4.7761" y2="2.234490625" layer="21"/>
-<rectangle x1="5.6445" y1="2.213309375" x2="5.8775" y2="2.234490625" layer="21"/>
-<rectangle x1="7.1482" y1="2.213309375" x2="7.3601" y2="2.234490625" layer="21"/>
-<rectangle x1="8.2496" y1="2.213309375" x2="8.4826" y2="2.234490625" layer="21"/>
-<rectangle x1="9.7322" y1="2.213309375" x2="9.9652" y2="2.234490625" layer="21"/>
-<rectangle x1="-0.0106" y1="2.234490625" x2="0.18" y2="2.25566875" layer="21"/>
-<rectangle x1="1.0908" y1="2.234490625" x2="2.2557" y2="2.25566875" layer="21"/>
-<rectangle x1="3.6959" y1="2.234490625" x2="4.7761" y2="2.25566875" layer="21"/>
-<rectangle x1="5.6657" y1="2.234490625" x2="5.8986" y2="2.25566875" layer="21"/>
-<rectangle x1="7.1271" y1="2.234490625" x2="7.3601" y2="2.25566875" layer="21"/>
-<rectangle x1="8.2496" y1="2.234490625" x2="8.4826" y2="2.25566875" layer="21"/>
-<rectangle x1="9.7322" y1="2.234490625" x2="9.944" y2="2.25566875" layer="21"/>
-<rectangle x1="-0.0106" y1="2.25566875" x2="0.18" y2="2.27685" layer="21"/>
-<rectangle x1="1.0908" y1="2.25566875" x2="2.2769" y2="2.27685" layer="21"/>
-<rectangle x1="3.6959" y1="2.25566875" x2="4.7761" y2="2.27685" layer="21"/>
-<rectangle x1="5.6657" y1="2.25566875" x2="5.8986" y2="2.27685" layer="21"/>
-<rectangle x1="7.1271" y1="2.25566875" x2="7.3389" y2="2.27685" layer="21"/>
-<rectangle x1="8.2708" y1="2.25566875" x2="8.5038" y2="2.27685" layer="21"/>
-<rectangle x1="9.711" y1="2.25566875" x2="9.944" y2="2.27685" layer="21"/>
-<rectangle x1="-0.0106" y1="2.27685" x2="0.18" y2="2.29803125" layer="21"/>
-<rectangle x1="1.0908" y1="2.27685" x2="2.3192" y2="2.29803125" layer="21"/>
-<rectangle x1="3.6959" y1="2.27685" x2="4.7761" y2="2.29803125" layer="21"/>
-<rectangle x1="5.6868" y1="2.27685" x2="5.9198" y2="2.29803125" layer="21"/>
-<rectangle x1="7.1059" y1="2.27685" x2="7.3389" y2="2.29803125" layer="21"/>
-<rectangle x1="8.2708" y1="2.27685" x2="8.5038" y2="2.29803125" layer="21"/>
-<rectangle x1="9.711" y1="2.27685" x2="9.9228" y2="2.29803125" layer="21"/>
-<rectangle x1="-0.0106" y1="2.29803125" x2="0.18" y2="2.319209375" layer="21"/>
-<rectangle x1="1.0908" y1="2.29803125" x2="2.3404" y2="2.319209375" layer="21"/>
-<rectangle x1="3.6959" y1="2.29803125" x2="4.7761" y2="2.319209375" layer="21"/>
-<rectangle x1="5.6868" y1="2.29803125" x2="5.9198" y2="2.319209375" layer="21"/>
-<rectangle x1="7.1059" y1="2.29803125" x2="7.3177" y2="2.319209375" layer="21"/>
-<rectangle x1="8.292" y1="2.29803125" x2="8.525" y2="2.319209375" layer="21"/>
-<rectangle x1="9.6898" y1="2.29803125" x2="9.9228" y2="2.319209375" layer="21"/>
-<rectangle x1="-0.0106" y1="2.319209375" x2="0.18" y2="2.340390625" layer="21"/>
-<rectangle x1="1.0908" y1="2.319209375" x2="2.3616" y2="2.340390625" layer="21"/>
-<rectangle x1="3.6959" y1="2.319209375" x2="4.7761" y2="2.340390625" layer="21"/>
-<rectangle x1="5.708" y1="2.319209375" x2="5.941" y2="2.340390625" layer="21"/>
-<rectangle x1="7.0847" y1="2.319209375" x2="7.3177" y2="2.340390625" layer="21"/>
-<rectangle x1="8.292" y1="2.319209375" x2="8.525" y2="2.340390625" layer="21"/>
-<rectangle x1="9.6898" y1="2.319209375" x2="9.9017" y2="2.340390625" layer="21"/>
-<rectangle x1="-0.0106" y1="2.340390625" x2="0.18" y2="2.36156875" layer="21"/>
-<rectangle x1="1.0908" y1="2.340390625" x2="2.3828" y2="2.36156875" layer="21"/>
-<rectangle x1="3.6959" y1="2.340390625" x2="3.9077" y2="2.36156875" layer="21"/>
-<rectangle x1="5.708" y1="2.340390625" x2="5.941" y2="2.36156875" layer="21"/>
-<rectangle x1="7.0847" y1="2.340390625" x2="7.2965" y2="2.36156875" layer="21"/>
-<rectangle x1="8.3132" y1="2.340390625" x2="8.525" y2="2.36156875" layer="21"/>
-<rectangle x1="9.6687" y1="2.340390625" x2="9.9017" y2="2.36156875" layer="21"/>
-<rectangle x1="-0.0106" y1="2.36156875" x2="0.18" y2="2.38275" layer="21"/>
-<rectangle x1="1.0908" y1="2.36156875" x2="2.4039" y2="2.38275" layer="21"/>
-<rectangle x1="3.6959" y1="2.36156875" x2="3.9077" y2="2.38275" layer="21"/>
-<rectangle x1="5.7292" y1="2.36156875" x2="5.941" y2="2.38275" layer="21"/>
-<rectangle x1="7.0847" y1="2.36156875" x2="7.2965" y2="2.38275" layer="21"/>
-<rectangle x1="8.3132" y1="2.36156875" x2="8.5461" y2="2.38275" layer="21"/>
-<rectangle x1="9.6687" y1="2.36156875" x2="9.8805" y2="2.38275" layer="21"/>
-<rectangle x1="-0.0106" y1="2.38275" x2="0.18" y2="2.40393125" layer="21"/>
-<rectangle x1="1.0908" y1="2.38275" x2="2.4251" y2="2.40393125" layer="21"/>
-<rectangle x1="3.6959" y1="2.38275" x2="3.9077" y2="2.40393125" layer="21"/>
-<rectangle x1="5.7292" y1="2.38275" x2="5.9622" y2="2.40393125" layer="21"/>
-<rectangle x1="7.0635" y1="2.38275" x2="7.2753" y2="2.40393125" layer="21"/>
-<rectangle x1="8.3343" y1="2.38275" x2="8.5461" y2="2.40393125" layer="21"/>
-<rectangle x1="9.6687" y1="2.38275" x2="9.8805" y2="2.40393125" layer="21"/>
-<rectangle x1="-0.0106" y1="2.40393125" x2="0.18" y2="2.425109375" layer="21"/>
-<rectangle x1="1.0908" y1="2.40393125" x2="2.4463" y2="2.425109375" layer="21"/>
-<rectangle x1="3.6959" y1="2.40393125" x2="3.9077" y2="2.425109375" layer="21"/>
-<rectangle x1="5.7504" y1="2.40393125" x2="5.9622" y2="2.425109375" layer="21"/>
-<rectangle x1="7.0635" y1="2.40393125" x2="7.2753" y2="2.425109375" layer="21"/>
-<rectangle x1="8.3343" y1="2.40393125" x2="8.5673" y2="2.425109375" layer="21"/>
-<rectangle x1="9.6475" y1="2.40393125" x2="9.8805" y2="2.425109375" layer="21"/>
-<rectangle x1="-0.0106" y1="2.425109375" x2="0.18" y2="2.446290625" layer="21"/>
-<rectangle x1="1.0908" y1="2.425109375" x2="2.4675" y2="2.446290625" layer="21"/>
-<rectangle x1="3.6959" y1="2.425109375" x2="3.9077" y2="2.446290625" layer="21"/>
-<rectangle x1="5.7504" y1="2.425109375" x2="5.9834" y2="2.446290625" layer="21"/>
-<rectangle x1="7.0423" y1="2.425109375" x2="7.2753" y2="2.446290625" layer="21"/>
-<rectangle x1="8.3555" y1="2.425109375" x2="8.5673" y2="2.446290625" layer="21"/>
-<rectangle x1="9.6475" y1="2.425109375" x2="9.8593" y2="2.446290625" layer="21"/>
-<rectangle x1="-0.0106" y1="2.446290625" x2="0.18" y2="2.46746875" layer="21"/>
-<rectangle x1="1.0908" y1="2.446290625" x2="2.4887" y2="2.46746875" layer="21"/>
-<rectangle x1="3.6959" y1="2.446290625" x2="3.9077" y2="2.46746875" layer="21"/>
-<rectangle x1="5.7716" y1="2.446290625" x2="5.9834" y2="2.46746875" layer="21"/>
-<rectangle x1="7.0423" y1="2.446290625" x2="7.2542" y2="2.46746875" layer="21"/>
-<rectangle x1="8.3555" y1="2.446290625" x2="8.5885" y2="2.46746875" layer="21"/>
-<rectangle x1="9.6263" y1="2.446290625" x2="9.8593" y2="2.46746875" layer="21"/>
-<rectangle x1="-0.0106" y1="2.46746875" x2="0.18" y2="2.48865" layer="21"/>
-<rectangle x1="1.0908" y1="2.46746875" x2="2.4887" y2="2.48865" layer="21"/>
-<rectangle x1="3.6959" y1="2.46746875" x2="3.9077" y2="2.48865" layer="21"/>
-<rectangle x1="5.7716" y1="2.46746875" x2="6.0045" y2="2.48865" layer="21"/>
-<rectangle x1="7.0212" y1="2.46746875" x2="7.2542" y2="2.48865" layer="21"/>
-<rectangle x1="8.3767" y1="2.46746875" x2="8.5885" y2="2.48865" layer="21"/>
-<rectangle x1="9.6263" y1="2.46746875" x2="9.8381" y2="2.48865" layer="21"/>
-<rectangle x1="-0.0106" y1="2.48865" x2="0.18" y2="2.50983125" layer="21"/>
-<rectangle x1="1.0908" y1="2.48865" x2="2.5098" y2="2.50983125" layer="21"/>
-<rectangle x1="3.6959" y1="2.48865" x2="3.9077" y2="2.50983125" layer="21"/>
-<rectangle x1="5.7927" y1="2.48865" x2="6.0045" y2="2.50983125" layer="21"/>
-<rectangle x1="7.0212" y1="2.48865" x2="7.233" y2="2.50983125" layer="21"/>
-<rectangle x1="8.3767" y1="2.48865" x2="8.6097" y2="2.50983125" layer="21"/>
-<rectangle x1="9.6051" y1="2.48865" x2="9.8381" y2="2.50983125" layer="21"/>
-<rectangle x1="-0.0106" y1="2.50983125" x2="0.18" y2="2.531009375" layer="21"/>
-<rectangle x1="1.0908" y1="2.50983125" x2="2.531" y2="2.531009375" layer="21"/>
-<rectangle x1="3.6959" y1="2.50983125" x2="3.9077" y2="2.531009375" layer="21"/>
-<rectangle x1="5.7927" y1="2.50983125" x2="6.0257" y2="2.531009375" layer="21"/>
-<rectangle x1="7" y1="2.50983125" x2="7.233" y2="2.531009375" layer="21"/>
-<rectangle x1="8.3979" y1="2.50983125" x2="8.6097" y2="2.531009375" layer="21"/>
-<rectangle x1="9.6051" y1="2.50983125" x2="9.8169" y2="2.531009375" layer="21"/>
-<rectangle x1="-0.0106" y1="2.531009375" x2="0.18" y2="2.552190625" layer="21"/>
-<rectangle x1="1.0908" y1="2.531009375" x2="2.531" y2="2.552190625" layer="21"/>
-<rectangle x1="3.6959" y1="2.531009375" x2="3.9077" y2="2.552190625" layer="21"/>
-<rectangle x1="5.8139" y1="2.531009375" x2="6.0257" y2="2.552190625" layer="21"/>
-<rectangle x1="7" y1="2.531009375" x2="7.2118" y2="2.552190625" layer="21"/>
-<rectangle x1="8.3979" y1="2.531009375" x2="8.6309" y2="2.552190625" layer="21"/>
-<rectangle x1="9.5839" y1="2.531009375" x2="9.8169" y2="2.552190625" layer="21"/>
-<rectangle x1="-0.0106" y1="2.552190625" x2="0.18" y2="2.57336875" layer="21"/>
-<rectangle x1="1.0908" y1="2.552190625" x2="2.5522" y2="2.57336875" layer="21"/>
-<rectangle x1="3.6959" y1="2.552190625" x2="3.9077" y2="2.57336875" layer="21"/>
-<rectangle x1="5.8139" y1="2.552190625" x2="6.0469" y2="2.57336875" layer="21"/>
-<rectangle x1="6.9788" y1="2.552190625" x2="7.2118" y2="2.57336875" layer="21"/>
-<rectangle x1="8.4191" y1="2.552190625" x2="8.6309" y2="2.57336875" layer="21"/>
-<rectangle x1="9.5839" y1="2.552190625" x2="9.7957" y2="2.57336875" layer="21"/>
-<rectangle x1="-0.0106" y1="2.57336875" x2="0.18" y2="2.59455" layer="21"/>
-<rectangle x1="1.0908" y1="2.57336875" x2="2.5522" y2="2.59455" layer="21"/>
-<rectangle x1="3.6959" y1="2.57336875" x2="3.9077" y2="2.59455" layer="21"/>
-<rectangle x1="5.8351" y1="2.57336875" x2="6.0469" y2="2.59455" layer="21"/>
-<rectangle x1="6.9788" y1="2.57336875" x2="7.1906" y2="2.59455" layer="21"/>
-<rectangle x1="8.4191" y1="2.57336875" x2="8.652" y2="2.59455" layer="21"/>
-<rectangle x1="9.5628" y1="2.57336875" x2="9.7957" y2="2.59455" layer="21"/>
-<rectangle x1="-0.0106" y1="2.59455" x2="0.18" y2="2.61573125" layer="21"/>
-<rectangle x1="1.0908" y1="2.59455" x2="2.5734" y2="2.61573125" layer="21"/>
-<rectangle x1="3.6959" y1="2.59455" x2="3.9077" y2="2.61573125" layer="21"/>
-<rectangle x1="5.8351" y1="2.59455" x2="6.0681" y2="2.61573125" layer="21"/>
-<rectangle x1="6.9576" y1="2.59455" x2="7.1906" y2="2.61573125" layer="21"/>
-<rectangle x1="8.4191" y1="2.59455" x2="8.652" y2="2.61573125" layer="21"/>
-<rectangle x1="9.5628" y1="2.59455" x2="9.7746" y2="2.61573125" layer="21"/>
-<rectangle x1="-0.0106" y1="2.61573125" x2="0.18" y2="2.636909375" layer="21"/>
-<rectangle x1="1.0908" y1="2.61573125" x2="2.5734" y2="2.636909375" layer="21"/>
-<rectangle x1="3.6959" y1="2.61573125" x2="3.9077" y2="2.636909375" layer="21"/>
-<rectangle x1="5.8351" y1="2.61573125" x2="6.0681" y2="2.636909375" layer="21"/>
-<rectangle x1="6.9576" y1="2.61573125" x2="7.1694" y2="2.636909375" layer="21"/>
-<rectangle x1="8.4402" y1="2.61573125" x2="8.6732" y2="2.636909375" layer="21"/>
-<rectangle x1="9.5416" y1="2.61573125" x2="9.7746" y2="2.636909375" layer="21"/>
-<rectangle x1="-0.0106" y1="2.636909375" x2="0.18" y2="2.658090625" layer="21"/>
-<rectangle x1="1.0908" y1="2.636909375" x2="2.5945" y2="2.658090625" layer="21"/>
-<rectangle x1="3.6959" y1="2.636909375" x2="3.9077" y2="2.658090625" layer="21"/>
-<rectangle x1="5.8563" y1="2.636909375" x2="6.0892" y2="2.658090625" layer="21"/>
-<rectangle x1="6.9365" y1="2.636909375" x2="7.1694" y2="2.658090625" layer="21"/>
-<rectangle x1="8.4402" y1="2.636909375" x2="8.6732" y2="2.658090625" layer="21"/>
-<rectangle x1="9.5416" y1="2.636909375" x2="9.7534" y2="2.658090625" layer="21"/>
-<rectangle x1="-0.0106" y1="2.658090625" x2="0.18" y2="2.67926875" layer="21"/>
-<rectangle x1="1.0908" y1="2.658090625" x2="2.5945" y2="2.67926875" layer="21"/>
-<rectangle x1="3.6959" y1="2.658090625" x2="3.9077" y2="2.67926875" layer="21"/>
-<rectangle x1="5.8563" y1="2.658090625" x2="6.0892" y2="2.67926875" layer="21"/>
-<rectangle x1="6.9365" y1="2.658090625" x2="7.1482" y2="2.67926875" layer="21"/>
-<rectangle x1="8.4614" y1="2.658090625" x2="8.6944" y2="2.67926875" layer="21"/>
-<rectangle x1="9.5204" y1="2.658090625" x2="9.7534" y2="2.67926875" layer="21"/>
-<rectangle x1="-0.0106" y1="2.67926875" x2="0.18" y2="2.70045" layer="21"/>
-<rectangle x1="1.0908" y1="2.67926875" x2="2.6157" y2="2.70045" layer="21"/>
-<rectangle x1="3.6959" y1="2.67926875" x2="3.9077" y2="2.70045" layer="21"/>
-<rectangle x1="5.8775" y1="2.67926875" x2="6.1104" y2="2.70045" layer="21"/>
-<rectangle x1="6.9153" y1="2.67926875" x2="7.1482" y2="2.70045" layer="21"/>
-<rectangle x1="8.4614" y1="2.67926875" x2="8.6944" y2="2.70045" layer="21"/>
-<rectangle x1="9.5204" y1="2.67926875" x2="9.7322" y2="2.70045" layer="21"/>
-<rectangle x1="-0.0106" y1="2.70045" x2="0.18" y2="2.72163125" layer="21"/>
-<rectangle x1="1.0908" y1="2.70045" x2="2.6157" y2="2.72163125" layer="21"/>
-<rectangle x1="3.6959" y1="2.70045" x2="3.9077" y2="2.72163125" layer="21"/>
-<rectangle x1="5.8775" y1="2.70045" x2="6.1104" y2="2.72163125" layer="21"/>
-<rectangle x1="6.9153" y1="2.70045" x2="7.1271" y2="2.72163125" layer="21"/>
-<rectangle x1="8.4826" y1="2.70045" x2="8.7156" y2="2.72163125" layer="21"/>
-<rectangle x1="9.4992" y1="2.70045" x2="9.7322" y2="2.72163125" layer="21"/>
-<rectangle x1="-0.0106" y1="2.72163125" x2="0.18" y2="2.742809375" layer="21"/>
-<rectangle x1="1.0908" y1="2.72163125" x2="2.6157" y2="2.742809375" layer="21"/>
-<rectangle x1="3.6959" y1="2.72163125" x2="3.9077" y2="2.742809375" layer="21"/>
-<rectangle x1="5.8986" y1="2.72163125" x2="6.1316" y2="2.742809375" layer="21"/>
-<rectangle x1="6.8941" y1="2.72163125" x2="7.1271" y2="2.742809375" layer="21"/>
-<rectangle x1="8.4826" y1="2.72163125" x2="8.7156" y2="2.742809375" layer="21"/>
-<rectangle x1="9.4992" y1="2.72163125" x2="9.711" y2="2.742809375" layer="21"/>
-<rectangle x1="-0.0106" y1="2.742809375" x2="0.18" y2="2.763990625" layer="21"/>
-<rectangle x1="1.0908" y1="2.742809375" x2="2.6157" y2="2.763990625" layer="21"/>
-<rectangle x1="3.6959" y1="2.742809375" x2="3.9077" y2="2.763990625" layer="21"/>
-<rectangle x1="5.8986" y1="2.742809375" x2="7.1271" y2="2.763990625" layer="21"/>
-<rectangle x1="8.5038" y1="2.742809375" x2="9.711" y2="2.763990625" layer="21"/>
-<rectangle x1="-0.0106" y1="2.763990625" x2="0.18" y2="2.78516875" layer="21"/>
-<rectangle x1="1.0908" y1="2.763990625" x2="2.6369" y2="2.78516875" layer="21"/>
-<rectangle x1="3.6959" y1="2.763990625" x2="3.9077" y2="2.78516875" layer="21"/>
-<rectangle x1="5.9198" y1="2.763990625" x2="7.1059" y2="2.78516875" layer="21"/>
-<rectangle x1="8.5038" y1="2.763990625" x2="9.711" y2="2.78516875" layer="21"/>
-<rectangle x1="-0.0106" y1="2.78516875" x2="0.18" y2="2.80635" layer="21"/>
-<rectangle x1="1.0908" y1="2.78516875" x2="2.6369" y2="2.80635" layer="21"/>
-<rectangle x1="3.6959" y1="2.78516875" x2="3.9077" y2="2.80635" layer="21"/>
-<rectangle x1="5.9198" y1="2.78516875" x2="7.1059" y2="2.80635" layer="21"/>
-<rectangle x1="8.525" y1="2.78516875" x2="9.6898" y2="2.80635" layer="21"/>
-<rectangle x1="-0.0106" y1="2.80635" x2="0.18" y2="2.82753125" layer="21"/>
-<rectangle x1="1.0908" y1="2.80635" x2="2.6369" y2="2.82753125" layer="21"/>
-<rectangle x1="3.6959" y1="2.80635" x2="3.9077" y2="2.82753125" layer="21"/>
-<rectangle x1="5.941" y1="2.80635" x2="7.0847" y2="2.82753125" layer="21"/>
-<rectangle x1="8.525" y1="2.80635" x2="9.6898" y2="2.82753125" layer="21"/>
-<rectangle x1="-0.0106" y1="2.82753125" x2="0.18" y2="2.848709375" layer="21"/>
-<rectangle x1="1.0908" y1="2.82753125" x2="2.6369" y2="2.848709375" layer="21"/>
-<rectangle x1="3.6959" y1="2.82753125" x2="3.9077" y2="2.848709375" layer="21"/>
-<rectangle x1="5.941" y1="2.82753125" x2="7.0847" y2="2.848709375" layer="21"/>
-<rectangle x1="8.5461" y1="2.82753125" x2="9.6687" y2="2.848709375" layer="21"/>
-<rectangle x1="-0.0106" y1="2.848709375" x2="0.18" y2="2.869890625" layer="21"/>
-<rectangle x1="0.5825" y1="2.848709375" x2="0.6672" y2="2.869890625" layer="21"/>
-<rectangle x1="1.0908" y1="2.848709375" x2="2.6369" y2="2.869890625" layer="21"/>
-<rectangle x1="3.6959" y1="2.848709375" x2="3.9077" y2="2.869890625" layer="21"/>
-<rectangle x1="5.9622" y1="2.848709375" x2="7.0635" y2="2.869890625" layer="21"/>
-<rectangle x1="8.5461" y1="2.848709375" x2="9.6687" y2="2.869890625" layer="21"/>
-<rectangle x1="-0.0106" y1="2.869890625" x2="0.18" y2="2.89106875" layer="21"/>
-<rectangle x1="0.5825" y1="2.869890625" x2="0.6672" y2="2.89106875" layer="21"/>
-<rectangle x1="1.0908" y1="2.869890625" x2="2.6581" y2="2.89106875" layer="21"/>
-<rectangle x1="3.6959" y1="2.869890625" x2="3.9077" y2="2.89106875" layer="21"/>
-<rectangle x1="5.9622" y1="2.869890625" x2="7.0635" y2="2.89106875" layer="21"/>
-<rectangle x1="8.5673" y1="2.869890625" x2="9.6475" y2="2.89106875" layer="21"/>
-<rectangle x1="-0.0106" y1="2.89106875" x2="0.18" y2="2.91225" layer="21"/>
-<rectangle x1="0.5825" y1="2.89106875" x2="0.6672" y2="2.91225" layer="21"/>
-<rectangle x1="1.0908" y1="2.89106875" x2="2.6581" y2="2.91225" layer="21"/>
-<rectangle x1="3.6959" y1="2.89106875" x2="3.9077" y2="2.91225" layer="21"/>
-<rectangle x1="5.9834" y1="2.89106875" x2="7.0423" y2="2.91225" layer="21"/>
-<rectangle x1="8.5673" y1="2.89106875" x2="9.6475" y2="2.91225" layer="21"/>
-<rectangle x1="-0.0106" y1="2.91225" x2="0.18" y2="2.93343125" layer="21"/>
-<rectangle x1="0.5825" y1="2.91225" x2="0.6672" y2="2.93343125" layer="21"/>
-<rectangle x1="1.0908" y1="2.91225" x2="2.6581" y2="2.93343125" layer="21"/>
-<rectangle x1="3.6959" y1="2.91225" x2="3.9077" y2="2.93343125" layer="21"/>
-<rectangle x1="5.9834" y1="2.91225" x2="6.1951" y2="2.93343125" layer="21"/>
-<rectangle x1="6.8306" y1="2.91225" x2="7.0423" y2="2.93343125" layer="21"/>
-<rectangle x1="8.5885" y1="2.91225" x2="9.6263" y2="2.93343125" layer="21"/>
-<rectangle x1="-0.0106" y1="2.93343125" x2="0.18" y2="2.954609375" layer="21"/>
-<rectangle x1="0.5825" y1="2.93343125" x2="0.6672" y2="2.954609375" layer="21"/>
-<rectangle x1="1.0908" y1="2.93343125" x2="2.6581" y2="2.954609375" layer="21"/>
-<rectangle x1="3.6959" y1="2.93343125" x2="3.9077" y2="2.954609375" layer="21"/>
-<rectangle x1="6.0045" y1="2.93343125" x2="6.1951" y2="2.954609375" layer="21"/>
-<rectangle x1="6.8306" y1="2.93343125" x2="7.0212" y2="2.954609375" layer="21"/>
-<rectangle x1="8.5885" y1="2.93343125" x2="9.6263" y2="2.954609375" layer="21"/>
-<rectangle x1="-0.0106" y1="2.954609375" x2="0.18" y2="2.975790625" layer="21"/>
-<rectangle x1="0.5825" y1="2.954609375" x2="0.6672" y2="2.975790625" layer="21"/>
-<rectangle x1="1.0908" y1="2.954609375" x2="2.6581" y2="2.975790625" layer="21"/>
-<rectangle x1="3.6959" y1="2.954609375" x2="3.9077" y2="2.975790625" layer="21"/>
-<rectangle x1="6.0045" y1="2.954609375" x2="6.2163" y2="2.975790625" layer="21"/>
-<rectangle x1="6.8094" y1="2.954609375" x2="7.0212" y2="2.975790625" layer="21"/>
-<rectangle x1="8.6097" y1="2.954609375" x2="9.6051" y2="2.975790625" layer="21"/>
-<rectangle x1="-0.0106" y1="2.975790625" x2="0.18" y2="2.99696875" layer="21"/>
-<rectangle x1="0.5825" y1="2.975790625" x2="0.6672" y2="2.99696875" layer="21"/>
-<rectangle x1="1.0908" y1="2.975790625" x2="2.6581" y2="2.99696875" layer="21"/>
-<rectangle x1="3.6959" y1="2.975790625" x2="3.9077" y2="2.99696875" layer="21"/>
-<rectangle x1="6.0257" y1="2.975790625" x2="6.2163" y2="2.99696875" layer="21"/>
-<rectangle x1="6.8094" y1="2.975790625" x2="7" y2="2.99696875" layer="21"/>
-<rectangle x1="8.6097" y1="2.975790625" x2="9.6051" y2="2.99696875" layer="21"/>
-<rectangle x1="-0.0106" y1="2.99696875" x2="0.18" y2="3.01815" layer="21"/>
-<rectangle x1="0.5825" y1="2.99696875" x2="0.6672" y2="3.01815" layer="21"/>
-<rectangle x1="1.0908" y1="2.99696875" x2="2.6581" y2="3.01815" layer="21"/>
-<rectangle x1="3.6959" y1="2.99696875" x2="3.9077" y2="3.01815" layer="21"/>
-<rectangle x1="6.0257" y1="2.99696875" x2="6.2375" y2="3.01815" layer="21"/>
-<rectangle x1="6.7882" y1="2.99696875" x2="7" y2="3.01815" layer="21"/>
-<rectangle x1="8.6097" y1="2.99696875" x2="9.5839" y2="3.01815" layer="21"/>
-<rectangle x1="-0.0106" y1="3.01815" x2="0.18" y2="3.03933125" layer="21"/>
-<rectangle x1="0.413" y1="3.01815" x2="0.8578" y2="3.03933125" layer="21"/>
-<rectangle x1="1.0908" y1="3.01815" x2="2.6581" y2="3.03933125" layer="21"/>
-<rectangle x1="3.6959" y1="3.01815" x2="3.9077" y2="3.03933125" layer="21"/>
-<rectangle x1="6.0257" y1="3.01815" x2="6.2375" y2="3.03933125" layer="21"/>
-<rectangle x1="6.7882" y1="3.01815" x2="6.9788" y2="3.03933125" layer="21"/>
-<rectangle x1="8.6309" y1="3.01815" x2="9.5839" y2="3.03933125" layer="21"/>
-<rectangle x1="-0.0106" y1="3.03933125" x2="0.18" y2="3.060509375" layer="21"/>
-<rectangle x1="0.413" y1="3.03933125" x2="0.8578" y2="3.060509375" layer="21"/>
-<rectangle x1="1.0908" y1="3.03933125" x2="2.6581" y2="3.060509375" layer="21"/>
-<rectangle x1="3.6959" y1="3.03933125" x2="4.7761" y2="3.060509375" layer="21"/>
-<rectangle x1="6.0469" y1="3.03933125" x2="6.2587" y2="3.060509375" layer="21"/>
-<rectangle x1="6.767" y1="3.03933125" x2="6.9788" y2="3.060509375" layer="21"/>
-<rectangle x1="8.6309" y1="3.03933125" x2="9.5628" y2="3.060509375" layer="21"/>
-<rectangle x1="-0.0106" y1="3.060509375" x2="0.18" y2="3.081690625" layer="21"/>
-<rectangle x1="0.413" y1="3.060509375" x2="0.8578" y2="3.081690625" layer="21"/>
-<rectangle x1="1.0908" y1="3.060509375" x2="2.6581" y2="3.081690625" layer="21"/>
-<rectangle x1="3.6959" y1="3.060509375" x2="4.7761" y2="3.081690625" layer="21"/>
-<rectangle x1="6.0469" y1="3.060509375" x2="6.2587" y2="3.081690625" layer="21"/>
-<rectangle x1="6.767" y1="3.060509375" x2="6.9788" y2="3.081690625" layer="21"/>
-<rectangle x1="8.652" y1="3.060509375" x2="9.5628" y2="3.081690625" layer="21"/>
-<rectangle x1="-0.0106" y1="3.081690625" x2="0.18" y2="3.10286875" layer="21"/>
-<rectangle x1="0.413" y1="3.081690625" x2="0.8578" y2="3.10286875" layer="21"/>
-<rectangle x1="1.0908" y1="3.081690625" x2="2.6581" y2="3.10286875" layer="21"/>
-<rectangle x1="3.6959" y1="3.081690625" x2="4.7761" y2="3.10286875" layer="21"/>
-<rectangle x1="6.0681" y1="3.081690625" x2="6.2799" y2="3.10286875" layer="21"/>
-<rectangle x1="6.767" y1="3.081690625" x2="6.9576" y2="3.10286875" layer="21"/>
-<rectangle x1="8.652" y1="3.081690625" x2="9.5628" y2="3.10286875" layer="21"/>
-<rectangle x1="-0.0106" y1="3.10286875" x2="0.18" y2="3.12405" layer="21"/>
-<rectangle x1="0.5825" y1="3.10286875" x2="0.6672" y2="3.12405" layer="21"/>
-<rectangle x1="1.0908" y1="3.10286875" x2="2.6581" y2="3.12405" layer="21"/>
-<rectangle x1="3.6959" y1="3.10286875" x2="4.7761" y2="3.12405" layer="21"/>
-<rectangle x1="6.0681" y1="3.10286875" x2="6.2799" y2="3.12405" layer="21"/>
-<rectangle x1="6.7458" y1="3.10286875" x2="6.9576" y2="3.12405" layer="21"/>
-<rectangle x1="8.6732" y1="3.10286875" x2="9.5416" y2="3.12405" layer="21"/>
-<rectangle x1="-0.0106" y1="3.12405" x2="0.18" y2="3.14523125" layer="21"/>
-<rectangle x1="0.5825" y1="3.12405" x2="0.6672" y2="3.14523125" layer="21"/>
-<rectangle x1="1.0908" y1="3.12405" x2="2.6581" y2="3.14523125" layer="21"/>
-<rectangle x1="3.6959" y1="3.12405" x2="4.7761" y2="3.14523125" layer="21"/>
-<rectangle x1="6.0892" y1="3.12405" x2="6.3011" y2="3.14523125" layer="21"/>
-<rectangle x1="6.7458" y1="3.12405" x2="6.9365" y2="3.14523125" layer="21"/>
-<rectangle x1="8.6732" y1="3.12405" x2="9.5416" y2="3.14523125" layer="21"/>
-<rectangle x1="-0.0106" y1="3.14523125" x2="0.18" y2="3.166409375" layer="21"/>
-<rectangle x1="0.5825" y1="3.14523125" x2="0.6672" y2="3.166409375" layer="21"/>
-<rectangle x1="1.0908" y1="3.14523125" x2="2.6581" y2="3.166409375" layer="21"/>
-<rectangle x1="3.6959" y1="3.14523125" x2="4.7761" y2="3.166409375" layer="21"/>
-<rectangle x1="6.0892" y1="3.14523125" x2="6.3011" y2="3.166409375" layer="21"/>
-<rectangle x1="6.7247" y1="3.14523125" x2="6.9365" y2="3.166409375" layer="21"/>
-<rectangle x1="8.6944" y1="3.14523125" x2="9.5204" y2="3.166409375" layer="21"/>
-<rectangle x1="-0.0106" y1="3.166409375" x2="0.18" y2="3.187590625" layer="21"/>
-<rectangle x1="0.5825" y1="3.166409375" x2="0.6672" y2="3.187590625" layer="21"/>
-<rectangle x1="1.0908" y1="3.166409375" x2="2.6581" y2="3.187590625" layer="21"/>
-<rectangle x1="3.6959" y1="3.166409375" x2="4.7761" y2="3.187590625" layer="21"/>
-<rectangle x1="6.1104" y1="3.166409375" x2="6.3011" y2="3.187590625" layer="21"/>
-<rectangle x1="6.7247" y1="3.166409375" x2="6.9153" y2="3.187590625" layer="21"/>
-<rectangle x1="8.6944" y1="3.166409375" x2="9.5204" y2="3.187590625" layer="21"/>
-<rectangle x1="-0.0106" y1="3.187590625" x2="0.18" y2="3.20876875" layer="21"/>
-<rectangle x1="0.5825" y1="3.187590625" x2="0.6672" y2="3.20876875" layer="21"/>
-<rectangle x1="1.0908" y1="3.187590625" x2="2.6581" y2="3.20876875" layer="21"/>
-<rectangle x1="3.6959" y1="3.187590625" x2="4.7761" y2="3.20876875" layer="21"/>
-<rectangle x1="6.1104" y1="3.187590625" x2="6.3222" y2="3.20876875" layer="21"/>
-<rectangle x1="6.7035" y1="3.187590625" x2="6.9153" y2="3.20876875" layer="21"/>
-<rectangle x1="8.7156" y1="3.187590625" x2="9.4992" y2="3.20876875" layer="21"/>
-<rectangle x1="-0.0106" y1="3.20876875" x2="0.18" y2="3.22995" layer="21"/>
-<rectangle x1="0.5825" y1="3.20876875" x2="0.6672" y2="3.22995" layer="21"/>
-<rectangle x1="1.0908" y1="3.20876875" x2="2.6369" y2="3.22995" layer="21"/>
-<rectangle x1="3.6959" y1="3.20876875" x2="4.7761" y2="3.22995" layer="21"/>
-<rectangle x1="6.1316" y1="3.20876875" x2="6.3222" y2="3.22995" layer="21"/>
-<rectangle x1="6.7035" y1="3.20876875" x2="6.8941" y2="3.22995" layer="21"/>
-<rectangle x1="8.7156" y1="3.20876875" x2="9.4992" y2="3.22995" layer="21"/>
-<rectangle x1="-0.0106" y1="3.22995" x2="0.18" y2="3.25113125" layer="21"/>
-<rectangle x1="0.5825" y1="3.22995" x2="0.6672" y2="3.25113125" layer="21"/>
-<rectangle x1="1.0908" y1="3.22995" x2="2.6369" y2="3.25113125" layer="21"/>
-<rectangle x1="3.6959" y1="3.22995" x2="3.9077" y2="3.25113125" layer="21"/>
-<rectangle x1="6.1316" y1="3.22995" x2="6.3434" y2="3.25113125" layer="21"/>
-<rectangle x1="6.6823" y1="3.22995" x2="6.8941" y2="3.25113125" layer="21"/>
-<rectangle x1="8.7368" y1="3.22995" x2="9.478" y2="3.25113125" layer="21"/>
-<rectangle x1="-0.0106" y1="3.25113125" x2="0.18" y2="3.272309375" layer="21"/>
-<rectangle x1="0.5825" y1="3.25113125" x2="0.6672" y2="3.272309375" layer="21"/>
-<rectangle x1="1.0908" y1="3.25113125" x2="2.6369" y2="3.272309375" layer="21"/>
-<rectangle x1="3.6959" y1="3.25113125" x2="3.9077" y2="3.272309375" layer="21"/>
-<rectangle x1="6.1528" y1="3.25113125" x2="6.3434" y2="3.272309375" layer="21"/>
-<rectangle x1="6.6823" y1="3.25113125" x2="6.8729" y2="3.272309375" layer="21"/>
-<rectangle x1="8.7368" y1="3.25113125" x2="9.478" y2="3.272309375" layer="21"/>
-<rectangle x1="-0.0106" y1="3.272309375" x2="0.18" y2="3.293490625" layer="21"/>
-<rectangle x1="1.0908" y1="3.272309375" x2="2.6369" y2="3.293490625" layer="21"/>
-<rectangle x1="3.6959" y1="3.272309375" x2="3.9077" y2="3.293490625" layer="21"/>
-<rectangle x1="6.1528" y1="3.272309375" x2="6.3646" y2="3.293490625" layer="21"/>
-<rectangle x1="6.6611" y1="3.272309375" x2="6.8729" y2="3.293490625" layer="21"/>
-<rectangle x1="8.7579" y1="3.272309375" x2="9.4569" y2="3.293490625" layer="21"/>
-<rectangle x1="-0.0106" y1="3.293490625" x2="0.18" y2="3.31466875" layer="21"/>
-<rectangle x1="1.0908" y1="3.293490625" x2="2.6369" y2="3.31466875" layer="21"/>
-<rectangle x1="3.6959" y1="3.293490625" x2="3.9077" y2="3.31466875" layer="21"/>
-<rectangle x1="6.174" y1="3.293490625" x2="6.3646" y2="3.31466875" layer="21"/>
-<rectangle x1="6.6611" y1="3.293490625" x2="6.8517" y2="3.31466875" layer="21"/>
-<rectangle x1="8.7579" y1="3.293490625" x2="9.4569" y2="3.31466875" layer="21"/>
-<rectangle x1="-0.0106" y1="3.31466875" x2="0.18" y2="3.33585" layer="21"/>
-<rectangle x1="1.0908" y1="3.31466875" x2="2.6157" y2="3.33585" layer="21"/>
-<rectangle x1="3.6959" y1="3.31466875" x2="3.9077" y2="3.33585" layer="21"/>
-<rectangle x1="6.174" y1="3.31466875" x2="6.3858" y2="3.33585" layer="21"/>
-<rectangle x1="6.6399" y1="3.31466875" x2="6.8517" y2="3.33585" layer="21"/>
-<rectangle x1="8.7791" y1="3.31466875" x2="9.4357" y2="3.33585" layer="21"/>
-<rectangle x1="-0.0106" y1="3.33585" x2="0.18" y2="3.35703125" layer="21"/>
-<rectangle x1="1.0908" y1="3.33585" x2="2.6157" y2="3.35703125" layer="21"/>
-<rectangle x1="3.6959" y1="3.33585" x2="3.9077" y2="3.35703125" layer="21"/>
-<rectangle x1="6.1951" y1="3.33585" x2="6.3858" y2="3.35703125" layer="21"/>
-<rectangle x1="6.6399" y1="3.33585" x2="6.8306" y2="3.35703125" layer="21"/>
-<rectangle x1="8.7791" y1="3.33585" x2="9.4357" y2="3.35703125" layer="21"/>
-<rectangle x1="-0.0106" y1="3.35703125" x2="0.18" y2="3.378209375" layer="21"/>
-<rectangle x1="1.0908" y1="3.35703125" x2="2.6157" y2="3.378209375" layer="21"/>
-<rectangle x1="3.6959" y1="3.35703125" x2="3.9077" y2="3.378209375" layer="21"/>
-<rectangle x1="6.1951" y1="3.35703125" x2="6.407" y2="3.378209375" layer="21"/>
-<rectangle x1="6.6188" y1="3.35703125" x2="6.8306" y2="3.378209375" layer="21"/>
-<rectangle x1="8.8003" y1="3.35703125" x2="9.4145" y2="3.378209375" layer="21"/>
-<rectangle x1="-0.0106" y1="3.378209375" x2="0.18" y2="3.399390625" layer="21"/>
-<rectangle x1="1.0908" y1="3.378209375" x2="2.5945" y2="3.399390625" layer="21"/>
-<rectangle x1="3.6959" y1="3.378209375" x2="3.9077" y2="3.399390625" layer="21"/>
-<rectangle x1="6.2163" y1="3.378209375" x2="6.407" y2="3.399390625" layer="21"/>
-<rectangle x1="6.6188" y1="3.378209375" x2="6.8306" y2="3.399390625" layer="21"/>
-<rectangle x1="8.8003" y1="3.378209375" x2="9.4145" y2="3.399390625" layer="21"/>
-<rectangle x1="-0.0106" y1="3.399390625" x2="0.18" y2="3.42056875" layer="21"/>
-<rectangle x1="1.0908" y1="3.399390625" x2="2.5945" y2="3.42056875" layer="21"/>
-<rectangle x1="3.6959" y1="3.399390625" x2="3.9077" y2="3.42056875" layer="21"/>
-<rectangle x1="6.2163" y1="3.399390625" x2="6.4281" y2="3.42056875" layer="21"/>
-<rectangle x1="6.5976" y1="3.399390625" x2="6.8094" y2="3.42056875" layer="21"/>
-<rectangle x1="8.8003" y1="3.399390625" x2="9.4145" y2="3.42056875" layer="21"/>
-<rectangle x1="-0.0106" y1="3.42056875" x2="0.18" y2="3.44175" layer="21"/>
-<rectangle x1="1.0908" y1="3.42056875" x2="2.5945" y2="3.44175" layer="21"/>
-<rectangle x1="3.6959" y1="3.42056875" x2="3.9077" y2="3.44175" layer="21"/>
-<rectangle x1="6.2163" y1="3.42056875" x2="6.4281" y2="3.44175" layer="21"/>
-<rectangle x1="6.5976" y1="3.42056875" x2="6.8094" y2="3.44175" layer="21"/>
-<rectangle x1="8.8215" y1="3.42056875" x2="9.3933" y2="3.44175" layer="21"/>
-<rectangle x1="-0.0106" y1="3.44175" x2="0.18" y2="3.46293125" layer="21"/>
-<rectangle x1="1.0908" y1="3.44175" x2="2.5734" y2="3.46293125" layer="21"/>
-<rectangle x1="3.6959" y1="3.44175" x2="3.9077" y2="3.46293125" layer="21"/>
-<rectangle x1="6.2375" y1="3.44175" x2="6.4493" y2="3.46293125" layer="21"/>
-<rectangle x1="6.5976" y1="3.44175" x2="6.7882" y2="3.46293125" layer="21"/>
-<rectangle x1="8.8215" y1="3.44175" x2="9.3933" y2="3.46293125" layer="21"/>
-<rectangle x1="-0.0106" y1="3.46293125" x2="0.18" y2="3.484109375" layer="21"/>
-<rectangle x1="1.0908" y1="3.46293125" x2="2.5734" y2="3.484109375" layer="21"/>
-<rectangle x1="3.6959" y1="3.46293125" x2="3.9077" y2="3.484109375" layer="21"/>
-<rectangle x1="6.2375" y1="3.46293125" x2="6.4493" y2="3.484109375" layer="21"/>
-<rectangle x1="6.5764" y1="3.46293125" x2="6.7882" y2="3.484109375" layer="21"/>
-<rectangle x1="8.8427" y1="3.46293125" x2="9.3721" y2="3.484109375" layer="21"/>
-<rectangle x1="-0.0106" y1="3.484109375" x2="0.18" y2="3.505290625" layer="21"/>
-<rectangle x1="1.0908" y1="3.484109375" x2="2.5522" y2="3.505290625" layer="21"/>
-<rectangle x1="3.6959" y1="3.484109375" x2="3.9077" y2="3.505290625" layer="21"/>
-<rectangle x1="6.2587" y1="3.484109375" x2="6.4705" y2="3.505290625" layer="21"/>
-<rectangle x1="6.5764" y1="3.484109375" x2="6.767" y2="3.505290625" layer="21"/>
-<rectangle x1="8.8427" y1="3.484109375" x2="9.3721" y2="3.505290625" layer="21"/>
-<rectangle x1="-0.0106" y1="3.505290625" x2="0.18" y2="3.52646875" layer="21"/>
-<rectangle x1="1.0908" y1="3.505290625" x2="2.5522" y2="3.52646875" layer="21"/>
-<rectangle x1="3.6959" y1="3.505290625" x2="3.9077" y2="3.52646875" layer="21"/>
-<rectangle x1="6.2587" y1="3.505290625" x2="6.4705" y2="3.52646875" layer="21"/>
-<rectangle x1="6.5552" y1="3.505290625" x2="6.767" y2="3.52646875" layer="21"/>
-<rectangle x1="8.8638" y1="3.505290625" x2="9.351" y2="3.52646875" layer="21"/>
-<rectangle x1="-0.0106" y1="3.52646875" x2="0.18" y2="3.54765" layer="21"/>
-<rectangle x1="1.0908" y1="3.52646875" x2="2.531" y2="3.54765" layer="21"/>
-<rectangle x1="3.6959" y1="3.52646875" x2="3.9077" y2="3.54765" layer="21"/>
-<rectangle x1="6.2799" y1="3.52646875" x2="6.4917" y2="3.54765" layer="21"/>
-<rectangle x1="6.5552" y1="3.52646875" x2="6.7458" y2="3.54765" layer="21"/>
-<rectangle x1="8.8638" y1="3.52646875" x2="9.351" y2="3.54765" layer="21"/>
-<rectangle x1="-0.0106" y1="3.54765" x2="0.18" y2="3.56883125" layer="21"/>
-<rectangle x1="1.0908" y1="3.54765" x2="2.531" y2="3.56883125" layer="21"/>
-<rectangle x1="3.6959" y1="3.54765" x2="3.9077" y2="3.56883125" layer="21"/>
-<rectangle x1="6.2799" y1="3.54765" x2="6.4917" y2="3.56883125" layer="21"/>
-<rectangle x1="6.534" y1="3.54765" x2="6.7458" y2="3.56883125" layer="21"/>
-<rectangle x1="8.885" y1="3.54765" x2="9.3298" y2="3.56883125" layer="21"/>
-<rectangle x1="-0.0106" y1="3.56883125" x2="0.18" y2="3.590009375" layer="21"/>
-<rectangle x1="1.0908" y1="3.56883125" x2="2.5098" y2="3.590009375" layer="21"/>
-<rectangle x1="3.6959" y1="3.56883125" x2="3.9077" y2="3.590009375" layer="21"/>
-<rectangle x1="6.3011" y1="3.56883125" x2="6.4917" y2="3.590009375" layer="21"/>
-<rectangle x1="6.534" y1="3.56883125" x2="6.7247" y2="3.590009375" layer="21"/>
-<rectangle x1="8.885" y1="3.56883125" x2="9.3298" y2="3.590009375" layer="21"/>
-<rectangle x1="-0.0106" y1="3.590009375" x2="0.18" y2="3.611190625" layer="21"/>
-<rectangle x1="1.0908" y1="3.590009375" x2="2.4887" y2="3.611190625" layer="21"/>
-<rectangle x1="3.6959" y1="3.590009375" x2="3.9077" y2="3.611190625" layer="21"/>
-<rectangle x1="6.3011" y1="3.590009375" x2="6.7247" y2="3.611190625" layer="21"/>
-<rectangle x1="8.9062" y1="3.590009375" x2="9.3086" y2="3.611190625" layer="21"/>
-<rectangle x1="-0.0106" y1="3.611190625" x2="0.18" y2="3.63236875" layer="21"/>
-<rectangle x1="1.0908" y1="3.611190625" x2="2.4887" y2="3.63236875" layer="21"/>
-<rectangle x1="3.6959" y1="3.611190625" x2="3.9077" y2="3.63236875" layer="21"/>
-<rectangle x1="6.3222" y1="3.611190625" x2="6.7035" y2="3.63236875" layer="21"/>
-<rectangle x1="8.9062" y1="3.611190625" x2="9.3086" y2="3.63236875" layer="21"/>
-<rectangle x1="-0.0106" y1="3.63236875" x2="0.18" y2="3.65355" layer="21"/>
-<rectangle x1="1.0908" y1="3.63236875" x2="2.4675" y2="3.65355" layer="21"/>
-<rectangle x1="3.6959" y1="3.63236875" x2="3.9077" y2="3.65355" layer="21"/>
-<rectangle x1="6.3222" y1="3.63236875" x2="6.7035" y2="3.65355" layer="21"/>
-<rectangle x1="8.9274" y1="3.63236875" x2="9.2874" y2="3.65355" layer="21"/>
-<rectangle x1="-0.0106" y1="3.65355" x2="0.18" y2="3.67473125" layer="21"/>
-<rectangle x1="1.0908" y1="3.65355" x2="2.4463" y2="3.67473125" layer="21"/>
-<rectangle x1="3.6959" y1="3.65355" x2="3.9077" y2="3.67473125" layer="21"/>
-<rectangle x1="6.3434" y1="3.65355" x2="6.6823" y2="3.67473125" layer="21"/>
-<rectangle x1="8.9274" y1="3.65355" x2="9.2874" y2="3.67473125" layer="21"/>
-<rectangle x1="-0.0106" y1="3.67473125" x2="0.18" y2="3.695909375" layer="21"/>
-<rectangle x1="1.0908" y1="3.67473125" x2="2.4251" y2="3.695909375" layer="21"/>
-<rectangle x1="3.6959" y1="3.67473125" x2="3.9077" y2="3.695909375" layer="21"/>
-<rectangle x1="6.3434" y1="3.67473125" x2="6.6823" y2="3.695909375" layer="21"/>
-<rectangle x1="8.9486" y1="3.67473125" x2="9.2663" y2="3.695909375" layer="21"/>
-<rectangle x1="-0.0106" y1="3.695909375" x2="0.18" y2="3.717090625" layer="21"/>
-<rectangle x1="1.0908" y1="3.695909375" x2="2.4039" y2="3.717090625" layer="21"/>
-<rectangle x1="3.6959" y1="3.695909375" x2="3.9077" y2="3.717090625" layer="21"/>
-<rectangle x1="6.3646" y1="3.695909375" x2="6.6611" y2="3.717090625" layer="21"/>
-<rectangle x1="8.9486" y1="3.695909375" x2="9.2663" y2="3.717090625" layer="21"/>
-<rectangle x1="-0.0106" y1="3.717090625" x2="0.18" y2="3.73826875" layer="21"/>
-<rectangle x1="1.0908" y1="3.717090625" x2="2.3828" y2="3.73826875" layer="21"/>
-<rectangle x1="3.6959" y1="3.717090625" x2="3.9077" y2="3.73826875" layer="21"/>
-<rectangle x1="6.3646" y1="3.717090625" x2="6.6611" y2="3.73826875" layer="21"/>
-<rectangle x1="8.9697" y1="3.717090625" x2="9.2663" y2="3.73826875" layer="21"/>
-<rectangle x1="-0.0106" y1="3.73826875" x2="0.18" y2="3.75945" layer="21"/>
-<rectangle x1="1.0908" y1="3.73826875" x2="2.3616" y2="3.75945" layer="21"/>
-<rectangle x1="3.6959" y1="3.73826875" x2="3.9077" y2="3.75945" layer="21"/>
-<rectangle x1="6.3858" y1="3.73826875" x2="6.6611" y2="3.75945" layer="21"/>
-<rectangle x1="8.9697" y1="3.73826875" x2="9.2451" y2="3.75945" layer="21"/>
-<rectangle x1="-0.0106" y1="3.75945" x2="0.18" y2="3.78063125" layer="21"/>
-<rectangle x1="1.0908" y1="3.75945" x2="2.3404" y2="3.78063125" layer="21"/>
-<rectangle x1="3.6959" y1="3.75945" x2="3.9077" y2="3.78063125" layer="21"/>
-<rectangle x1="6.3858" y1="3.75945" x2="6.6399" y2="3.78063125" layer="21"/>
-<rectangle x1="8.9909" y1="3.75945" x2="9.2451" y2="3.78063125" layer="21"/>
-<rectangle x1="-0.0106" y1="3.78063125" x2="0.18" y2="3.801809375" layer="21"/>
-<rectangle x1="1.0908" y1="3.78063125" x2="2.3192" y2="3.801809375" layer="21"/>
-<rectangle x1="3.6959" y1="3.78063125" x2="4.7761" y2="3.801809375" layer="21"/>
-<rectangle x1="6.407" y1="3.78063125" x2="6.6399" y2="3.801809375" layer="21"/>
-<rectangle x1="8.9909" y1="3.78063125" x2="9.2239" y2="3.801809375" layer="21"/>
-<rectangle x1="-0.0106" y1="3.801809375" x2="0.18" y2="3.822990625" layer="21"/>
-<rectangle x1="1.0908" y1="3.801809375" x2="2.2769" y2="3.822990625" layer="21"/>
-<rectangle x1="3.6959" y1="3.801809375" x2="4.7761" y2="3.822990625" layer="21"/>
-<rectangle x1="6.407" y1="3.801809375" x2="6.6188" y2="3.822990625" layer="21"/>
-<rectangle x1="8.9909" y1="3.801809375" x2="9.2239" y2="3.822990625" layer="21"/>
-<rectangle x1="-0.0106" y1="3.822990625" x2="0.18" y2="3.84416875" layer="21"/>
-<rectangle x1="1.0908" y1="3.822990625" x2="2.2557" y2="3.84416875" layer="21"/>
-<rectangle x1="3.6959" y1="3.822990625" x2="4.7761" y2="3.84416875" layer="21"/>
-<rectangle x1="6.407" y1="3.822990625" x2="6.6188" y2="3.84416875" layer="21"/>
-<rectangle x1="9.0121" y1="3.822990625" x2="9.2027" y2="3.84416875" layer="21"/>
-<rectangle x1="-0.0106" y1="3.84416875" x2="0.18" y2="3.86535" layer="21"/>
-<rectangle x1="1.0908" y1="3.84416875" x2="2.2133" y2="3.86535" layer="21"/>
-<rectangle x1="3.6959" y1="3.84416875" x2="4.7761" y2="3.86535" layer="21"/>
-<rectangle x1="6.4281" y1="3.84416875" x2="6.5976" y2="3.86535" layer="21"/>
-<rectangle x1="9.0121" y1="3.84416875" x2="9.2027" y2="3.86535" layer="21"/>
-<rectangle x1="-0.0106" y1="3.86535" x2="0.18" y2="3.88653125" layer="21"/>
-<rectangle x1="1.0908" y1="3.86535" x2="2.1709" y2="3.88653125" layer="21"/>
-<rectangle x1="3.6959" y1="3.86535" x2="4.7761" y2="3.88653125" layer="21"/>
-<rectangle x1="6.4281" y1="3.86535" x2="6.5976" y2="3.88653125" layer="21"/>
-<rectangle x1="9.0333" y1="3.86535" x2="9.1815" y2="3.88653125" layer="21"/>
-<rectangle x1="-0.0106" y1="3.88653125" x2="0.18" y2="3.907709375" layer="21"/>
-<rectangle x1="1.0908" y1="3.88653125" x2="2.1286" y2="3.907709375" layer="21"/>
-<rectangle x1="3.6959" y1="3.88653125" x2="4.7761" y2="3.907709375" layer="21"/>
-<rectangle x1="6.4493" y1="3.88653125" x2="6.5764" y2="3.907709375" layer="21"/>
-<rectangle x1="9.0333" y1="3.88653125" x2="9.1815" y2="3.907709375" layer="21"/>
-<rectangle x1="-0.0106" y1="3.907709375" x2="0.18" y2="3.928890625" layer="21"/>
-<rectangle x1="1.0908" y1="3.907709375" x2="2.0651" y2="3.928890625" layer="21"/>
-<rectangle x1="3.6959" y1="3.907709375" x2="4.7761" y2="3.928890625" layer="21"/>
-<rectangle x1="6.4493" y1="3.907709375" x2="6.5764" y2="3.928890625" layer="21"/>
-<rectangle x1="9.0545" y1="3.907709375" x2="9.1604" y2="3.928890625" layer="21"/>
-<rectangle x1="-0.0106" y1="3.928890625" x2="0.18" y2="3.95006875" layer="21"/>
-<rectangle x1="1.0908" y1="3.928890625" x2="2.0015" y2="3.95006875" layer="21"/>
-<rectangle x1="3.6959" y1="3.928890625" x2="4.7761" y2="3.95006875" layer="21"/>
-<rectangle x1="6.4705" y1="3.928890625" x2="6.5552" y2="3.95006875" layer="21"/>
-<rectangle x1="9.0545" y1="3.928890625" x2="9.1604" y2="3.95006875" layer="21"/>
-<rectangle x1="-0.0106" y1="3.95006875" x2="0.18" y2="3.97125" layer="21"/>
-<rectangle x1="1.0908" y1="3.95006875" x2="1.8744" y2="3.97125" layer="21"/>
-<rectangle x1="3.6959" y1="3.95006875" x2="4.7761" y2="3.97125" layer="21"/>
-<rectangle x1="6.4705" y1="3.95006875" x2="6.5552" y2="3.97125" layer="21"/>
-<rectangle x1="9.0756" y1="3.95006875" x2="9.1392" y2="3.97125" layer="21"/>
-</package>
-</packages>
-</library>
-<library name="led">
-<packages>
-<package name="CHIPLED_0805">
-<description>&lt;b&gt;CHIPLED&lt;/b&gt;&lt;p&gt;
-Source: http://www.osram.convergy.de/ ... LG_R971.pdf</description>
-<wire x1="-0.35" y1="0.925" x2="0.35" y2="0.925" width="0.1016" layer="51" curve="162.394521"/>
-<wire x1="-0.35" y1="-0.925" x2="0.35" y2="-0.925" width="0.1016" layer="51" curve="-162.394521"/>
-<wire x1="0.575" y1="0.525" x2="0.575" y2="-0.525" width="0.1016" layer="51"/>
-<wire x1="-0.575" y1="-0.5" x2="-0.575" y2="0.925" width="0.1016" layer="51"/>
-<circle x="-0.45" y="0.85" radius="0.103" width="0.1016" layer="51"/>
-<smd name="C" x="0" y="1.05" dx="1.2" dy="1.2" layer="1"/>
-<smd name="A" x="0" y="-1.05" dx="1.2" dy="1.2" layer="1"/>
-<text x="-1.27" y="-1.27" size="1.27" layer="25" rot="R90">&gt;NAME</text>
-<text x="2.54" y="-1.27" size="1.27" layer="27" rot="R90">&gt;VALUE</text>
-<rectangle x1="0.3" y1="0.5" x2="0.625" y2="1" layer="51"/>
-<rectangle x1="-0.325" y1="0.5" x2="-0.175" y2="0.75" layer="51"/>
-<rectangle x1="0.175" y1="0.5" x2="0.325" y2="0.75" layer="51"/>
-<rectangle x1="-0.2" y1="0.5" x2="0.2" y2="0.675" layer="51"/>
-<rectangle x1="0.3" y1="-1" x2="0.625" y2="-0.5" layer="51"/>
-<rectangle x1="-0.625" y1="-1" x2="-0.3" y2="-0.5" layer="51"/>
-<rectangle x1="0.175" y1="-0.75" x2="0.325" y2="-0.5" layer="51"/>
-<rectangle x1="-0.325" y1="-0.75" x2="-0.175" y2="-0.5" layer="51"/>
-<rectangle x1="-0.2" y1="-0.675" x2="0.2" y2="-0.5" layer="51"/>
-<rectangle x1="-0.1" y1="0" x2="0.1" y2="0.2" layer="21"/>
-<rectangle x1="-0.6" y1="0.5" x2="-0.3" y2="0.8" layer="51"/>
-<rectangle x1="-0.625" y1="0.925" x2="-0.3" y2="1" layer="51"/>
-</package>
 </packages>
 </library>
 <library name="SparkFun-Connectors">
@@ -1988,79 +1120,6 @@ We've spent an enormous amount of time creating and checking these footprints an
 <text x="-3.9" y="-4.4" size="1.27" layer="51" rot="R90">PCB Edge</text>
 <hole x="-0.1" y="2.25" drill="1.1"/>
 <hole x="-0.1" y="-2.25" drill="1.1"/>
-</package>
-</packages>
-</library>
-<library name="ftdichip">
-<description>&lt;b&gt;FTDI (TM) CHIP&lt;/b&gt; Future Technology Devices International Ltd.&lt;p&gt;
-http://www.ftdichip.com</description>
-<packages>
-<package name="SSOP28">
-<description>&lt;b&gt;Shrink Small Outline Package&lt;/b&gt; SSOP-28&lt;p&gt;
-http://www.ftdichip.com/Documents/DataSheets/DS_FT232R_v104.pdf</description>
-<wire x1="-5.1" y1="-2.6" x2="5.1" y2="-2.6" width="0.2032" layer="21"/>
-<wire x1="5.1" y1="-2.6" x2="5.1" y2="2.6" width="0.2032" layer="21"/>
-<wire x1="5.1" y1="2.6" x2="-5.1" y2="2.6" width="0.2032" layer="21"/>
-<wire x1="-5.1" y1="2.6" x2="-5.1" y2="-2.6" width="0.2032" layer="21"/>
-<circle x="-4.2" y="-1.625" radius="0.4422" width="0" layer="21"/>
-<smd name="1" x="-4.225" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="2" x="-3.575" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="3" x="-2.925" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="4" x="-2.275" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="5" x="-1.625" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="6" x="-0.975" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="7" x="-0.325" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="8" x="0.325" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="9" x="0.975" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="10" x="1.625" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="11" x="2.275" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="12" x="2.925" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="13" x="3.575" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="14" x="4.225" y="-3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="15" x="4.225" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="16" x="3.575" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="17" x="2.925" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="18" x="2.275" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="19" x="1.625" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="20" x="0.975" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="21" x="0.325" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="22" x="-0.325" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="23" x="-0.975" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="24" x="-1.625" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="25" x="-2.275" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="26" x="-2.925" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="27" x="-3.575" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<smd name="28" x="-4.225" y="3.625" dx="0.4" dy="1.5" layer="1"/>
-<text x="-5.476" y="-2.6299" size="1.27" layer="25" rot="R90">&gt;NAME</text>
-<text x="-3.8999" y="-0.68" size="1.27" layer="27">&gt;VALUE</text>
-<rectangle x1="-4.4028" y1="-3.937" x2="-4.0472" y2="-2.6416" layer="51"/>
-<rectangle x1="-3.7529" y1="-3.937" x2="-3.3973" y2="-2.6416" layer="51"/>
-<rectangle x1="-3.1029" y1="-3.937" x2="-2.7473" y2="-2.6416" layer="51"/>
-<rectangle x1="-2.4529" y1="-3.937" x2="-2.0973" y2="-2.6416" layer="51"/>
-<rectangle x1="-1.8029" y1="-3.937" x2="-1.4473" y2="-2.6416" layer="51"/>
-<rectangle x1="-1.1529" y1="-3.937" x2="-0.7973" y2="-2.6416" layer="51"/>
-<rectangle x1="-0.5029" y1="-3.937" x2="-0.1473" y2="-2.6416" layer="51"/>
-<rectangle x1="0.1473" y1="-3.937" x2="0.5029" y2="-2.6416" layer="51"/>
-<rectangle x1="0.7973" y1="-3.937" x2="1.1529" y2="-2.6416" layer="51"/>
-<rectangle x1="1.4473" y1="-3.937" x2="1.8029" y2="-2.6416" layer="51"/>
-<rectangle x1="2.0973" y1="-3.937" x2="2.4529" y2="-2.6416" layer="51"/>
-<rectangle x1="2.7473" y1="-3.937" x2="3.1029" y2="-2.6416" layer="51"/>
-<rectangle x1="3.3973" y1="-3.937" x2="3.7529" y2="-2.6416" layer="51"/>
-<rectangle x1="4.0472" y1="-3.937" x2="4.4028" y2="-2.6416" layer="51"/>
-<rectangle x1="4.0472" y1="2.6416" x2="4.4028" y2="3.937" layer="51"/>
-<rectangle x1="3.3973" y1="2.6416" x2="3.7529" y2="3.937" layer="51"/>
-<rectangle x1="2.7473" y1="2.6416" x2="3.1029" y2="3.937" layer="51"/>
-<rectangle x1="2.0973" y1="2.6416" x2="2.4529" y2="3.937" layer="51"/>
-<rectangle x1="1.4473" y1="2.6416" x2="1.8029" y2="3.937" layer="51"/>
-<rectangle x1="0.7973" y1="2.6416" x2="1.1529" y2="3.937" layer="51"/>
-<rectangle x1="0.1473" y1="2.6416" x2="0.5029" y2="3.937" layer="51"/>
-<rectangle x1="-0.5029" y1="2.6416" x2="-0.1473" y2="3.937" layer="51"/>
-<rectangle x1="-1.1529" y1="2.6416" x2="-0.7973" y2="3.937" layer="51"/>
-<rectangle x1="-1.8029" y1="2.6416" x2="-1.4473" y2="3.937" layer="51"/>
-<rectangle x1="-2.4529" y1="2.6416" x2="-2.0973" y2="3.937" layer="51"/>
-<rectangle x1="-3.1029" y1="2.6416" x2="-2.7473" y2="3.937" layer="51"/>
-<rectangle x1="-3.7529" y1="2.6416" x2="-3.3973" y2="3.937" layer="51"/>
-<rectangle x1="-4.4028" y1="2.6416" x2="-4.0472" y2="3.937" layer="51"/>
 </package>
 </packages>
 </library>
@@ -2109,6 +1168,143 @@ We've spent an enormous amount of time creating and checking these footprints an
 </package>
 </packages>
 </library>
+<library name="IDEAALAB">
+<packages>
+<package name="SO-08">
+<description>&lt;B&gt;Small Outline Narrow Plastic Gull Wing&lt;/B&gt;&lt;p&gt;
+150-mil body, package type SN</description>
+<wire x1="1.9" y1="-2.4" x2="-1.4" y2="-2.4" width="0.2032" layer="51"/>
+<wire x1="-1.4" y1="-2.4" x2="-1.9" y2="-2.4" width="0.2032" layer="51"/>
+<wire x1="-1.9" y1="-2.4" x2="-1.9" y2="2.4" width="0.2032" layer="51"/>
+<wire x1="-1.9" y1="2.4" x2="-1.4" y2="2.4" width="0.2032" layer="51"/>
+<wire x1="-1.4" y1="2.4" x2="1.9" y2="2.4" width="0.2032" layer="51"/>
+<wire x1="1.9" y1="2.4" x2="1.9" y2="-2.4" width="0.2032" layer="51"/>
+<wire x1="-1.4" y1="-2.4" x2="-1.4" y2="2.4" width="0.2032" layer="51"/>
+<wire x1="1.775" y1="2.4" x2="1.9" y2="2.4" width="0.2032" layer="21"/>
+<wire x1="1.275" y1="2.4" x2="1.775" y2="2.4" width="0.2032" layer="21"/>
+<wire x1="-1.275" y1="-2.4" x2="-1.4" y2="-2.4" width="0.2032" layer="21"/>
+<wire x1="-1.4" y1="-2.4" x2="-1.9" y2="-2.4" width="0.2032" layer="21"/>
+<wire x1="-1.4" y1="2.4" x2="-1.275" y2="2.4" width="0.2032" layer="21"/>
+<wire x1="-1.9" y1="2.4" x2="-1.4" y2="2.4" width="0.2032" layer="21"/>
+<wire x1="1.9" y1="-2.4" x2="1.775" y2="-2.4" width="0.2032" layer="21"/>
+<wire x1="1.775" y1="-2.4" x2="1.275" y2="-2.4" width="0.2032" layer="21"/>
+<wire x1="1.905" y1="1.397" x2="1.905" y2="1.143" width="0.2032" layer="21"/>
+<wire x1="1.905" y1="0.127" x2="1.905" y2="-0.127" width="0.2032" layer="21"/>
+<wire x1="1.905" y1="-1.143" x2="1.905" y2="-1.397" width="0.2032" layer="21"/>
+<wire x1="-1.905" y1="1.397" x2="-1.905" y2="1.143" width="0.2032" layer="21"/>
+<wire x1="-1.905" y1="0.127" x2="-1.905" y2="-0.127" width="0.2032" layer="21"/>
+<wire x1="-1.905" y1="-1.143" x2="-1.905" y2="-1.397" width="0.2032" layer="21"/>
+<circle x="-1.016" y="1.905" radius="0.127" width="0.127" layer="51"/>
+<circle x="-1.016" y="1.905" radius="0.127" width="0.127" layer="21"/>
+<smd name="2" x="-2.6" y="0.635" dx="0.6" dy="2.2" layer="1" rot="R270"/>
+<smd name="7" x="2.6" y="0.635" dx="0.6" dy="2.2" layer="1" rot="R270"/>
+<smd name="1" x="-2.6" y="1.905" dx="0.6" dy="2.2" layer="1" rot="R270"/>
+<smd name="3" x="-2.6" y="-0.635" dx="0.6" dy="2.2" layer="1" rot="R270"/>
+<smd name="4" x="-2.6" y="-1.905" dx="0.6" dy="2.2" layer="1" rot="R270"/>
+<smd name="8" x="2.6" y="1.905" dx="0.6" dy="2.2" layer="1" rot="R270"/>
+<smd name="6" x="2.6" y="-0.635" dx="0.6" dy="2.2" layer="1" rot="R270"/>
+<smd name="5" x="2.6" y="-1.905" dx="0.6" dy="2.2" layer="1" rot="R270"/>
+<text x="-1.905" y="2.667" size="1.27" layer="25">&gt;NAME</text>
+<text x="-1.905" y="-3.937" size="1.27" layer="27">&gt;VALUE</text>
+<rectangle x1="-2.79515" y1="1.35495" x2="-2.30495" y2="2.45505" layer="51" rot="R270"/>
+<rectangle x1="-2.79515" y1="0.08495" x2="-2.30495" y2="1.18505" layer="51" rot="R270"/>
+<rectangle x1="-2.79515" y1="-1.18505" x2="-2.30495" y2="-0.08495" layer="51" rot="R270"/>
+<rectangle x1="-2.79515" y1="-2.45505" x2="-2.30495" y2="-1.35495" layer="51" rot="R270"/>
+<rectangle x1="2.30495" y1="-2.45505" x2="2.79515" y2="-1.35495" layer="51" rot="R270"/>
+<rectangle x1="2.30495" y1="-1.18505" x2="2.79515" y2="-0.08495" layer="51" rot="R270"/>
+<rectangle x1="2.30495" y1="0.08495" x2="2.79515" y2="1.18505" layer="51" rot="R270"/>
+<rectangle x1="2.30495" y1="1.35495" x2="2.79515" y2="2.45505" layer="51" rot="R270"/>
+</package>
+<package name="TJC3-AB-3PIN">
+<smd name="2" x="0" y="0" dx="1.3" dy="4.5" layer="1"/>
+<smd name="3" x="2.5" y="0" dx="1.3" dy="4.5" layer="1"/>
+<smd name="1" x="-2.5" y="0" dx="1.3" dy="4.5" layer="1"/>
+<smd name="5" x="5.7" y="-5.3" dx="3.9" dy="1.8" layer="1" rot="R90"/>
+<smd name="4" x="-5.7" y="-5.3" dx="3.9" dy="1.8" layer="1" rot="R90"/>
+<wire x1="-6.25" y1="-7.5" x2="6.25" y2="-7.5" width="0.127" layer="21"/>
+<wire x1="-6.25" y1="-1.5" x2="-6.25" y2="-3.15" width="0.127" layer="21"/>
+<wire x1="-6.25" y1="-7.5" x2="-6.25" y2="-7.45" width="0.127" layer="21"/>
+<wire x1="6.25" y1="-1.5" x2="6.25" y2="-3.15" width="0.127" layer="21"/>
+<wire x1="6.25" y1="-7.5" x2="6.25" y2="-7.45" width="0.127" layer="21"/>
+<wire x1="-6.25" y1="-1.5" x2="-3.35" y2="-1.5" width="0.127" layer="21"/>
+<wire x1="-1.65" y1="-1.5" x2="-0.85" y2="-1.5" width="0.127" layer="21"/>
+<wire x1="0.85" y1="-1.5" x2="1.65" y2="-1.5" width="0.127" layer="21"/>
+<wire x1="3.35" y1="-1.5" x2="6.25" y2="-1.5" width="0.127" layer="21"/>
+<text x="-4" y="-4" size="0.8128" layer="25" font="vector" ratio="15">&gt;NAME</text>
+<text x="-4" y="-6" size="0.8128" layer="25" font="vector" ratio="15">&gt;VALUE</text>
+</package>
+<package name="0603">
+<wire x1="-0.356" y1="0.432" x2="0.356" y2="0.432" width="0.1016" layer="51"/>
+<wire x1="-0.356" y1="-0.419" x2="0.356" y2="-0.419" width="0.1016" layer="51"/>
+<smd name="1" x="-0.85" y="0" dx="1.1" dy="1" layer="1"/>
+<smd name="2" x="0.85" y="0" dx="1.1" dy="1" layer="1"/>
+<text x="-1.27" y="1.27" size="0.8128" layer="25" font="vector" ratio="15">&gt;NAME</text>
+<text x="-1.27" y="-1.905" size="0.8128" layer="27" font="vector" ratio="15">&gt;VALUE</text>
+<rectangle x1="-0.8382" y1="-0.4699" x2="-0.3381" y2="0.4801" layer="51"/>
+<rectangle x1="0.3302" y1="-0.4699" x2="0.8303" y2="0.4801" layer="51"/>
+</package>
+<package name="LED-0603">
+<wire x1="-0.8" y1="-0.3" x2="-0.8" y2="0.3" width="0.1016" layer="51" curve="170.055574"/>
+<wire x1="0.825" y1="-0.275" x2="0.825" y2="0.275" width="0.0508" layer="51" curve="-180"/>
+<wire x1="-0.375" y1="-0.4" x2="0.35" y2="-0.4" width="0.1016" layer="51"/>
+<wire x1="-0.35" y1="0.4" x2="0.35" y2="0.4" width="0.1016" layer="51"/>
+<circle x="-0.625" y="-0.35" radius="0.075" width="0.0508" layer="51"/>
+<smd name="C" x="-0.75" y="0" dx="0.8" dy="0.8" layer="1" rot="R90"/>
+<smd name="A" x="0.75" y="0" dx="0.8" dy="0.8" layer="1" rot="R90"/>
+<text x="-1.5" y="0.75" size="0.8128" layer="25" font="vector" ratio="15">&gt;NAME</text>
+<text x="-1.5" y="-1.5" size="0.8128" layer="27" font="vector" ratio="15">&gt;VALUE</text>
+<rectangle x1="-0.875" y1="-0.425" x2="-0.675" y2="-0.275" layer="51" rot="R90"/>
+<rectangle x1="-0.6" y1="-0.275" x2="-0.55" y2="-0.225" layer="51" rot="R90"/>
+<rectangle x1="-0.5625" y1="-0.6125" x2="-0.5125" y2="-0.2375" layer="51" rot="R90"/>
+<rectangle x1="-0.8" y1="0.2" x2="-0.6" y2="0.5" layer="51" rot="R90"/>
+<rectangle x1="-0.9125" y1="-0.1125" x2="-0.0125" y2="0.1125" layer="51" rot="R90"/>
+<rectangle x1="0.5" y1="-0.6" x2="0.7" y2="-0.1" layer="51" rot="R90"/>
+<rectangle x1="0.5" y1="0.1" x2="0.7" y2="0.6" layer="51" rot="R90"/>
+<rectangle x1="0.1875" y1="-0.1125" x2="0.7375" y2="0.1125" layer="51" rot="R90"/>
+<rectangle x1="0.55" y1="-0.275" x2="0.65" y2="-0.175" layer="51" rot="R90"/>
+<rectangle x1="0.55" y1="0.175" x2="0.65" y2="0.275" layer="51" rot="R90"/>
+<polygon width="0.127" layer="21">
+<vertex x="-0.17" y="0"/>
+<vertex x="0.17" y="0.3"/>
+<vertex x="0.17" y="-0.3"/>
+</polygon>
+</package>
+<package name="TS-1224W">
+<description>&lt;b&gt;Modelo TS-1224W&lt;/b&gt;&lt;br&gt;
+&lt;u&gt;Dimensiones:&lt;/u&gt;&lt;br&gt;
+Alto: 1.8mm&lt;br&gt;
+Largo: 4.5mm&lt;br&gt;
+Ancho: 2.3mm&lt;br&gt;
+Longitud pulsador: 1.2mm&lt;br&gt;
+Ancho total: 3.5mm&lt;br&gt;
+&lt;a href="https://datasheet.lcsc.com/szlcsc/1811071030_HYP-Hongyuan-Precision-1TS003B-2600-3500A-CT_C319399.pdf"&gt;Datasheet&lt;/a&gt;&lt;br&gt;
+&lt;a href="https://lcsc.com/product-detail/Tactile-Switches_HYP-Hongyuan-Precision-1TS003B-2600-3500A-CT_C319399.html"&gt;Comprar&lt;/a&gt;</description>
+<hole x="0.85" y="0" drill="0.7"/>
+<hole x="-0.85" y="0" drill="0.7"/>
+<smd name="P$1" x="1.7" y="1.3" dx="0.7" dy="1.2" layer="1"/>
+<smd name="P$2" x="-1.7" y="1.3" dx="0.7" dy="1.2" layer="1"/>
+<wire x1="-1" y1="-0.9" x2="-1" y2="-2.1" width="0.127" layer="51"/>
+<wire x1="-1" y1="-2.1" x2="1" y2="-2.1" width="0.127" layer="51"/>
+<wire x1="1" y1="-2.1" x2="1" y2="-0.9" width="0.127" layer="51"/>
+<wire x1="-2.2" y1="1.4" x2="-1.2" y2="1.4" width="0.127" layer="51"/>
+<wire x1="1.2" y1="1.4" x2="2.2" y2="1.4" width="0.127" layer="51"/>
+<wire x1="1.5" y1="-0.9" x2="2.25" y2="-0.9" width="0.127" layer="51"/>
+<wire x1="2.25" y1="-0.9" x2="2.25" y2="0.15" width="0.127" layer="51"/>
+<wire x1="-1.5" y1="-0.9" x2="-2.25" y2="-0.9" width="0.127" layer="51"/>
+<wire x1="-2.25" y1="-0.9" x2="-2.25" y2="0.15" width="0.127" layer="51"/>
+<wire x1="-2.25" y1="0.2" x2="-2.25" y2="1.4" width="0.127" layer="21"/>
+<wire x1="-1.15" y1="1.4" x2="1.15" y2="1.4" width="0.127" layer="21"/>
+<wire x1="2.25" y1="0.2" x2="2.25" y2="1.4" width="0.127" layer="21"/>
+<wire x1="-1.35" y1="-0.9" x2="1.35" y2="-0.9" width="0.127" layer="21"/>
+<text x="-2" y="4" size="0.8128" layer="25" font="vector" ratio="15">&gt;NAME</text>
+<text x="-2" y="3" size="0.8128" layer="27" font="vector" ratio="15">&gt;VALUE</text>
+<smd name="P$3" x="-2.3" y="-0.65" dx="1.3" dy="0.65" layer="1" rot="R90"/>
+<smd name="P$4" x="-2.074" y="-0.95" dx="1.1" dy="0.7" layer="1" rot="R180"/>
+<smd name="P$5" x="2.3" y="-0.65" dx="1.3" dy="0.65" layer="1" rot="R90"/>
+<smd name="P$6" x="2.074" y="-0.95" dx="1.1" dy="0.7" layer="1" rot="R180"/>
+</package>
+</packages>
+</library>
 </libraries>
 <attributes>
 </attributes>
@@ -2119,77 +1315,67 @@ We've spent an enormous amount of time creating and checking these footprints an
 <clearance class="0" value="0.254"/>
 </class>
 </classes>
-<designrules name="Elecrow_2-layer_eagle_rule">
-<description language="de">&lt;b&gt;ELECTROW Design Rules&lt;/b&gt;
-&lt;p&gt;
-Die Standard-Design-Rules sind so gewählt, dass sie für 
-die meisten Anwendungen passen. Sollte ihre Platine 
-besondere Anforderungen haben, treffen Sie die erforderlichen
-Einstellungen hier und speichern die Design Rules unter 
-einem neuen Namen ab.</description>
-<description language="en">&lt;b&gt;ELECTROW Design Rules&lt;/b&gt;
-&lt;p&gt;
-The default Design Rules have been set to cover
-a wide range of applications. Your particular design
-may have different requirements, so please make the
-necessary adjustments and save your customized
-design rules under a new name.</description>
-<description language="zh">&lt;b&gt;Elecrow EAGLE Design Rules&lt;/b&gt;
-</description>
+<designrules name="jlcpcb-2layers *">
+<description language="en">&lt;b&gt;JLCPCB design rules (2 layers)&lt;/b&gt;
+&lt;ul&gt;
+&lt;li&gt;Board thickness: 1.6mm&lt;/li&gt;
+&lt;li&gt;Copper weight: 1oz (35um)&lt;/li&gt;
+&lt;li&gt;Note: annular ring aren't minimal&lt;/li&gt;
+&lt;/ul&gt;</description>
 <param name="layerSetup" value="(1*16)"/>
 <param name="mtCopper" value="0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm 0.035mm"/>
-<param name="mtIsolate" value="1.5mm 0.15mm 0.2mm 0.15mm 0.2mm 0.15mm 0.2mm 0.15mm 0.2mm 0.15mm 0.2mm 0.15mm 0.2mm 0.15mm 0.2mm"/>
-<param name="mdWireWire" value="6mil"/>
-<param name="mdWirePad" value="6mil"/>
-<param name="mdWireVia" value="6mil"/>
-<param name="mdPadPad" value="6mil"/>
-<param name="mdPadVia" value="6mil"/>
-<param name="mdViaVia" value="6mil"/>
-<param name="mdSmdPad" value="0mil"/>
-<param name="mdSmdVia" value="0mil"/>
-<param name="mdSmdSmd" value="0mil"/>
-<param name="mdViaViaSameLayer" value="8mil"/>
+<param name="mtIsolate" value="1.6mm 0.15mm 0.2mm 0.15mm 0.2mm 0.15mm 0.2mm 0.15mm 0.2mm 0.15mm 0.2mm 0.15mm 0.2mm 0.15mm 0.2mm"/>
+<param name="mdWireWire" value="5mil"/>
+<param name="mdWirePad" value="5mil"/>
+<param name="mdWireVia" value="5mil"/>
+<param name="mdPadPad" value="5mil"/>
+<param name="mdPadVia" value="5mil"/>
+<param name="mdViaVia" value="5mil"/>
+<param name="mdSmdPad" value="5mil"/>
+<param name="mdSmdVia" value="5mil"/>
+<param name="mdSmdSmd" value="5mil"/>
+<param name="mdViaViaSameLayer" value="6mil"/>
 <param name="mnLayersViaInSmd" value="2"/>
-<param name="mdCopperDimension" value="10mil"/>
-<param name="mdDrill" value="10mil"/>
+<param name="mdCopperDimension" value="0.2mm"/>
+<param name="mdDrill" value="6mil"/>
 <param name="mdSmdStop" value="0mil"/>
-<param name="msWidth" value="6mil"/>
-<param name="msDrill" value="12mil"/>
-<param name="msMicroVia" value="12mil"/>
+<param name="msWidth" value="5mil"/>
+<param name="msDrill" value="0.3mm"/>
+<param name="msMicroVia" value="0.3mm"/>
 <param name="msBlindViaRatio" value="0.5"/>
-<param name="rvPadTop" value="0.25"/>
-<param name="rvPadInner" value="0.25"/>
-<param name="rvPadBottom" value="0.25"/>
-<param name="rvViaOuter" value="0.25"/>
-<param name="rvViaInner" value="0.25"/>
-<param name="rvMicroViaOuter" value="0.25"/>
-<param name="rvMicroViaInner" value="0.25"/>
+<param name="rvPadTop" value="0.4"/>
+<param name="rvPadInner" value="0"/>
+<param name="rvPadBottom" value="0.4"/>
+<param name="rvViaOuter" value="0"/>
+<param name="rvViaInner" value="0"/>
+<param name="rvMicroViaOuter" value="0"/>
+<param name="rvMicroViaInner" value="0"/>
 <param name="rlMinPadTop" value="10mil"/>
-<param name="rlMaxPadTop" value="20mil"/>
+<param name="rlMaxPadTop" value="80mil"/>
 <param name="rlMinPadInner" value="10mil"/>
 <param name="rlMaxPadInner" value="20mil"/>
 <param name="rlMinPadBottom" value="10mil"/>
-<param name="rlMaxPadBottom" value="20mil"/>
-<param name="rlMinViaOuter" value="6mil"/>
+<param name="rlMaxPadBottom" value="80mil"/>
+<param name="rlMinViaOuter" value="3mil"/>
 <param name="rlMaxViaOuter" value="20mil"/>
-<param name="rlMinViaInner" value="6mil"/>
+<param name="rlMinViaInner" value="8mil"/>
 <param name="rlMaxViaInner" value="20mil"/>
-<param name="rlMinMicroViaOuter" value="4mil"/>
+<param name="rlMinMicroViaOuter" value="3mil"/>
 <param name="rlMaxMicroViaOuter" value="20mil"/>
 <param name="rlMinMicroViaInner" value="4mil"/>
 <param name="rlMaxMicroViaInner" value="20mil"/>
 <param name="psTop" value="-1"/>
 <param name="psBottom" value="-1"/>
-<param name="psFirst" value="0"/>
+<param name="psFirst" value="-1"/>
 <param name="psElongationLong" value="100"/>
 <param name="psElongationOffset" value="100"/>
 <param name="mvStopFrame" value="1"/>
 <param name="mvCreamFrame" value="0"/>
-<param name="mlMinStopFrame" value="2mil"/>
-<param name="mlMaxStopFrame" value="2mil"/>
+<param name="mlMinStopFrame" value="4mil"/>
+<param name="mlMaxStopFrame" value="4mil"/>
 <param name="mlMinCreamFrame" value="0mil"/>
 <param name="mlMaxCreamFrame" value="0mil"/>
-<param name="mlViaStopLimit" value="100mil"/>
+<param name="mlViaStopLimit" value="0.4mm"/>
 <param name="srRoundness" value="0"/>
 <param name="srMinRoundness" value="0mil"/>
 <param name="srMaxRoundness" value="0mil"/>
@@ -2197,16 +1383,23 @@ design rules under a new name.</description>
 <param name="slThermalsForVias" value="0"/>
 <param name="dpMaxLengthDifference" value="10mm"/>
 <param name="dpGapFactor" value="2.5"/>
-<param name="checkGrid" value="0"/>
 <param name="checkAngle" value="0"/>
 <param name="checkFont" value="1"/>
-<param name="checkRestrict" value="0"/>
+<param name="checkRestrict" value="1"/>
+<param name="checkStop" value="0"/>
+<param name="checkValues" value="0"/>
+<param name="checkNames" value="1"/>
+<param name="checkWireStubs" value="1"/>
+<param name="checkPolygonWidth" value="0"/>
 <param name="useDiameter" value="13"/>
 <param name="maxErrors" value="50"/>
 </designrules>
 <autorouter>
 <pass name="Default">
 <param name="RoutingGrid" value="10mil"/>
+<param name="AutoGrid" value="1"/>
+<param name="Efforts" value="0"/>
+<param name="TopRouterVariant" value="1"/>
 <param name="tpViaShape" value="round"/>
 <param name="PrefDir.1" value="0"/>
 <param name="PrefDir.2" value="0"/>
@@ -2298,72 +1491,64 @@ design rules under a new name.</description>
 </pass>
 </autorouter>
 <elements>
-<element name="LED1" library="led" package="CHIPLED_0805" value="RX" x="37.338" y="14.478" smashed="yes" rot="R270">
-<attribute name="VALUE" x="38.354" y="16.383" size="1.016" layer="27" font="vector" ratio="15" rot="R180"/>
+<element name="LED1" library="IDEAALAB" package="LED-0603" value="RX" x="16.51" y="13.716" smashed="yes" rot="R90">
+<attribute name="VALUE" x="15.748" y="15.367" size="0.8128" layer="27" font="vector" ratio="15"/>
 </element>
-<element name="R2" library="Marttyn" package="0805" value="R102" x="33.528" y="14.478" smashed="yes" rot="R180">
-<attribute name="VALUE" x="34.798" y="16.129" size="0.6096" layer="27" font="vector" ratio="15" rot="R180"/>
+<element name="R2" library="IDEAALAB" package="0603" value="R102" x="14.732" y="13.716" smashed="yes" rot="R270">
+<attribute name="VALUE" x="14.097" y="12.7" size="0.6096" layer="27" font="vector" ratio="15" rot="R90"/>
 </element>
-<element name="LED2" library="led" package="CHIPLED_0805" value="TX" x="37.338" y="2.032" smashed="yes" rot="R270">
-<attribute name="VALUE" x="38.354" y="1.143" size="1.016" layer="27" font="vector" ratio="15" rot="R180"/>
+<element name="LED2" library="IDEAALAB" package="LED-0603" value="TX" x="12.954" y="13.716" smashed="yes" rot="R90">
+<attribute name="VALUE" x="12.192" y="15.367" size="0.8128" layer="27" font="vector" ratio="15"/>
 </element>
-<element name="R1" library="Marttyn" package="0805" value="R102" x="33.528" y="2.032" smashed="yes" rot="R180">
-<attribute name="VALUE" x="34.671" y="1.143" size="0.6096" layer="27" font="vector" ratio="15" rot="R180"/>
+<element name="R1" library="IDEAALAB" package="0603" value="R102" x="11.176" y="13.716" smashed="yes" rot="R270">
+<attribute name="VALUE" x="10.541" y="12.7" size="0.6096" layer="27" font="vector" ratio="15" rot="R90"/>
 </element>
-<element name="JP1" library="SparkFun-Connectors" package="USB-A-H" value="USB-A-H" x="41.91" y="8.382" smashed="yes" rot="R180"/>
-<element name="IC1" library="ftdichip" package="SSOP28" value="FT232RL" x="28.702" y="8.382" smashed="yes" rot="R270">
-<attribute name="OC_NEWARK" value="91K9918" x="28.702" y="8.382" size="0.8128" layer="27" font="vector" ratio="15" rot="R270" display="off"/>
-<attribute name="MPN" value="FT232RL" x="28.702" y="8.382" size="0.8128" layer="27" font="vector" ratio="15" rot="R270" display="off"/>
-<attribute name="MF" value="" x="28.702" y="8.382" size="0.8128" layer="27" font="vector" ratio="15" rot="R270" display="off"/>
-<attribute name="OC_FARNELL" value="1146032" x="28.702" y="8.382" size="0.8128" layer="27" font="vector" ratio="15" rot="R270" display="off"/>
-<attribute name="VALUE" x="28.022" y="12.7899" size="1.27" layer="27" font="vector" ratio="15" rot="R270"/>
+<element name="JP1" library="SparkFun-Connectors" package="USB-A-H" value="USB-A-H" x="34.798" y="8.382" smashed="yes" rot="R180"/>
+<element name="C1" library="IDEAALAB" package="0603" value="C104" x="28.702" y="5.588" smashed="yes">
+<attribute name="VALUE" x="27.813" y="6.604" size="0.6096" layer="27" font="vector" ratio="15"/>
 </element>
-<element name="C1" library="Marttyn" package="0805" value="C104" x="36.195" y="5.588" smashed="yes">
-<attribute name="VALUE" x="35.306" y="6.604" size="0.6096" layer="27" font="vector" ratio="15"/>
+<element name="U$2" library="Marttyn" package="DFN8-3X3" value="PIC12F1840" x="23.114" y="4.826" smashed="yes" rot="R180">
+<attribute name="VALUE" x="20.574" y="6.731" size="0.6096" layer="27" font="vector" ratio="15"/>
 </element>
-<element name="C2" library="Marttyn" package="0805" value="C104" x="21.082" y="8.89" smashed="yes">
-<attribute name="VALUE" x="19.939" y="9.906" size="0.6096" layer="27" font="vector" ratio="15"/>
+<element name="U$3" library="Marttyn" package="ICSP-VIA-2MM" value="ICSPV2" x="23.114" y="1.524" smashed="yes" rot="R180"/>
+<element name="F1" library="SparkFun-PowerIC" package="PTC-1206" value="500mA" x="28.702" y="11.176" smashed="yes" rot="R180">
+<attribute name="PROD_ID" value="RES-11150" x="28.702" y="11.176" size="0.8128" layer="27" font="vector" ratio="15" rot="R180" display="off"/>
+<attribute name="VALUE" x="27.432" y="12.319" size="0.6096" layer="27" font="vector" ratio="15"/>
 </element>
-<element name="U$2" library="Marttyn" package="DFN8-3X3" value="PIC12F1840" x="21.082" y="5.588" smashed="yes">
-<attribute name="VALUE" x="23.876" y="3.683" size="0.6096" layer="27" font="vector" ratio="15" rot="R180"/>
+<element name="C4" library="IDEAALAB" package="0603" value="C103" x="28.702" y="8.382" smashed="yes">
+<attribute name="VALUE" x="27.813" y="9.398" size="0.6096" layer="27" font="vector" ratio="15"/>
 </element>
-<element name="U$3" library="Marttyn" package="ICSP-VIA-2MM" value="ICSPV2" x="25.908" y="1.778"/>
-<element name="F1" library="SparkFun-PowerIC" package="PTC-1206" value="500mA" x="35.814" y="11.176" smashed="yes" rot="R180">
-<attribute name="PROD_ID" value="RES-11150" x="35.814" y="11.176" size="0.8128" layer="27" font="vector" ratio="15" rot="R180" display="off"/>
-<attribute name="VALUE" x="34.544" y="12.319" size="0.6096" layer="27" font="vector" ratio="15"/>
+<element name="LED3" library="IDEAALAB" package="LED-0603" value="SIG" x="14.986" y="1.778" smashed="yes" rot="R180">
+<attribute name="VALUE" x="11.176" y="1.27" size="0.8128" layer="27" font="vector" ratio="15" rot="SR0"/>
 </element>
-<element name="C3" library="Marttyn" package="0805" value="C104" x="28.702" y="14.732" smashed="yes" rot="R180">
-<attribute name="VALUE" x="29.845" y="16.256" size="0.6096" layer="27" font="vector" ratio="15" rot="R180"/>
+<element name="R6" library="IDEAALAB" package="0603" value="R102" x="14.986" y="3.556" smashed="yes">
+<attribute name="VALUE" x="11.176" y="3.302" size="0.6096" layer="27" font="vector" ratio="15" rot="SR0"/>
 </element>
-<element name="C4" library="Marttyn" package="0805" value="C103" x="36.195" y="8.382" smashed="yes">
-<attribute name="VALUE" x="35.306" y="9.398" size="0.6096" layer="27" font="vector" ratio="15"/>
+<element name="U$6" library="Marttyn" package="BOMBILLA8MM-SILKSCREEN" value="LOGO_BOMBILLA8MM" x="21.59" y="8.128" smashed="yes" rot="MR0"/>
+<element name="U1" library="IDEAALAB" package="SO-08" value="CH340N" x="21.844" y="13.462" smashed="yes" rot="R180">
+<attribute name="NAME" x="23.749" y="10.795" size="1.27" layer="25" rot="R180"/>
+<attribute name="VALUE" x="21.463" y="15.875" size="0.8128" layer="27" font="vector" ratio="15" rot="R270"/>
 </element>
-<element name="U$4" library="Marttyn" package="PINHEAD-FEM-5H-LOCK" value="RF TX" x="8.636" y="13.716" smashed="yes">
-<attribute name="VALUE" x="10.16" y="16.256" size="0.6096" layer="27" font="vector" ratio="15" rot="SR180"/>
+<element name="C5" library="IDEAALAB" package="0603" value="C104" x="21.844" y="9.398" smashed="yes" rot="R180">
+<attribute name="NAME" x="23.749" y="8.128" size="0.8128" layer="25" font="vector" ratio="15" rot="R180"/>
+<attribute name="VALUE" x="22.987" y="8.382" size="0.6096" layer="27" font="vector" ratio="15" rot="R180"/>
 </element>
-<element name="U$5" library="Marttyn" package="PINHEAD-FEM-5H-LOCK" value="RF RX" x="8.636" y="3.048" smashed="yes" rot="R180">
-<attribute name="VALUE" x="7.366" y="0.508" size="0.6096" layer="27" font="vector" ratio="15"/>
+<element name="SJ2" library="SparkFun-Passives" package="SJ_2S-NO" value="J1" x="28.702" y="14.986" smashed="yes">
+<attribute name="NAME" x="27.794" y="16.256" size="0.4064" layer="25"/>
+<attribute name="VALUE" x="27.794" y="13.335" size="0.4064" layer="27"/>
 </element>
-<element name="R4" library="Marttyn" package="0805" value="R102" x="21.082" y="14.478" smashed="yes">
-<attribute name="VALUE" x="19.939" y="15.494" size="0.6096" layer="27" font="vector" ratio="15"/>
+<element name="CON1" library="IDEAALAB" package="TJC3-AB-3PIN" value="" x="8.382" y="8.382" smashed="yes" rot="MR90">
+<attribute name="NAME" x="4.382" y="4.382" size="0.8128" layer="26" font="vector" ratio="15" rot="MR90"/>
+<attribute name="VALUE" x="2.382" y="4.382" size="0.8128" layer="26" font="vector" ratio="15" rot="MR90"/>
 </element>
-<element name="R5" library="Marttyn" package="0805" value="R102" x="21.082" y="11.684" smashed="yes">
-<attribute name="VALUE" x="19.939" y="12.7" size="0.6096" layer="27" font="vector" ratio="15"/>
+<element name="CON2" library="IDEAALAB" package="TJC3-AB-3PIN" value="" x="8.382" y="8.382" smashed="yes" rot="R270">
+<attribute name="NAME" x="4.382" y="12.382" size="0.8128" layer="25" font="vector" ratio="15" rot="R270"/>
+<attribute name="VALUE" x="2.382" y="12.382" size="0.8128" layer="25" font="vector" ratio="15" rot="R270"/>
 </element>
-<element name="U$1" library="Marttyn" package="TACT-SMD-3X6" value="Reset" x="8.636" y="8.382" smashed="yes">
-<attribute name="VALUE" x="1.905" y="10.414" size="1.016" layer="27" font="vector" ratio="15" rot="SR270"/>
+<element name="SW1" library="IDEAALAB" package="TS-1224W" value="SYNC" x="1.778" y="8.382" smashed="yes" rot="MR90">
+<attribute name="NAME" x="5.778" y="6.382" size="0.8128" layer="26" font="vector" ratio="15" rot="MR90"/>
+<attribute name="VALUE" x="4.524" y="6.636" size="1.016" layer="28" font="vector" ratio="15" rot="MR90"/>
 </element>
-<element name="SJ1" library="SparkFun-Passives" package="SJ_2S-NO" value="J1" x="17.018" y="14.224" smashed="yes" rot="R180">
-<attribute name="VALUE" x="16.4465" y="15.621" size="0.6096" layer="27" font="vector" ratio="15"/>
-</element>
-<element name="LED3" library="led" package="CHIPLED_0805" value="LED" x="15.494" y="8.382" smashed="yes" rot="R180">
-<attribute name="VALUE" x="13.97" y="9.144" size="0.6096" layer="27" font="vector" ratio="15" rot="SR270"/>
-</element>
-<element name="R6" library="Marttyn" package="0805" value="R102" x="18.034" y="8.382" smashed="yes" rot="R270">
-<attribute name="VALUE" x="16.383" y="9.398" size="0.6096" layer="27" font="vector" ratio="15" rot="SR270"/>
-</element>
-<element name="U$6" library="Marttyn" package="BOMBILLA8MM-SILKSCREEN" value="LOGO_BOMBILLA8MM" x="19.05" y="8.128" rot="MR0"/>
-<element name="U$7" library="Marttyn" package="IDEAALAB10MM-SILKSCREEN" value="LOGO_IDEAALAB10MM" x="13.716" y="6.35" rot="MR0"/>
 </elements>
 <signals>
 <signal name="N$14">
@@ -2374,307 +1559,218 @@ design rules under a new name.</description>
 </signal>
 <signal name="GND">
 <contactref element="C1" pad="2"/>
-<contactref element="C2" pad="2"/>
-<contactref element="IC1" pad="25"/>
-<contactref element="IC1" pad="26"/>
-<contactref element="IC1" pad="7"/>
-<contactref element="IC1" pad="18"/>
-<contactref element="IC1" pad="21"/>
 <contactref element="U$2" pad="8"/>
 <contactref element="U$3" pad="GND"/>
-<contactref element="C3" pad="2"/>
 <contactref element="JP1" pad="GND"/>
 <contactref element="C4" pad="2"/>
-<contactref element="U$5" pad="4"/>
-<contactref element="U$5" pad="1"/>
-<contactref element="U$1" pad="P$1"/>
 <contactref element="LED3" pad="C"/>
 <polygon width="0.254" layer="1">
-<vertex x="0.508" y="17.272"/>
-<vertex x="45.466" y="17.272"/>
-<vertex x="45.466" y="-0.508"/>
-<vertex x="0.508" y="-0.508"/>
+<vertex x="-0.508" y="17.272"/>
+<vertex x="38.354" y="17.272"/>
+<vertex x="38.354" y="-0.508"/>
+<vertex x="-0.508" y="-0.508"/>
 </polygon>
-<polygon width="0.254" layer="16">
-<vertex x="-0.254" y="18.034"/>
-<vertex x="46.228" y="18.034"/>
-<vertex x="46.228" y="-1.27"/>
-<vertex x="-0.254" y="-1.27"/>
-</polygon>
-<via x="30.226" y="4.826" extent="1-16" drill="0.4"/>
-<contactref element="U$4" pad="5"/>
-<contactref element="U$4" pad="2"/>
+<contactref element="U1" pad="3"/>
+<contactref element="C5" pad="1"/>
+<contactref element="CON2" pad="3"/>
+<contactref element="CON1" pad="3"/>
+<wire x1="8.382" y1="12.446" x2="8.382" y2="10.922" width="0.254" layer="16"/>
+<via x="8.382" y="12.446" extent="1-16" drill="0.35"/>
+<contactref element="SW1" pad="P$1"/>
+<wire x1="8.382" y1="10.922" x2="8.382" y2="10.882" width="0.254" layer="16"/>
+<wire x1="5.188" y1="10.922" x2="4.348" y2="10.082" width="0.254" layer="16"/>
+<wire x1="3.078" y1="10.082" x2="4.348" y2="10.082" width="0.254" layer="16"/>
+<wire x1="5.188" y1="10.922" x2="8.382" y2="10.922" width="0.254" layer="16"/>
 </signal>
 <signal name="VDD">
-</signal>
-<signal name="N$1">
-<contactref element="JP1" pad="D-"/>
-<contactref element="IC1" pad="16"/>
-<via x="36.068" y="4.064" extent="1-16" drill="0.4"/>
-<wire x1="32.327" y1="4.807" x2="33.547" y2="4.807" width="0.254" layer="1"/>
-<wire x1="33.547" y1="4.807" x2="34.29" y2="4.064" width="0.254" layer="1"/>
-<wire x1="34.29" y1="4.064" x2="36.068" y2="4.064" width="0.254" layer="1"/>
-<wire x1="36.068" y1="4.064" x2="36.068" y2="6.067" width="0.254" layer="16"/>
-<wire x1="36.068" y1="6.067" x2="39.51" y2="9.509" width="0.254" layer="16"/>
-</signal>
-<signal name="N$2">
-<contactref element="JP1" pad="D+"/>
-<contactref element="IC1" pad="15"/>
-<wire x1="32.327" y1="4.157" x2="33.181" y2="4.157" width="0.254" layer="1"/>
-<wire x1="33.181" y1="4.157" x2="34.036" y2="3.302" width="0.254" layer="1"/>
-<wire x1="34.036" y1="3.302" x2="37.592" y2="3.302" width="0.254" layer="1"/>
-<via x="37.592" y="3.302" extent="1-16" drill="0.4"/>
-<wire x1="37.592" y1="3.302" x2="37.592" y2="5.337" width="0.254" layer="16"/>
-<wire x1="37.592" y1="5.337" x2="39.51" y2="7.255" width="0.254" layer="16"/>
-</signal>
-<signal name="N$4">
-<contactref element="IC1" pad="23"/>
-<contactref element="LED1" pad="C"/>
-<wire x1="32.327" y1="9.357" x2="33.782" y2="9.357" width="0.254" layer="1"/>
-<wire x1="33.782" y1="9.357" x2="33.782" y2="9.652" width="0.254" layer="1"/>
-<via x="33.782" y="9.652" extent="1-16" drill="0.4"/>
-<wire x1="33.782" y1="9.652" x2="37.084" y2="9.652" width="0.254" layer="16"/>
-<wire x1="37.084" y1="9.652" x2="37.084" y2="14.478" width="0.254" layer="16"/>
-<wire x1="37.084" y1="14.478" x2="39.116" y2="14.478" width="0.254" layer="16"/>
-<via x="39.116" y="14.478" extent="1-16" drill="0.4"/>
-<wire x1="39.116" y1="14.478" x2="38.388" y2="14.478" width="0.254" layer="1"/>
-</signal>
-<signal name="N$5">
-<contactref element="IC1" pad="22"/>
-<contactref element="LED2" pad="C"/>
-<wire x1="32.327" y1="8.707" x2="33.782" y2="8.707" width="0.254" layer="1"/>
-<wire x1="33.782" y1="8.707" x2="33.782" y2="8.382" width="0.254" layer="1"/>
-<via x="33.782" y="8.382" extent="1-16" drill="0.4"/>
-<wire x1="33.782" y1="8.382" x2="33.782" y2="2.032" width="0.254" layer="16"/>
-<wire x1="33.782" y1="2.032" x2="39.116" y2="2.032" width="0.254" layer="16"/>
-<via x="39.116" y="2.032" extent="1-16" drill="0.4"/>
-<wire x1="39.116" y1="2.032" x2="38.388" y2="2.032" width="0.254" layer="1"/>
 </signal>
 <signal name="N$6">
 <contactref element="LED1" pad="A"/>
 <contactref element="R2" pad="1"/>
-<wire x1="34.5788" y1="14.478" x2="36.288" y2="14.478" width="0.254" layer="1"/>
+<wire x1="16.51" y1="14.466" x2="14.832" y2="14.466" width="0.254" layer="1"/>
+<wire x1="14.832" y1="14.466" x2="14.732" y2="14.566" width="0.254" layer="1"/>
 </signal>
 <signal name="N$7">
 <contactref element="LED2" pad="A"/>
 <contactref element="R1" pad="1"/>
-<wire x1="34.5788" y1="2.032" x2="36.288" y2="2.032" width="0.254" layer="1"/>
+<wire x1="12.954" y1="14.466" x2="11.276" y2="14.466" width="0.254" layer="1"/>
+<wire x1="11.276" y1="14.466" x2="11.176" y2="14.566" width="0.254" layer="1"/>
 </signal>
 <signal name="+5V">
-<contactref element="IC1" pad="4"/>
 <contactref element="R2" pad="2"/>
 <contactref element="R1" pad="2"/>
 <contactref element="U$2" pad="1"/>
 <contactref element="U$3" pad="VCC"/>
-<contactref element="C2" pad="1"/>
-<contactref element="U$5" pad="5"/>
-<contactref element="U$5" pad="2"/>
-<wire x1="3.556" y1="2.794" x2="3.556" y2="0.508" width="0.4064" layer="16"/>
-<wire x1="3.556" y1="0.508" x2="11.176" y2="0.508" width="0.4064" layer="16"/>
-<wire x1="11.176" y1="0.508" x2="11.176" y2="3.302" width="0.4064" layer="16"/>
-<via x="31.75" y="14.478" extent="1-16" drill="0.4"/>
-<wire x1="31.75" y1="14.478" x2="32.4772" y2="14.478" width="0.254" layer="1"/>
-<wire x1="25.077" y1="10.657" x2="28.691" y2="10.657" width="0.4064" layer="1"/>
-<wire x1="28.691" y1="10.657" x2="28.702" y2="10.668" width="0.4064" layer="1"/>
-<via x="28.702" y="10.668" extent="1-16" drill="0.4"/>
-<wire x1="28.702" y1="10.668" x2="28.702" y2="3.048" width="0.4064" layer="1"/>
-<wire x1="23.908" y1="1.778" x2="23.908" y2="3.048" width="0.4064" layer="1"/>
-<wire x1="23.908" y1="3.048" x2="28.702" y2="3.048" width="0.4064" layer="1"/>
-<wire x1="32.4772" y1="2.032" x2="31.4612" y2="3.048" width="0.254" layer="1"/>
-<wire x1="31.4612" y1="3.048" x2="28.702" y2="3.048" width="0.254" layer="1"/>
-<wire x1="23.908" y1="1.778" x2="23.908" y2="0.508" width="0.4064" layer="16"/>
-<wire x1="23.908" y1="0.508" x2="20.574" y2="0.508" width="0.4064" layer="16"/>
-<wire x1="20.574" y1="0.508" x2="11.176" y2="0.508" width="0.4064" layer="16"/>
-<wire x1="19.457" y1="6.563" x2="19.457" y2="7.701503125" width="0.254" layer="1"/>
-<wire x1="19.457" y1="7.701503125" x2="19.457" y2="8.3158" width="0.254" layer="1"/>
-<wire x1="19.457" y1="8.3158" x2="20.0312" y2="8.89" width="0.254" layer="1"/>
-<wire x1="19.457" y1="7.701503125" x2="20.574" y2="7.701503125" width="0.254" layer="1"/>
-<wire x1="20.574" y1="7.701503125" x2="20.574" y2="7.62" width="0.254" layer="1"/>
-<via x="20.574" y="7.62" extent="1-16" drill="0.4"/>
-<wire x1="20.574" y1="7.62" x2="20.574" y2="0.508" width="0.254" layer="16"/>
-<wire x1="28.702" y1="10.668" x2="31.75" y2="10.668" width="0.4064" layer="16"/>
-<wire x1="31.75" y1="10.668" x2="31.75" y2="12.446" width="0.4064" layer="16"/>
-<contactref element="U$4" pad="4"/>
-<contactref element="U$4" pad="1"/>
-<wire x1="31.75" y1="12.446" x2="31.75" y2="14.478" width="0.254" layer="16"/>
-<wire x1="3.556" y1="2.794" x2="3.556" y2="13.97" width="0.4064" layer="16"/>
-<wire x1="3.556" y1="13.97" x2="3.556" y2="15.748" width="0.4064" layer="16"/>
-<wire x1="3.556" y1="15.748" x2="11.176" y2="15.748" width="0.4064" layer="16"/>
-<wire x1="11.176" y1="15.748" x2="11.176" y2="13.462" width="0.4064" layer="16"/>
 <contactref element="C1" pad="1"/>
 <contactref element="F1" pad="2"/>
-<contactref element="IC1" pad="20"/>
 <contactref element="C4" pad="1"/>
-<wire x1="34.414" y1="11.176" x2="35.1442" y2="11.0808" width="0.4064" layer="1"/>
-<wire x1="35.1442" y1="11.0808" x2="35.1442" y2="8.382" width="0.4064" layer="1"/>
-<wire x1="35.1442" y1="8.382" x2="35.1442" y2="7.407" width="0.4064" layer="1"/>
-<wire x1="35.1442" y1="7.407" x2="35.1442" y2="7.112" width="0.4064" layer="1"/>
-<wire x1="35.1442" y1="7.112" x2="35.1442" y2="5.588" width="0.4064" layer="1"/>
-<wire x1="32.327" y1="7.407" x2="35.1442" y2="7.407" width="0.4064" layer="1"/>
-<wire x1="35.1442" y1="7.407" x2="35.1442" y2="7.112" width="0.4064" layer="1"/>
-<wire x1="34.414" y1="11.176" x2="34.414" y2="12.446" width="0.4064" layer="1"/>
-<wire x1="34.414" y1="12.446" x2="34.29" y2="12.446" width="0.4064" layer="1"/>
-<via x="34.29" y="12.446" extent="1-16" drill="0.4"/>
-<wire x1="34.29" y1="12.446" x2="31.75" y2="12.446" width="0.4064" layer="16"/>
+<contactref element="U1" pad="5"/>
+<contactref element="CON2" pad="1"/>
+<contactref element="CON1" pad="1"/>
+<polygon width="0.254" layer="16">
+<vertex x="-1.27" y="18.034"/>
+<vertex x="39.116" y="18.034"/>
+<vertex x="39.116" y="-1.27"/>
+<vertex x="-1.27" y="-1.27"/>
+</polygon>
+<via x="19.244" y="15.367" extent="1-16" drill="0.35"/>
+<wire x1="27.852" y1="5.588" x2="27.852" y2="8.382" width="0.4064" layer="1"/>
+<via x="27.852" y="8.382" extent="1-16" drill="0.35"/>
+<via x="14.732" y="12.866" extent="1-16" drill="0.35"/>
+<via x="11.176" y="12.866" extent="1-16" drill="0.35"/>
+<wire x1="8.382" y1="10.882" x2="7.112" y2="10.882" width="0.254" layer="1"/>
+<wire x1="7.112" y1="10.882" x2="7.112" y2="12.446" width="0.254" layer="1"/>
+<via x="7.112" y="12.446" extent="1-16" drill="0.35"/>
+<wire x1="24.739" y1="3.851" x2="27.852" y2="3.851" width="0.254" layer="1"/>
+<wire x1="27.852" y1="3.851" x2="27.852" y2="5.588" width="0.254" layer="1"/>
+<wire x1="27.852" y1="8.382" x2="27.852" y2="11.176" width="0.4064" layer="1"/>
+<wire x1="27.852" y1="11.176" x2="27.302" y2="11.176" width="0.4064" layer="1"/>
 </signal>
 <signal name="SERIAL_TX">
 <contactref element="U$2" pad="7"/>
 <contactref element="U$3" pad="DAT"/>
-<contactref element="R5" pad="1"/>
-<wire x1="22.707" y1="5.913" x2="23.439" y2="5.913" width="0.254" layer="1"/>
-<wire x1="23.439" y1="5.913" x2="23.622" y2="6.096" width="0.254" layer="1"/>
-<via x="23.622" y="6.096" extent="1-16" drill="0.4"/>
-<wire x1="23.622" y1="6.096" x2="27.908" y2="6.096" width="0.254" layer="16"/>
-<wire x1="27.908" y1="6.096" x2="27.908" y2="1.778" width="0.254" layer="16"/>
-<wire x1="20.0312" y1="11.684" x2="19.304" y2="11.684" width="0.254" layer="1"/>
-<via x="19.304" y="11.684" extent="1-16" drill="0.4"/>
-<wire x1="19.304" y1="11.684" x2="23.622" y2="11.684" width="0.254" layer="16"/>
-<wire x1="23.622" y1="11.684" x2="23.622" y2="6.096" width="0.254" layer="16"/>
+<contactref element="U1" pad="7"/>
+<contactref element="LED2" pad="C"/>
+<wire x1="21.114" y1="1.524" x2="21.114" y2="3.048" width="0.254" layer="16"/>
+<wire x1="21.114" y1="3.048" x2="17.78" y2="3.048" width="0.254" layer="16"/>
+<via x="17.78" y="3.048" extent="1-16" drill="0.35"/>
+<wire x1="17.78" y1="3.048" x2="17.78" y2="3.81" width="0.254" layer="1"/>
+<via x="14.732" y="6.858" extent="1-16" drill="0.35"/>
+<wire x1="17.78" y1="3.81" x2="14.732" y2="6.858" width="0.254" layer="1"/>
+<wire x1="21.114" y1="1.524" x2="21.114" y2="2" width="0.254" layer="1"/>
+<wire x1="20.066" y1="3.048" x2="21.114" y2="2" width="0.254" layer="1"/>
+<wire x1="21.489" y1="4.501" x2="20.503" y2="4.501" width="0.254" layer="1"/>
+<wire x1="20.503" y1="4.501" x2="20.066" y2="4.064" width="0.254" layer="1"/>
+<wire x1="20.066" y1="4.064" x2="20.066" y2="3.048" width="0.254" layer="1"/>
+<wire x1="14.732" y1="6.858" x2="12.954" y2="8.636" width="0.254" layer="16"/>
+<wire x1="12.954" y1="8.636" x2="12.954" y2="12.966" width="0.254" layer="16"/>
+<via x="12.954" y="12.966" extent="1-16" drill="0.35"/>
+<wire x1="19.244" y1="12.827" x2="18.161" y2="12.827" width="0.254" layer="1"/>
+<wire x1="18.161" y1="12.827" x2="16.51" y2="11.176" width="0.254" layer="1"/>
+<wire x1="16.51" y1="11.176" x2="12.954" y2="11.176" width="0.254" layer="1"/>
+<wire x1="12.954" y1="11.176" x2="12.954" y2="12.966" width="0.254" layer="1"/>
 </signal>
-<signal name="RF_TX">
+<signal name="RF_TX/SYNC">
 <contactref element="U$2" pad="3"/>
-<contactref element="U$4" pad="3"/>
-<wire x1="19.457" y1="5.263" x2="18.359" y2="5.263" width="0.254" layer="1"/>
-<wire x1="18.359" y1="5.263" x2="17.526" y2="6.096" width="0.254" layer="1"/>
-<wire x1="17.526" y1="6.096" x2="8.636" y2="6.096" width="0.254" layer="1"/>
-<wire x1="8.636" y1="6.096" x2="8.636" y2="13.97" width="0.254" layer="1"/>
+<contactref element="CON1" pad="2"/>
+<wire x1="24.739" y1="5.151" x2="25.654" y2="5.151" width="0.254" layer="1"/>
+<wire x1="25.654" y1="5.151" x2="25.654" y2="5.588" width="0.254" layer="1"/>
+<via x="25.654" y="5.588" extent="1-16" drill="0.35"/>
+<wire x1="25.654" y1="5.588" x2="13.97" y2="5.588" width="0.254" layer="16"/>
+<wire x1="13.97" y1="5.588" x2="11.176" y2="8.382" width="0.254" layer="16"/>
+<wire x1="11.176" y1="8.382" x2="8.382" y2="8.382" width="0.254" layer="16"/>
+<contactref element="SW1" pad="P$2"/>
+<wire x1="6.048" y1="8.382" x2="4.348" y2="6.682" width="0.254" layer="16"/>
+<wire x1="3.078" y1="6.682" x2="4.348" y2="6.682" width="0.254" layer="16"/>
+<wire x1="6.048" y1="8.382" x2="8.382" y2="8.382" width="0.254" layer="16"/>
 </signal>
 <signal name="RF_RX">
 <contactref element="U$2" pad="5"/>
-<contactref element="U$5" pad="3"/>
-<wire x1="22.707" y1="4.613" x2="22.707" y2="3.302" width="0.254" layer="1"/>
-<wire x1="22.707" y1="3.302" x2="18.288" y2="3.302" width="0.254" layer="1"/>
-<wire x1="18.288" y1="3.302" x2="18.034" y2="3.048" width="0.254" layer="1"/>
-<via x="18.034" y="3.048" extent="1-16" drill="0.4"/>
-<wire x1="18.034" y1="3.048" x2="15.494" y2="3.048" width="0.254" layer="16"/>
-<wire x1="15.494" y1="3.048" x2="15.494" y2="5.08" width="0.254" layer="16"/>
-<wire x1="15.494" y1="5.08" x2="8.636" y2="5.08" width="0.254" layer="16"/>
-<wire x1="8.636" y1="5.08" x2="8.636" y2="2.794" width="0.254" layer="16"/>
+<contactref element="CON2" pad="2"/>
+<wire x1="19.05" y1="8.382" x2="8.382" y2="8.382" width="0.254" layer="1"/>
+<wire x1="21.489" y1="5.801" x2="21.489" y2="5.943" width="0.254" layer="1"/>
+<wire x1="21.489" y1="5.943" x2="19.05" y2="8.382" width="0.254" layer="1"/>
 </signal>
 <signal name="SERIAL_RX">
 <contactref element="U$2" pad="6"/>
 <contactref element="U$3" pad="CLK"/>
-<contactref element="R4" pad="1"/>
-<wire x1="22.707" y1="5.263" x2="23.439" y2="5.263" width="0.254" layer="1"/>
-<wire x1="23.439" y1="5.263" x2="23.622" y2="5.08" width="0.254" layer="1"/>
-<via x="23.622" y="5.08" extent="1-16" drill="0.4"/>
-<wire x1="23.622" y1="5.08" x2="26.924" y2="5.08" width="0.254" layer="16"/>
-<wire x1="26.924" y1="5.08" x2="26.924" y2="0.762" width="0.254" layer="16"/>
-<wire x1="26.924" y1="0.762" x2="29.908" y2="0.762" width="0.254" layer="16"/>
-<wire x1="29.908" y1="0.762" x2="29.908" y2="1.778" width="0.254" layer="16"/>
-<wire x1="20.0312" y1="14.478" x2="19.304" y2="14.478" width="0.254" layer="1"/>
-<via x="19.304" y="14.478" extent="1-16" drill="0.4"/>
-<wire x1="19.304" y1="14.478" x2="26.924" y2="14.478" width="0.254" layer="16"/>
-<wire x1="26.924" y1="14.478" x2="26.924" y2="7.112" width="0.254" layer="16"/>
-<via x="26.924" y="7.112" extent="1-16" drill="0.4"/>
-<wire x1="26.924" y1="7.112" x2="26.924" y2="5.08" width="0.254" layer="1"/>
-<via x="26.924" y="5.08" extent="1-16" drill="0.4"/>
+<contactref element="U1" pad="6"/>
+<contactref element="LED1" pad="C"/>
+<wire x1="21.489" y1="5.151" x2="19.114" y2="5.151" width="0.254" layer="1"/>
+<wire x1="19.114" y1="1.524" x2="19.114" y2="5.151" width="0.254" layer="1"/>
+<wire x1="19.114" y1="6.858" x2="19.114" y2="5.151" width="0.254" layer="1"/>
+<via x="19.244" y="14.097" extent="1-16" drill="0.35"/>
+<via x="16.51" y="12.966" extent="1-16" drill="0.35"/>
+<wire x1="19.244" y1="14.097" x2="17.641" y2="14.097" width="0.254" layer="16"/>
+<wire x1="17.641" y1="14.097" x2="16.51" y2="12.966" width="0.254" layer="16"/>
+<via x="19.114" y="6.858" extent="1-16" drill="0.35"/>
+<wire x1="19.114" y1="6.858" x2="16.51" y2="9.462" width="0.254" layer="16"/>
+<wire x1="16.51" y1="9.462" x2="16.51" y2="12.966" width="0.254" layer="16"/>
 </signal>
 <signal name="N$3">
 <contactref element="JP1" pad="VBUS"/>
 <contactref element="F1" pad="1"/>
-<wire x1="39.51" y1="11.882" x2="37.214" y2="11.882" width="0.4064" layer="1"/>
-<wire x1="37.214" y1="11.882" x2="37.214" y2="11.176" width="0.4064" layer="1"/>
-</signal>
-<signal name="N$8">
-<contactref element="IC1" pad="17"/>
-<contactref element="IC1" pad="19"/>
-<contactref element="C3" pad="1"/>
-<wire x1="32.327" y1="5.457" x2="33.782" y2="5.457" width="0.254" layer="1"/>
-<wire x1="32.327" y1="6.757" x2="33.782" y2="6.757" width="0.254" layer="1"/>
-<wire x1="33.782" y1="6.757" x2="33.782" y2="5.457" width="0.254" layer="1"/>
-<wire x1="29.7528" y1="14.732" x2="29.7528" y2="6.757" width="0.254" layer="1"/>
-<wire x1="29.7528" y1="6.757" x2="32.327" y2="6.757" width="0.254" layer="1"/>
+<wire x1="30.102" y1="11.176" x2="31.692" y2="11.176" width="0.6096" layer="1"/>
+<wire x1="31.692" y1="11.176" x2="32.398" y2="11.882" width="0.6096" layer="1"/>
 </signal>
 <signal name="RST">
-<contactref element="U$1" pad="P$2"/>
 <contactref element="U$2" pad="4"/>
-<contactref element="SJ1" pad="2"/>
 <contactref element="U$3" pad="VPP"/>
-<wire x1="12.436" y1="8.382" x2="10.922" y2="8.382" width="0.254" layer="1"/>
-<via x="10.922" y="8.382" extent="1-16" drill="0.4"/>
-<wire x1="10.922" y1="8.382" x2="16.51" y2="8.382" width="0.254" layer="16"/>
-<wire x1="16.51" y1="8.382" x2="18.288" y2="8.382" width="0.254" layer="16"/>
-<wire x1="18.288" y1="8.382" x2="21.908" y2="8.382" width="0.254" layer="16"/>
-<wire x1="21.908" y1="8.382" x2="21.908" y2="1.778" width="0.254" layer="16"/>
-<wire x1="19.457" y1="4.613" x2="18.583" y2="4.613" width="0.254" layer="1"/>
-<wire x1="18.583" y1="4.613" x2="18.288" y2="4.318" width="0.254" layer="1"/>
-<via x="18.288" y="4.318" extent="1-16" drill="0.4"/>
-<wire x1="18.288" y1="4.318" x2="18.288" y2="8.382" width="0.254" layer="16"/>
-<wire x1="16.51" y1="8.382" x2="16.51" y2="11.684" width="0.254" layer="16"/>
-<via x="16.51" y="11.684" extent="1-16" drill="0.4"/>
-<wire x1="16.51" y1="11.684" x2="16.51" y2="14.224" width="0.254" layer="1"/>
-<wire x1="16.51" y1="14.224" x2="16.568" y2="14.224" width="0.254" layer="1"/>
-</signal>
-<signal name="N$10">
-<contactref element="IC1" pad="1"/>
-<contactref element="R4" pad="2"/>
-<wire x1="22.1328" y1="14.478" x2="25.077" y2="14.478" width="0.254" layer="1"/>
-<wire x1="25.077" y1="14.478" x2="25.077" y2="12.607" width="0.254" layer="1"/>
-</signal>
-<signal name="N$11">
-<contactref element="IC1" pad="5"/>
-<contactref element="R5" pad="2"/>
-<wire x1="25.077" y1="10.007" x2="23.6568" y2="10.007" width="0.254" layer="1"/>
-<wire x1="23.6568" y1="10.007" x2="22.1328" y2="11.684" width="0.254" layer="1"/>
-</signal>
-<signal name="N$9">
-<contactref element="IC1" pad="3"/>
-<contactref element="SJ1" pad="1"/>
-<wire x1="25.077" y1="11.307" x2="23.368" y2="11.307" width="0.254" layer="1"/>
-<wire x1="23.368" y1="11.307" x2="23.368" y2="12.954" width="0.254" layer="1"/>
-<wire x1="23.368" y1="12.954" x2="17.526" y2="12.954" width="0.254" layer="1"/>
-<wire x1="17.526" y1="12.954" x2="17.526" y2="14.224" width="0.254" layer="1"/>
-<wire x1="17.526" y1="14.224" x2="17.468" y2="14.224" width="0.254" layer="1"/>
+<contactref element="SJ2" pad="2"/>
+<wire x1="24.739" y1="5.801" x2="24.739" y2="7.366" width="0.254" layer="1"/>
+<via x="29.152" y="14.986" extent="1-16" drill="0.35"/>
+<wire x1="24.739" y1="7.366" x2="24.739" y2="9.906" width="0.254" layer="1"/>
+<wire x1="29.152" y1="14.986" x2="24.739" y2="14.986" width="0.254" layer="16"/>
+<wire x1="24.739" y1="14.986" x2="24.739" y2="9.906" width="0.254" layer="16"/>
+<via x="24.739" y="9.906" extent="1-16" drill="0.35"/>
+<wire x1="27.114" y1="1.524" x2="27.114" y2="7.366" width="0.254" layer="16"/>
+<wire x1="27.114" y1="7.366" x2="24.739" y2="7.366" width="0.254" layer="16"/>
+<via x="24.739" y="7.366" extent="1-16" drill="0.35"/>
 </signal>
 <signal name="LED">
 <contactref element="U$2" pad="2"/>
 <contactref element="R6" pad="2"/>
-<wire x1="19.457" y1="5.913" x2="18.542" y2="5.913" width="0.254" layer="1"/>
-<wire x1="18.542" y1="5.913" x2="18.034" y2="6.421" width="0.254" layer="1"/>
-<wire x1="18.034" y1="6.421" x2="18.034" y2="7.3312" width="0.254" layer="1"/>
+<wire x1="24.739" y1="4.501" x2="26.4056" y2="4.501" width="0.254" layer="1"/>
+<wire x1="26.4056" y1="4.501" x2="26.4056" y2="4.826" width="0.254" layer="1"/>
+<via x="26.4056" y="4.826" extent="1-16" drill="0.35"/>
+<wire x1="26.4056" y1="4.826" x2="15.836" y2="4.826" width="0.254" layer="16"/>
+<wire x1="15.836" y1="4.826" x2="15.836" y2="3.556" width="0.254" layer="16"/>
+<via x="15.836" y="3.556" extent="1-16" drill="0.35"/>
 </signal>
 <signal name="N$13">
 <contactref element="LED3" pad="A"/>
 <contactref element="R6" pad="1"/>
-<wire x1="18.034" y1="9.4328" x2="18.0332" y2="9.432" width="0.254" layer="1"/>
-<wire x1="18.0332" y1="9.432" x2="15.494" y2="9.432" width="0.254" layer="1"/>
+<wire x1="14.136" y1="3.556" x2="14.236" y2="3.556" width="0.254" layer="1"/>
+<wire x1="14.236" y1="3.556" x2="14.236" y2="1.778" width="0.254" layer="1"/>
+</signal>
+<signal name="N$1">
+<contactref element="JP1" pad="D+"/>
+<contactref element="U1" pad="1"/>
+<wire x1="32.398" y1="7.255" x2="30.27" y2="7.255" width="0.254" layer="16"/>
+<wire x1="30.27" y1="7.255" x2="25.968" y2="11.557" width="0.254" layer="16"/>
+<via x="25.968" y="11.557" extent="1-16" drill="0.35"/>
+<wire x1="24.444" y1="11.557" x2="25.968" y2="11.557" width="0.254" layer="1"/>
+</signal>
+<signal name="N$2">
+<contactref element="JP1" pad="D-"/>
+<contactref element="U1" pad="2"/>
+<wire x1="32.398" y1="9.509" x2="29.286" y2="9.509" width="0.254" layer="16"/>
+<wire x1="29.286" y1="9.509" x2="25.968" y2="12.827" width="0.254" layer="16"/>
+<via x="25.968" y="12.827" extent="1-16" drill="0.35"/>
+<wire x1="24.444" y1="12.827" x2="25.968" y2="12.827" width="0.254" layer="1"/>
+</signal>
+<signal name="N$12">
+<contactref element="U1" pad="8"/>
+<contactref element="C5" pad="2"/>
+<wire x1="19.244" y1="11.557" x2="20.994" y2="11.557" width="0.254" layer="1"/>
+<wire x1="20.994" y1="11.557" x2="20.994" y2="9.398" width="0.254" layer="1"/>
+</signal>
+<signal name="N$16">
+<contactref element="U1" pad="4"/>
+<contactref element="SJ2" pad="1"/>
+<wire x1="24.444" y1="15.367" x2="28.252" y2="15.367" width="0.254" layer="1"/>
+<wire x1="28.252" y1="15.367" x2="28.252" y2="14.986" width="0.254" layer="1"/>
 </signal>
 </signals>
+<mfgpreviewcolors>
+<mfgpreviewcolor name="soldermaskcolor" color="0xC8008000"/>
+<mfgpreviewcolor name="silkscreencolor" color="0xFFFEFEFE"/>
+<mfgpreviewcolor name="backgroundcolor" color="0xFF282828"/>
+<mfgpreviewcolor name="coppercolor" color="0xFFFFBF00"/>
+<mfgpreviewcolor name="substratecolor" color="0xFF786E46"/>
+</mfgpreviewcolors>
 <errors>
-<approved hash="19,1,5e5d87ae6e673a6f"/>
-<approved hash="19,1,bbd198c03cdc9236"/>
-<approved hash="19,1,bb1845395178bdb2"/>
-<approved hash="19,1,5ef643b42da218e9"/>
-<approved hash="5,1,9cea2a8c0a2d2f3f"/>
-<approved hash="5,1,1fb6aa830a2b2c6a"/>
-<approved hash="5,1,86332a8c0a1f35d4"/>
-<approved hash="5,1,0b60aa8b0a2738b8"/>
-<approved hash="5,1,62d6e4691a685741"/>
-<approved hash="5,1,2aa3aa8d0a3d1967"/>
-<approved hash="5,1,af972a8c0a271c48"/>
-<approved hash="5,1,a64e2a8c0a251593"/>
-<approved hash="5,1,01dfaa8d0a253203"/>
-<approved hash="5,1,a85a8398d72b5092"/>
-<approved hash="5,1,88542a800a2d3b8d"/>
-<approved hash="5,1,91382a880a2522e1"/>
-<approved hash="5,1,166daaf10a5d25b5"/>
-<approved hash="5,1,2cc4aa830a2f1f1c"/>
-<approved hash="5,1,9b412a880a3b2886"/>
-<approved hash="5,1,a20c11383a273854"/>
-<approved hash="5,1,a8b3113e3a2532ef"/>
-<approved hash="5,1,213891333a2d3b61"/>
-<approved hash="5,1,b6da11303a2b2c86"/>
-<approved hash="5,1,3586913f3a2d2fd3"/>
-<approved hash="5,1,322d913b3a3b286a"/>
-<approved hash="5,1,83cf113e3a3d198b"/>
-<approved hash="5,1,0f22913f3a25157f"/>
-<approved hash="5,1,06fb913f3a271ca4"/>
-<approved hash="5,1,85a811303a2f1ff0"/>
-<approved hash="5,1,bf0111423a5d2559"/>
-<approved hash="5,1,18efdd2d00aa0ac7"/>
-<approved hash="5,1,3854913b3a25220d"/>
-<approved hash="5,1,a2dbba1dbdab0d97"/>
+<approved hash="19,1,40403ee0e2c09c60"/>
+<approved hash="19,1,8073812f790f7853"/>
+<approved hash="19,1,8e738f2e5b0e5a53"/>
+<approved hash="19,1,8022fee0c2c0bc02"/>
+<approved hash="19,1,051c19656545793c"/>
+<approved hash="19,1,9a0c98c48ce48e2c"/>
+<approved hash="19,1,ac07ad200d000c27"/>
+<approved hash="19,1,9b0898008c208f28"/>
+<approved hash="19,1,037300ae348e3753"/>
+<approved hash="19,16,7a9b1fcbed3d3340"/>
+<approved hash="19,16,7caa2f5109730043"/>
 </errors>
 </board>
 </drawing>

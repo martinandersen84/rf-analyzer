@@ -37,8 +37,6 @@
       <itemPath>rf_library/rf_tx.c</itemPath>
       <itemPath>funciones.c</itemPath>
       <itemPath>interrupts.c</itemPath>
-      <itemPath>C:/Users/Martin/SynologyDrive/Electronica/Datasheets/Microchip/PIC16/16F1825-29.pdf</itemPath>
-      <itemPath>C:/Users/Martin/SynologyDrive/Electronica/Datasheets/Microchip/PIC12/12F1840.pdf</itemPath>
     </logicalFolder>
   </logicalFolder>
   <sourceRootList>
@@ -1209,7 +1207,7 @@
         <property key="memories.programmemory.ranges" value="0-1fff"/>
         <property key="poweroptions.powerenable" value="false"/>
         <property key="programmerToGoFilePath"
-                  value="C:/Users/Martin/SynologyDrive/IDEAA Lab/Proyectos/Analizador RF/Firmware/RF Analyzer.X/debug/16F1825/RF Analyzer_ptg"/>
+                   value="debug/16F1825/RF Analyzer_ptg"/>
         <property key="programmerToGoImageName" value="RF Analyzer_ptg"/>
         <property key="programoptions.donoteraseauxmem" value="false"/>
         <property key="programoptions.eraseb4program" value="true"/>

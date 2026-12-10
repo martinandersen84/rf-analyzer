@@ -5,6 +5,10 @@ VisualStudioVersion = 14.0.25123.0
 MinimumVisualStudioVersion = 10.0.40219.1
 Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "Analyzer", "Analyzer.vbproj", "{CE88FD43-B47E-49A2-89EC-CE086F625B34}"
 EndProject
+Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "RfAnalyzer.Cli", "Cli\RfAnalyzer.Cli.vbproj", "{A7DD2AD5-ED95-4B65-B75F-8A6E5BC0D7D3}"
+EndProject
+Project("{F184B08F-C81C-45F6-A57F-5ABD9991F28F}") = "RfAnalyzer.Protocol.Tests", "Tests\RfAnalyzer.Protocol.Tests.vbproj", "{CE04A31A-1256-48C4-9CF9-6453AB403477}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x86 = Debug|x86
@@ -15,6 +19,14 @@ Global
 		{CE88FD43-B47E-49A2-89EC-CE086F625B34}.Debug|x86.Build.0 = Debug|x86
 		{CE88FD43-B47E-49A2-89EC-CE086F625B34}.Release|x86.ActiveCfg = Release|x86
 		{CE88FD43-B47E-49A2-89EC-CE086F625B34}.Release|x86.Build.0 = Release|x86
+		{A7DD2AD5-ED95-4B65-B75F-8A6E5BC0D7D3}.Debug|x86.ActiveCfg = Debug|AnyCPU
+		{A7DD2AD5-ED95-4B65-B75F-8A6E5BC0D7D3}.Debug|x86.Build.0 = Debug|AnyCPU
+		{A7DD2AD5-ED95-4B65-B75F-8A6E5BC0D7D3}.Release|x86.ActiveCfg = Release|AnyCPU
+		{A7DD2AD5-ED95-4B65-B75F-8A6E5BC0D7D3}.Release|x86.Build.0 = Release|AnyCPU
+		{CE04A31A-1256-48C4-9CF9-6453AB403477}.Debug|x86.ActiveCfg = Debug|AnyCPU
+		{CE04A31A-1256-48C4-9CF9-6453AB403477}.Debug|x86.Build.0 = Debug|AnyCPU
+		{CE04A31A-1256-48C4-9CF9-6453AB403477}.Release|x86.ActiveCfg = Release|AnyCPU
+		{CE04A31A-1256-48C4-9CF9-6453AB403477}.Release|x86.Build.0 = Release|AnyCPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

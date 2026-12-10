@@ -216,9 +216,10 @@ Partial Class frmMain
 		'
 		'Com
 		'
-		Me.Com.BaudRate = 38400
-		Me.Com.ReadBufferSize = 130
-		Me.Com.WriteBufferSize = 130
+		Me.Com.BaudRate = 250000
+		Me.Com.ReadBufferSize = 4096
+		Me.Com.WriteBufferSize = 2048
+		Me.Com.WriteTimeout = 1000
 		'
 		'txtComm
 		'
@@ -1778,6 +1779,7 @@ Partial Class frmMain
 		'
 		Me.txtNumPulses.Location = New System.Drawing.Point(157, 54)
 		Me.txtNumPulses.Maximum = New Decimal(New Integer() {255, 0, 0, 0})
+		Me.txtNumPulses.Minimum = New Decimal(New Integer() {1, 0, 0, 0})
 		Me.txtNumPulses.Name = "txtNumPulses"
 		Me.txtNumPulses.Size = New System.Drawing.Size(55, 20)
 		Me.txtNumPulses.TabIndex = 74

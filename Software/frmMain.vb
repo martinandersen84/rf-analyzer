@@ -1,6 +1,10 @@
 ﻿'Imports System.Diagnostics
 
 Imports System.ComponentModel
+Imports System.Collections.Generic
+Imports System.IO
+Imports RfAnalyzer.Protocol
+Imports RfAnalyzer.Serial
 
 Public Class frmMain
 	Dim Learning As Boolean         'tells if the remote is fixed of learning code
@@ -9,16 +13,83 @@ Public Class frmMain
 	Dim AddressHi As Byte           'keeps the address of the remote
 	Dim AddressMi As Byte           'keeps the address of the remote
 	Dim AddressLo As Byte           'keeps the address of the remote
+	Private ReadOnly ReceiveParser As New RxFrameParser()
+	Private Const MaxCommunicationLogCharacters As Integer = 50000
+	Private AutoDetectionWorker As BackgroundWorker
 
 	Private Sub frmMain_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
 		Puertos()
 		Activar()
 		GetVisualValue()
+		If ShouldAutoDetectSerialPort() Then
+			BeginSerialPortAutoDetection()
+		Else
+			AppendCommunicationLog("Automatic port detection disabled by --no-auto-detect.")
+		End If
+	End Sub
 
-		Call btnAbrir_Click(Nothing, Nothing)
+	Private Function ShouldAutoDetectSerialPort() As Boolean
+		For Each Argument As String In Environment.GetCommandLineArgs()
+			If Argument.Equals("--no-auto-detect", StringComparison.OrdinalIgnoreCase) Then
+				Return False
+			End If
+		Next
+		Return True
+	End Function
 
-		CheckForIllegalCrossThreadCalls = False
+	Private Sub BeginSerialPortAutoDetection()
+		If AutoDetectionWorker IsNot Nothing AndAlso AutoDetectionWorker.IsBusy Then
+			Return
+		End If
 
+		AppendCommunicationLog("Searching for RF Analyzer hardware...")
+
+		AutoDetectionWorker = New BackgroundWorker()
+		AddHandler AutoDetectionWorker.DoWork,
+			Sub(sender As Object, args As DoWorkEventArgs)
+				args.Result = SerialDeviceDiscovery.Discover()
+			End Sub
+		AddHandler AutoDetectionWorker.RunWorkerCompleted, AddressOf AutoDetectionCompleted
+		AutoDetectionWorker.RunWorkerAsync()
+	End Sub
+
+	Private Sub AutoDetectionCompleted(ByVal sender As Object, ByVal e As RunWorkerCompletedEventArgs)
+		Dim Worker As BackgroundWorker = DirectCast(sender, BackgroundWorker)
+		RemoveHandler Worker.RunWorkerCompleted, AddressOf AutoDetectionCompleted
+		Worker.Dispose()
+		AutoDetectionWorker = Nothing
+
+		If IsDisposed OrElse Disposing Then
+			Return
+		End If
+
+		If Com.IsOpen Then
+			AppendCommunicationLog("Automatic selection ignored because a port was opened manually.")
+			Return
+		End If
+
+		Puertos()
+		If e.Error IsNot Nothing Then
+			AppendCommunicationLog("Automatic port detection failed: " & e.Error.Message)
+			Activar()
+			Return
+		End If
+
+		Dim Result As SerialDiscoveryResult = DirectCast(e.Result, SerialDiscoveryResult)
+		AppendCommunicationLog(Result.Diagnostic)
+		If Result.Status = SerialDiscoveryStatus.Found Then
+			Dim PortName As String = Result.SelectedDevice.Name
+			If cmbPuertos.Items.Contains(PortName) Then
+				cmbPuertos.SelectedItem = PortName
+			Else
+				cmbPuertos.Items.Add(PortName)
+				cmbPuertos.SelectedItem = PortName
+			End If
+			btnAbrir_Click(Nothing, EventArgs.Empty)
+		Else
+			'None or more than one confirmed unit: keep the selector as a manual fallback.
+			Activar()
+		End If
 	End Sub
 
 	Private Sub Puertos()
@@ -70,6 +141,9 @@ Public Class frmMain
 
 	Private Sub btnCerrar_Click() Handles btnCerrar.Click
 		Com.Close()
+		SyncLock ReceiveParser
+			ReceiveParser.Reset()
+		End SyncLock
 		Call Activar()  'disable all controls
 		Call Puertos()  'check for available ports
 	End Sub
@@ -97,49 +171,50 @@ Public Class frmMain
 	End Sub
 
 	Private Sub Com_DataReceived(ByVal sender As Object, ByVal e As System.IO.Ports.SerialDataReceivedEventArgs) Handles Com.DataReceived
-		Dim x As Integer
-
-		'--- read COM port ---
 		Try
 			While Com.BytesToRead > 0
-				'move all bytes one position down
-				For x = 0 To (RX_BUFF_SIZE - 1) Step 1
-					RxBuff(x) = RxBuff(x + 1)
+				Dim Pending As Integer = Com.BytesToRead
+				Dim Bytes(Pending - 1) As Byte
+				Dim Read As Integer = Com.Read(Bytes, 0, Bytes.Length)
+				Dim Reports As IList(Of RxReport)
+				SyncLock ReceiveParser
+					Reports = ReceiveParser.Push(Bytes, 0, Read)
+				End SyncLock
+
+				For Each Report As RxReport In Reports
+					Dim Frame As Byte() = Report.RawFrame
+					If IsHandleCreated AndAlso Not IsDisposed Then
+						If Report.Kind = RxReportKind.RfCode Then
+							BeginInvoke(New Action(Of Byte())(AddressOf ProcessReceivedFrame), New Object() {Frame})
+						Else
+							'Device info / TX ack: log only, they are not RF codes.
+							BeginInvoke(New Action(Of String)(AddressOf AppendCommunicationLog),
+										New Object() {"Device: " & Report.Kind.ToString() & " " & RfProtocolV1.FormatBytes(Frame)})
+						End If
+					End If
 				Next
-
-				'save received byte on last position
-				RxBuff(RX_BUFF_SIZE - 1) = Com.ReadByte
-				Debug.Print("0x" & Hex(RxBuff(RX_BUFF_SIZE - 1)).PadLeft(2, "0"))   'show received on console
-
-				'if first two bytes match header then decode data
-				If (RxBuff(0) = HEADER1) And (RxBuff(1) = HEADER2) Then
-					Dim Received As String
-					'------ print on textbox -----------
-					Received = "Received: "
-
-					For x = 0 To (RX_BUFF_SIZE - 1) Step 1
-						Received = Received & "0x" & Hex(RxBuff(x)).PadLeft(2, "0"c) & " "
-					Next
-
-					txtComm.Text = Received & vbCrLf & vbCrLf & txtComm.Text
-					'-----------------------------------
-
-					Call DecodeData()
-				End If
-
 			End While
-
 		Catch ex As TimeoutException
-			Debug.Print("Timeout Exception")
-		Catch ex As InvalidCastException
-			Debug.Print("Invalid Cast Exception")
-		Catch ex As OverflowException
-			Debug.Print("Overflow Exception")
-		Catch
-			Debug.Print("Excepcion no controlada")
-			'Call btnCerrar_Click()
+			Debug.Print(ex.Message)
+		Catch ex As IOException
+			Debug.Print(ex.Message)
+		Catch ex As InvalidOperationException
+			Debug.Print(ex.Message)
 		End Try
-		'------------------
+	End Sub
+
+	Private Sub ProcessReceivedFrame(ByVal Frame As Byte())
+		Array.Copy(Frame, RxBuff, RX_BUFF_SIZE)
+		AppendCommunicationLog("Received: " & RfProtocolV1.FormatBytes(Frame))
+		DecodeData()
+	End Sub
+
+	Public Sub AppendCommunicationLog(ByVal Message As String)
+		Dim Updated As String = Message & vbCrLf & vbCrLf & txtComm.Text
+		If Updated.Length > MaxCommunicationLogCharacters Then
+			Updated = Updated.Substring(0, MaxCommunicationLogCharacters)
+		End If
+		txtComm.Text = Updated
 	End Sub
 
 	Private Sub DecodeData()
@@ -278,60 +353,28 @@ Public Class frmMain
 				End If
 
 			Else    'show visual representation of 8ch buttons
-				Dim Val8Ch = 0
-
 				lbBtn.Text = "0b " & Convert.ToString(Buttons, 2).PadLeft(8, "0"c) & " (0x " & Hex(Buttons).PadLeft(2, "0"c) & ")"
-
-				For Index As Byte = 0 To 6 Step 2
-					State = (Buttons >> Index) And 3
-
-					If State = HIGH Then
-						If chk8CHinv.Checked = False Then
-
-							Select Case Index
-								Case 0
-									Val8Ch = Val8Ch + 8
-								Case 2
-									Val8Ch = Val8Ch + 4
-								Case 4
-									Val8Ch = Val8Ch + 2
-								Case 6
-									Val8Ch = Val8Ch + 1
-							End Select
-						Else
-							Select Case Index
-								Case 0
-									Val8Ch = Val8Ch + 1
-								Case 2
-									Val8Ch = Val8Ch + 2
-								Case 4
-									Val8Ch = Val8Ch + 4
-								Case 6
-									Val8Ch = Val8Ch + 8
-							End Select
-						End If
-					End If
-
-				Next
-
-				Select Case Val8Ch
-					Case 1
+				Dim ButtonIndex As Integer
+				If RfProtocolV1.TryDecode8ChannelButton(Buttons, chk8CHinv.Checked, ButtonIndex) Then
+					Select Case ButtonIndex
+					Case 0
 						btnD0.BackColor = Color.Green
-					Case 2
+					Case 1
 						btnD1.BackColor = Color.Green
-					Case 3
+					Case 2
 						btnD2.BackColor = Color.Green
-					Case 4
+					Case 3
 						btnD3.BackColor = Color.Green
-					Case 5
+					Case 4
 						btnD4.BackColor = Color.Green
-					Case 6
+					Case 5
 						btnD5.BackColor = Color.Green
-					Case 7
+					Case 6
 						btnD6.BackColor = Color.Green
-					Case 8
+					Case 7
 						btnD7.BackColor = Color.Green
-				End Select
+					End Select
+				End If
 			End If
 
 			'--- decode learning code buttons ---
@@ -388,8 +431,8 @@ Public Class frmMain
 		grpAddress.Invalidate() 'redraw this area
 
 		'SHOW TIMING -----------------------------
-		Dim TotTime As Integer = (CInt(RxBuff(5)) << 24) Or (CInt(RxBuff(6)) << 16) Or (CInt(RxBuff(7)) << 8) Or RxBuff(8)
-		Dim TBS As Decimal = (CInt(RxBuff(9)) << 24) Or (CInt(RxBuff(10)) << 16) Or (CInt(RxBuff(11)) << 8) Or RxBuff(12)
+		Dim TotTime As UInteger = (CUInt(RxBuff(5)) << 24) Or (CUInt(RxBuff(6)) << 16) Or (CUInt(RxBuff(7)) << 8) Or CUInt(RxBuff(8))
+		Dim TBS As Decimal = CDec((CUInt(RxBuff(9)) << 24) Or (CUInt(RxBuff(10)) << 16) Or (CUInt(RxBuff(11)) << 8) Or CUInt(RxBuff(12)))
 
 		lbTotTime.Text = (TotTime / 1000).ToString("N2") & " mS"
 		lbBitTime.Text = (TotTime / 32).ToString("N0") & " uS"
@@ -397,9 +440,7 @@ Public Class frmMain
 
 		TBS = TBS / 1000    'convert to mS
 
-		If TBS < 0 Then
-			lbTBS.Text = "~ 0 mS"
-		ElseIf TBS < 1000 Then  'less than 1 second
+		If TBS < 1000 Then  'less than 1 second
 			lbTBS.Text = TBS.ToString("N2") & " mS"
 		Else
 			lbTBS.Text = (TBS / 1000).ToString("N2") & " Sec"
@@ -436,7 +477,6 @@ Public Class frmMain
 		'drawing tools
 		'Dim myGraphic As System.Drawing.Graphics = Me.grpAddress.CreateGraphics()
 		Dim myGraphic As Graphics = e.Graphics
-		Dim ClearBrush As New SolidBrush(Color.FromKnownColor(KnownColor.Control))
 		Dim GrayBrush As New SolidBrush(Color.DarkGray)
 		Dim RedBrush As New SolidBrush(Color.Red)
 
@@ -557,7 +597,8 @@ Public Class frmMain
 			lbAddr8.Visible = True
 		End If
 
-		myGraphic.Dispose()
+		GrayBrush.Dispose()
+		RedBrush.Dispose()
 	End Sub
 
 	Private Sub chkInvHL_CheckedChanged(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles chkInvHL.CheckedChanged
@@ -699,25 +740,15 @@ Public Class frmMain
 	End Sub
 
 	Private Sub btnHexSend_Click(sender As Object, e As EventArgs) Handles btnHexSend.Click
-		Dim s As String = txtHexSend.Text
-
-		'remove any spaces from, e.g. "A0 20 34 34"
-		s = s.Replace(" "c, "")
-
-		'make sure we have an even number of digits
-		If (s.Length And 1) = 1 Then
-			Throw New FormatException("Odd string length when even string length is required.")
+		Dim Code24 As UInteger
+		If Not RfProtocolV1.TryParseCode24(txtHexSend.Text, Code24) Then
+			MessageBox.Show("Enter exactly three hexadecimal bytes (for example: A1 B2 C3).", "RF Analyzer", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+			Return
 		End If
 
-		'calculate the length of the byte array and dim an array to that
-		Dim nBytes = s.Length \ 2
-
-		'pick out every two bytes and convert them from hex representation
-		For i = 0 To nBytes - 1
-			HexDataTx(i) = Convert.ToByte(s.Substring(i * 2, 2), 16)
-		Next
-
-		'Debug.Print(Hex(HexDataTx))
+		HexDataTx(0) = CByte((Code24 >> 16) And &HFFUI)
+		HexDataTx(1) = CByte((Code24 >> 8) And &HFFUI)
+		HexDataTx(2) = CByte(Code24 And &HFFUI)
 		TxSend(HexDataTx)
 	End Sub
 
@@ -892,7 +923,7 @@ Public Class frmMain
 				tmp = LOW
 			End If
 
-			VisualDataTx(1) = tmp << 6
+			VisualDataTx(1) = (tmp << 6) Or VisualDataTx(1)
 
 			'D5
 			If chkD5.CheckState = CheckState.Checked Then
@@ -989,28 +1020,28 @@ Public Class frmMain
 				VisualDataTx(0) = tmp Or VisualDataTx(0)
 
 			Else
-				'non inverted 8ch
-				If chk8CHinv.Checked = False Then
-					tmp = IIf(chkD7.Checked = True, &B11, 0)            'D7
-					tmp = IIf(chkD6.Checked = True, &B1100, tmp)        'D6
-					tmp = IIf(chkD5.Checked = True, &B1111, tmp)        'D5
-					tmp = IIf(chkD4.Checked = True, &B110000, tmp)      'D4
-					tmp = IIf(chkD3.Checked = True, &B110011, tmp)      'D3
-					tmp = IIf(chkD2.Checked = True, &B111100, tmp)      'D2
-					tmp = IIf(chkD1.Checked = True, &B111111, tmp)      'D1
-					tmp = IIf(chkD0.Checked = True, &B11000000, tmp)    'D0
-				Else    'inverted 8ch
-					tmp = IIf(chkD0.Checked = True, &B11, 0)            'D0
-					tmp = IIf(chkD1.Checked = True, &B1100, tmp)        'D1
-					tmp = IIf(chkD2.Checked = True, &B1111, tmp)        'D2
-					tmp = IIf(chkD3.Checked = True, &B110000, tmp)      'D3
-					tmp = IIf(chkD4.Checked = True, &B110011, tmp)      'D4
-					tmp = IIf(chkD5.Checked = True, &B111100, tmp)      'D5
-					tmp = IIf(chkD6.Checked = True, &B111111, tmp)      'D6
-					tmp = IIf(chkD7.Checked = True, &B11000000, tmp)    'D7
+				Dim SelectedButton As Integer = -1
+				If chkD0.Checked Then
+					SelectedButton = 0
+				ElseIf chkD1.Checked Then
+					SelectedButton = 1
+				ElseIf chkD2.Checked Then
+					SelectedButton = 2
+				ElseIf chkD3.Checked Then
+					SelectedButton = 3
+				ElseIf chkD4.Checked Then
+					SelectedButton = 4
+				ElseIf chkD5.Checked Then
+					SelectedButton = 5
+				ElseIf chkD6.Checked Then
+					SelectedButton = 6
+				ElseIf chkD7.Checked Then
+					SelectedButton = 7
 				End If
 
-				VisualDataTx(0) = tmp
+				If SelectedButton >= 0 Then
+					VisualDataTx(0) = RfProtocolV1.Encode8ChannelButton(SelectedButton, chk8CHinv.Checked)
+				End If
 			End If
 		End If
 

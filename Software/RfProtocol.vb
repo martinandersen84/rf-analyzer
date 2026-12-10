@@ -75,6 +75,38 @@ Namespace Global.RfAnalyzer.Protocol
             Return milliseconds >= MinimumFrameMilliseconds AndAlso milliseconds <= MaximumFrameMilliseconds
         End Function
 
+        ''' <summary>Measured frame duration rounded to whole milliseconds, as a transmit frame time.</summary>
+        Public Shared Function FrameMillisecondsFromMicroseconds(ByVal microseconds As UInteger) As Integer
+            Return CInt((CULng(microseconds) + 500UL) \ 1000UL)
+        End Function
+
+        ''' <summary>
+        ''' Time the device spends transmitting one command: a leading sync
+        ''' (a quarter of a frame) plus the repeated frames.
+        ''' </summary>
+        Public Shared Function EstimateTransmitMilliseconds(ByVal frameMilliseconds As Integer,
+                                                            ByVal repetitions As Integer) As Integer
+            If frameMilliseconds < 0 Then
+                Throw New ArgumentOutOfRangeException("frameMilliseconds")
+            End If
+            If repetitions < 0 Then
+                Throw New ArgumentOutOfRangeException("repetitions")
+            End If
+            Return frameMilliseconds * repetitions + (frameMilliseconds + 3) \ 4
+        End Function
+
+        ''' <summary>Readable list of the RfProtocolV1.Capability* bits.</summary>
+        Public Shared Function DescribeCapabilities(ByVal capabilities As Byte) As String
+            Dim names As New List(Of String)()
+            If (capabilities And CapabilityRfReceiveTransmit) <> 0 Then names.Add("RF receive/transmit")
+            If (capabilities And CapabilityTransmitAck) <> 0 Then names.Add("TX acknowledgement")
+            If (capabilities And CapabilityFreeTiming) <> 0 Then names.Add("frame time 10-100 ms")
+            Dim unknown As Integer = capabilities And Not (CapabilityRfReceiveTransmit Or CapabilityTransmitAck Or CapabilityFreeTiming)
+            If unknown <> 0 Then names.Add("unknown 0x" & unknown.ToString("X2", CultureInfo.InvariantCulture))
+            If names.Count = 0 Then Return "none"
+            Return String.Join(", ", names)
+        End Function
+
         Public Shared Function BuildTransmitFrame(ByVal code24 As UInteger,
                                                   ByVal pulseLengthMilliseconds As Integer,
                                                   ByVal repetitions As Integer) As Byte()

@@ -24,6 +24,7 @@ Namespace Global.RfAnalyzer.Protocol.Tests
             RunTest("Protocol validation", AddressOf TestValidation)
             RunTest("Device frames: info and TX ack", AddressOf TestDeviceFrames)
             RunTest("Repeat filter drops isolated codes", AddressOf TestRepeatFilter)
+            RunTest("Transmit timing helpers", AddressOf TestTimingHelpers)
             RunTest("Serial discovery policy and signature", AddressOf RfAnalyzer.Serial.Tests.SerialDeviceDiscoveryTests.RunAll)
 
             Console.WriteLine("RESULT passed=" & _passed.ToString(CultureInfo.InvariantCulture) &
@@ -248,6 +249,25 @@ Namespace Global.RfAnalyzer.Protocol.Tests
             report = RfProtocolV1.ParseReceiveFrame(original)
             original(2) = 0
             AssertEqual(&HABCDEFUI, report.Code24, "RxReport must clone the caller's frame.")
+        End Sub
+
+        Private Sub TestTimingHelpers()
+            AssertEqual(59, RfProtocolV1.FrameMillisecondsFromMicroseconds(59200UI))
+            AssertEqual(60, RfProtocolV1.FrameMillisecondsFromMicroseconds(59500UI))
+            AssertEqual(16, RfProtocolV1.FrameMillisecondsFromMicroseconds(15940UI))
+            AssertEqual(0, RfProtocolV1.FrameMillisecondsFromMicroseconds(0UI))
+            AssertEqual(4294967, RfProtocolV1.FrameMillisecondsFromMicroseconds(UInteger.MaxValue))
+
+            ' Leading sync is a quarter frame, rounded up.
+            AssertEqual(328, RfProtocolV1.EstimateTransmitMilliseconds(32, 10))
+            AssertEqual(25525, RfProtocolV1.EstimateTransmitMilliseconds(100, 255))
+            AssertEqual(13, RfProtocolV1.EstimateTransmitMilliseconds(10, 1))
+            AssertThrows(Of ArgumentOutOfRangeException)(Sub() RfProtocolV1.EstimateTransmitMilliseconds(-1, 1))
+
+            AssertEqual("RF receive/transmit, TX acknowledgement, frame time 10-100 ms", RfProtocolV1.DescribeCapabilities(&H7))
+            AssertEqual("RF receive/transmit", RfProtocolV1.DescribeCapabilities(&H1))
+            AssertEqual("none", RfProtocolV1.DescribeCapabilities(0))
+            AssertEqual("RF receive/transmit, unknown 0x80", RfProtocolV1.DescribeCapabilities(&H81))
         End Sub
 
         Private Function Rx(ByVal code24 As UInteger, ByVal gap As UInteger) As RxReport

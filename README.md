@@ -34,6 +34,12 @@ stream parser, and serial-device discovery implementation.
 
 ## Quick start
 
+Ready-built files are on the
+[Releases page](https://github.com/martinandersen84/rf-analyzer/releases):
+a zip with the Windows application and the CLI (unzip anywhere and run
+`RF Analyzer.exe`; Windows SmartScreen may warn the first time because the
+program is not signed) and the PIC12F1840 firmware HEX.
+
 1. Flash the `12F1840` firmware configuration from
    `Firmware/RF Analyzer.X`.
 2. Connect compatible 5 V OOK modules to the TX and RX connectors.
@@ -281,23 +287,47 @@ mode when that protocol is introduced.
 ## Windows application
 
 The Windows Forms project is `Software/Analyzer.vbproj` and targets .NET
-Framework 4.0 Client Profile, x86.
+Framework 4.7.2, x86, which Windows 10 and 11 already include. The window uses
+Segoe UI, Consolas for bit strings, hex codes and the log, flat buttons with
+the send actions in the icon's blue, and a status bar with the connection
+state and the received, shown and filtered frame counts. It declares itself
+DPI-aware so it stays sharp on scaled displays. Colours and button style are
+in `Software/Theme.vb`; the version shown in the title bar comes from
+`Software/SharedVersion.vb`, shared with the CLI.
 
-At startup the application performs discovery on a background thread so the UI
-does not freeze. A uniquely verified device is opened automatically. Manual
-selection remains available when the firmware is old, a port is busy, no board
-responds, or several boards respond.
+At startup, and again whenever a USB serial device is plugged in, the
+application performs discovery on a background thread so the UI does not
+freeze. A uniquely verified device is opened automatically; just after
+plug-in the PIC may still be in its bootloader window, so discovery is retried
+twice. Unplugging the open analyzer closes the port. **Auto** repeats the
+search. After **Close** the port is reopened only by Auto or by plugging the
+analyzer in again. Manual selection remains available when the firmware is old, a port
+is busy, no board responds, or several boards respond.
+
+On opening, the UI asks the device for its identity and capabilities (asked
+twice if the first query gets no answer) and logs them. Firmware without free
+timing is limited to the 16/32/48/64 ms presets.
 
 The UI can:
 
-- open and close the serial connection;
-- show raw receive and transmit frames;
+- find, open and close the serial connection;
+- show received codes, sent commands and TX acknowledgements with timestamps,
+  plus the raw frames;
+- hide receiver noise with the same repeat filter as the CLI (**Min. repeats**,
+  default 2; 1 shows every frame) and count received, shown and filtered
+  frames in the Communications title;
 - display RF code, interpreted buttons, address, frame timing, and quiet time;
 - visualize fixed-code and learning-code layouts;
 - select 4-, 6-, or 8-channel interpretations;
 - invert the 8-channel button order and visual address polarity;
-- build a code visually or send an exact three-byte hexadecimal code;
-- select a nominal frame duration and 1-255 repetitions.
+- build a code visually or send an exact three-byte hexadecimal code (pasting
+  `0xAB CD EF`, `AB:CD:EF` and similar is accepted);
+- send any frame time from 10 to 100 ms (16/32/48/64 ms are shortcuts) with
+  1-255 repetitions;
+- copy the last received code and its frame time to Hex Send (**Use last RX**)
+  to repeat a remote;
+- wait for each TX acknowledgement before allowing another send, and report a
+  missing one.
 
 The 4/6/8-channel controls change interpretation only; they never change the
 24 raw received bits. Learning-code auto-classification is heuristic: a valid
@@ -375,7 +405,7 @@ A code is shown only after `--min-repeats` identical consecutive frames
 durations, so one lost frame is tolerated. A held button keeps producing
 reports after the first one. `--min-repeats 1` shows every decoded frame,
 noise included; the statistics report how many frames were withheld
-(`frames_filtered`). The Windows UI does not filter yet.
+(`frames_filtered`). The Windows UI applies the same filter.
 
 Use Ctrl+C to stop an unlimited capture. `text`, `jsonl`, and `hex` output are
 available. JSON Lines is the most convenient format for test automation;
@@ -419,7 +449,7 @@ Requirements:
 
 - Windows;
 - Visual Studio/MSBuild with Visual Basic support;
-- .NET Framework 4.0 targeting pack.
+- .NET Framework 4.7.2 targeting pack.
 
 The solution now includes the UI, CLI, and tests:
 
@@ -473,7 +503,7 @@ Run the dependency-free protocol suite after building:
 ./Software/Tests/bin/Release/RfAnalyzer.Protocol.Tests.exe
 ```
 
-The suite currently covers twelve groups:
+The suite currently covers thirteen groups:
 
 - TX and RX golden vectors;
 - exact 24-bit parsing and formatting;
@@ -484,6 +514,7 @@ The suite currently covers twelve groups:
 - input validation, including the free-timing range;
 - device-info and TX-acknowledgement frames;
 - the repeat filter (noise, held buttons, lost frames, interleaved codes);
+- frame-time rounding, transmit-duration estimate and capability names;
 - USB VID/PID candidate policy;
 - unique, missing, and ambiguous discovery results;
 - exact discovery response matching.
@@ -492,7 +523,7 @@ Build results:
 
 | Target | Result |
 | --- | --- |
-| Windows UI, CLI, and tests | 0 errors; 12/12 test groups pass |
+| Windows UI, CLI, and tests | 0 errors; 13/13 test groups pass |
 | PIC12F1840 | 0 errors; ROM 41%, RAM 27-54% |
 | PIC16F1825 alternative | 0 errors; ROM 21%, RAM 7-14% |
 

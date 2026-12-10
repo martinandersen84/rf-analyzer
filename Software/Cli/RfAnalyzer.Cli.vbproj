@@ -10,7 +10,7 @@
     <AssemblyName>RfAnalyzer.Cli</AssemblyName>
     <FileAlignment>512</FileAlignment>
     <MyType>Console</MyType>
-    <TargetFrameworkVersion>v4.0</TargetFrameworkVersion>
+    <TargetFrameworkVersion>v4.7.2</TargetFrameworkVersion>
     <TargetFrameworkProfile></TargetFrameworkProfile>
     <OptionExplicit>On</OptionExplicit>
     <OptionStrict>On</OptionStrict>
@@ -53,6 +53,9 @@
     </Compile>
     <Compile Include="..\SerialDeviceDiscovery.vb">
       <Link>SerialDeviceDiscovery.vb</Link>
+    </Compile>
+    <Compile Include="..\SharedVersion.vb">
+      <Link>SharedVersion.vb</Link>
     </Compile>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />

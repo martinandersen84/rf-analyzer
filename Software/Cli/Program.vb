@@ -33,6 +33,8 @@ Namespace Global.RfAnalyzer.Cli
                 Select Case command
                     Case "help", "-h", "--help"
                         PrintHelp()
+                    Case "version", "--version"
+                        Console.WriteLine("RfAnalyzer.Cli " & GetType(CliUsageException).Assembly.GetName().Version.ToString(3))
                     Case "ports"
                         RunPorts(options)
                     Case "encode"
@@ -779,6 +781,7 @@ Namespace Global.RfAnalyzer.Cli
             Console.WriteLine()
             Console.WriteLine("Commands:")
             Console.WriteLine("  help     Show this help.")
+            Console.WriteLine("  version  Show the program version.")
             Console.WriteLine("  ports    List available serial ports.")
             Console.WriteLine("  encode   Build a 7-byte transmit frame without opening a port.")
             Console.WriteLine("  send     Build and write a transmit frame. 'press' is an alias.")

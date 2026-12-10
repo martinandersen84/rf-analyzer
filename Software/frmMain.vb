@@ -2,6 +2,7 @@
 
 Imports System.ComponentModel
 Imports System.Collections.Generic
+Imports System.Globalization
 Imports System.IO
 Imports RfAnalyzer.Protocol
 Imports RfAnalyzer.Serial
@@ -13,11 +14,48 @@ Public Class frmMain
 	Dim AddressHi As Byte           'keeps the address of the remote
 	Dim AddressMi As Byte           'keeps the address of the remote
 	Dim AddressLo As Byte           'keeps the address of the remote
+
+	'Byte stream -> frames. Used only on the serial thread (and on close, under SyncLock).
 	Private ReadOnly ReceiveParser As New RxFrameParser()
 	Private Const MaxCommunicationLogCharacters As Integer = 50000
 	Private AutoDetectionWorker As BackgroundWorker
 
+	'Everything below is used on the UI thread only.
+	Private RxFilter As New RxRepeatFilter(2)  'replaced with nudMinRepeats on load
+	Private RxFrames As Long        'RF codes received since the port was opened
+	Private RxShown As Long         'of those, passed by the repeat filter
+	Private LastRxReport As RxReport
+
+	'Device identification (answer to the query sent when the port opens).
+	Private Const NoCapabilities As Integer = -1
+	Private DeviceCapabilities As Integer = NoCapabilities
+	Private DeviceProtocolVersion As Integer
+	Private DeviceQueryRetries As Integer
+
+	'What tmrReply is waiting for.
+	Private Enum PendingReply
+		None
+		DeviceInfo
+		TransmitAck
+	End Enum
+	Private Pending As PendingReply = PendingReply.None
+	Private PendingTxCode As UInteger
+
+	'USB plug/unplug handling.
+	Private Const WM_DEVICECHANGE As Integer = &H219
+	Private Const DBT_DEVICEARRIVAL As Integer = &H8000
+	Private Const DBT_DEVICEREMOVECOMPLETE As Integer = &H8004
+	Private Const DBT_DEVNODES_CHANGED As Integer = &H7
+	Private AutoDetectRetries As Integer
+	Private PortOpenedManually As Boolean   'opened or closed by the user: no automatic reopening
+	Private DeviceArrived As Boolean        'a device was plugged in since the last tmrDevice tick
+
 	Private Sub frmMain_Load(ByVal sender As Object, ByVal e As System.EventArgs) Handles Me.Load
+		Icon = AppIcon
+		Text = "RF Analyzer " & Application.ProductVersion
+		ApplyTheme(Me, New Button() {btnHexSend, btnVisualSend})
+		RxFilter = New RxRepeatFilter(CInt(nudMinRepeats.Value))
+		SetupToolTips()
 		Puertos()
 		Activar()
 		GetVisualValue()
@@ -28,6 +66,19 @@ Public Class frmMain
 		End If
 	End Sub
 
+	Private Sub SetupToolTips()
+		tipMain.SetToolTip(btnDetect, "Find the RF Analyzer among the COM ports and open it." & vbCrLf &
+						   "This also happens automatically when the analyzer is plugged in.")
+		tipMain.SetToolTip(cmbPuertos, "Manual port selection, used only if automatic detection fails.")
+		tipMain.SetToolTip(nudMinRepeats, "A code is shown only after it arrives this many times in a row." & vbCrLf &
+						   "Receiver noise produces one-off random codes; a real remote repeats its frame." & vbCrLf &
+						   "1 shows every frame, noise included.")
+		tipMain.SetToolTip(lbMinRepeats, tipMain.GetToolTip(nudMinRepeats))
+		tipMain.SetToolTip(nudFrameMs, "Duration of one frame (24 bits + sync), 10 to 100 ms.")
+		tipMain.SetToolTip(txtNumPulses, "How many times the frame is sent (1 to 255).")
+		tipMain.SetToolTip(btnUseRx, "Copy the last received code to Hex Send and its frame time to Frame (ms).")
+	End Sub
+
 	Private Function ShouldAutoDetectSerialPort() As Boolean
 		For Each Argument As String In Environment.GetCommandLineArgs()
 			If Argument.Equals("--no-auto-detect", StringComparison.OrdinalIgnoreCase) Then
@@ -36,6 +87,8 @@ Public Class frmMain
 		Next
 		Return True
 	End Function
+
+	'--- automatic detection -----------------------------------------------
 
 	Private Sub BeginSerialPortAutoDetection()
 		If AutoDetectionWorker IsNot Nothing AndAlso AutoDetectionWorker.IsBusy Then
@@ -51,6 +104,7 @@ Public Class frmMain
 			End Sub
 		AddHandler AutoDetectionWorker.RunWorkerCompleted, AddressOf AutoDetectionCompleted
 		AutoDetectionWorker.RunWorkerAsync()
+		Activar()
 	End Sub
 
 	Private Sub AutoDetectionCompleted(ByVal sender As Object, ByVal e As RunWorkerCompletedEventArgs)
@@ -65,6 +119,7 @@ Public Class frmMain
 
 		If Com.IsOpen Then
 			AppendCommunicationLog("Automatic selection ignored because a port was opened manually.")
+			Activar()
 			Return
 		End If
 
@@ -78,121 +133,243 @@ Public Class frmMain
 		Dim Result As SerialDiscoveryResult = DirectCast(e.Result, SerialDiscoveryResult)
 		AppendCommunicationLog(Result.Diagnostic)
 		If Result.Status = SerialDiscoveryStatus.Found Then
+			AutoDetectRetries = 0
 			Dim PortName As String = Result.SelectedDevice.Name
-			If cmbPuertos.Items.Contains(PortName) Then
-				cmbPuertos.SelectedItem = PortName
-			Else
+			If Not cmbPuertos.Items.Contains(PortName) Then
 				cmbPuertos.Items.Add(PortName)
-				cmbPuertos.SelectedItem = PortName
 			End If
-			btnAbrir_Click(Nothing, EventArgs.Empty)
+			cmbPuertos.SelectedItem = PortName
+			OpenPort(PortName, False)
+		ElseIf AutoDetectRetries > 0 Then
+			'Just after plugging in, the PIC is still in its bootloader window
+			'and does not answer yet: try again shortly.
+			AutoDetectRetries -= 1
+			AppendCommunicationLog("Retrying detection...")
+			tmrDevice.Stop()
+			tmrDevice.Start()
+			Activar()
 		Else
 			'None or more than one confirmed unit: keep the selector as a manual fallback.
 			Activar()
 		End If
 	End Sub
 
+	Protected Overrides Sub WndProc(ByRef m As Message)
+		MyBase.WndProc(m)
+		If m.Msg = WM_DEVICECHANGE Then
+			Dim EventType As Integer = m.WParam.ToInt32()
+			If EventType = DBT_DEVICEARRIVAL Then
+				DeviceArrived = True
+			End If
+			If EventType = DBT_DEVICEARRIVAL OrElse EventType = DBT_DEVICEREMOVECOMPLETE OrElse EventType = DBT_DEVNODES_CHANGED Then
+				'Windows sends several messages per plug/unplug: act once they settle.
+				tmrDevice.Stop()
+				tmrDevice.Start()
+			End If
+		End If
+	End Sub
+
+	Private Sub tmrDevice_Tick(sender As Object, e As EventArgs) Handles tmrDevice.Tick
+		tmrDevice.Stop()
+		If IsDisposed Then
+			Return
+		End If
+
+		Dim Available As New List(Of String)(IO.Ports.SerialPort.GetPortNames())
+		If Com.IsOpen Then
+			If Not Available.Exists(Function(Name) Name.Equals(Com.PortName, StringComparison.OrdinalIgnoreCase)) Then
+				HandleDeviceLost("The analyzer on " & Com.PortName & " was unplugged.")
+			End If
+			Return
+		End If
+
+		Puertos()
+		If DeviceArrived Then
+			'Plugging the analyzer in again counts as asking for it.
+			PortOpenedManually = False
+		End If
+		DeviceArrived = False
+		If ShouldAutoDetectSerialPort() AndAlso Not PortOpenedManually AndAlso Available.Count > 0 Then
+			If AutoDetectRetries = 0 Then
+				AutoDetectRetries = 2
+			End If
+			BeginSerialPortAutoDetection()
+		End If
+	End Sub
+
+	Private Sub btnDetect_Click(sender As Object, e As EventArgs) Handles btnDetect.Click
+		PortOpenedManually = False
+		AutoDetectRetries = 0
+		BeginSerialPortAutoDetection()
+	End Sub
+
+	'--- port -----------------------------------------------------------------
+
 	Private Sub Puertos()
-		cmbPuertos.Items.Clear()    'borra
+		Dim Selected As String = cmbPuertos.Text
+		cmbPuertos.Items.Clear()
 
 		' Show all available COM ports.
 		For Each sp As String In My.Computer.Ports.SerialPortNames
 			cmbPuertos.Items.Add(sp)
 		Next
 
-		If cmbPuertos.Items.Count > 0 Then
+		If cmbPuertos.Items.Contains(Selected) Then
+			cmbPuertos.SelectedItem = Selected
+		ElseIf cmbPuertos.Items.Count > 0 Then
 			cmbPuertos.SelectedIndex = 0
 		End If
 	End Sub
 
 	Private Sub btnAbrir_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnAbrir.Click
-
-		Try
-			'Com = My.Computer.Ports.OpenSerialPort(cmbPuertos.Text, 19200, IO.Ports.Parity.None, 8, 1)
-
-			Com.Close()
-			Com.PortName = cmbPuertos.Text
-			'Com.BaudRate = 19200
-			'Com.BaudRate = 115200
-			Com.BaudRate = 250000
-			Com.Parity = IO.Ports.Parity.None
-			Com.DataBits = 8
-			Com.StopBits = 1
-			Com.ReadTimeout = 1000
-			Com.Open()
-
-			Com.DiscardInBuffer()   'discard buffer
-
-		Catch ex As TimeoutException
-			Debug.Print("Timeout Exception")
-		Catch ex As InvalidCastException
-			Debug.Print("Invalid Cast Exception")
-		Catch ex As OverflowException
-			Debug.Print("Overflow Exception")
-		Catch
-			Debug.Print("Excepcion no controlada")
-			Call btnCerrar_Click()
-			MsgBox("No se pudo abrir el puerto.", MsgBoxStyle.Exclamation)
-		End Try
-
-		Call Activar()  'enable or disable controls whether if the port was open
-
+		If cmbPuertos.Text.Length = 0 Then
+			MessageBox.Show("No COM port selected.", "RF Analyzer", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+			Return
+		End If
+		OpenPort(cmbPuertos.Text, True)
 	End Sub
 
-	Private Sub btnCerrar_Click() Handles btnCerrar.Click
-		Com.Close()
+	Private Sub OpenPort(ByVal PortName As String, ByVal Manual As Boolean)
+		Try
+			If Com.IsOpen Then
+				Com.Close()
+			End If
+			Com.PortName = PortName
+			Com.BaudRate = RfProtocolV1.DefaultBaudRate
+			Com.Parity = IO.Ports.Parity.None
+			Com.DataBits = 8
+			Com.StopBits = IO.Ports.StopBits.One
+			Com.ReadTimeout = 1000
+			Com.Open()
+			Com.DiscardInBuffer()
+		Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is UnauthorizedAccessException OrElse
+								   TypeOf ex Is InvalidOperationException OrElse TypeOf ex Is ArgumentException
+			ClosePort()
+			MessageBox.Show("Could not open " & PortName & ": " & ex.Message, "RF Analyzer", MessageBoxButtons.OK, MessageBoxIcon.Exclamation)
+			Return
+		End Try
+
+		PortOpenedManually = Manual
+		ResetSession()
+		AppendCommunicationLog("Opened " & PortName & ".")
+		Activar()
+		QueryDevice()
+	End Sub
+
+	'Forget everything learned from the previous connection.
+	Private Sub ResetSession()
 		SyncLock ReceiveParser
 			ReceiveParser.Reset()
 		End SyncLock
-		Call Activar()  'disable all controls
-		Call Puertos()  'check for available ports
+		RxFilter.Reset()
+		RxFrames = 0
+		RxShown = 0
+		LastRxReport = Nothing
+		DeviceCapabilities = NoCapabilities
+		DeviceQueryRetries = 1
+		EndPending()
+		UpdateRxStatistics()
+	End Sub
+
+	Private Sub ClosePort()
+		Try
+			If Com.IsOpen Then
+				Com.Close()
+			End If
+		Catch ex As IOException
+			'The device is already gone; nothing else to release.
+		End Try
+		EndPending()
+		Activar()
+	End Sub
+
+	Private Sub btnCerrar_Click() Handles btnCerrar.Click
+		ClosePort()
+		PortOpenedManually = True   'do not reopen automatically until the user asks
+		AppendCommunicationLog("Port closed.")
+		Puertos()
+	End Sub
+
+	Private Sub HandleDeviceLost(ByVal Message As String)
+		ClosePort()
+		PortOpenedManually = False
+		AppendCommunicationLog(Message)
+		Puertos()
 	End Sub
 
 	Private Sub Activar()
-		btnAbrir.Enabled = Not Com.IsOpen
-		cmbPuertos.Enabled = Not Com.IsOpen
-		btnCerrar.Enabled = Com.IsOpen
+		Dim IsOpen As Boolean = Com.IsOpen
+		Dim Detecting As Boolean = AutoDetectionWorker IsNot Nothing AndAlso AutoDetectionWorker.IsBusy
 
-		grpCommunications.Enabled = Com.IsOpen
-		grpChannels.Enabled = Com.IsOpen
-		grpData.Enabled = Com.IsOpen
-		grpTiming.Enabled = Com.IsOpen
-		grpButtons.Enabled = Com.IsOpen
-		grpAddress.Enabled = Com.IsOpen
-		grpCfg.Enabled = Com.IsOpen
-		grpVisualSend.Enabled = Com.IsOpen
-		grpHexSend.Enabled = Com.IsOpen
+		btnAbrir.Enabled = Not IsOpen AndAlso Not Detecting
+		cmbPuertos.Enabled = Not IsOpen AndAlso Not Detecting
+		btnDetect.Enabled = Not IsOpen AndAlso Not Detecting
+		btnCerrar.Enabled = IsOpen
 
+		grpCommunications.Enabled = IsOpen
+		grpChannels.Enabled = IsOpen
+		grpData.Enabled = IsOpen
+		grpTiming.Enabled = IsOpen
+		grpButtons.Enabled = IsOpen
+		grpAddress.Enabled = IsOpen
+		grpCfg.Enabled = IsOpen
+		grpVisualSend.Enabled = IsOpen
+		grpHexSend.Enabled = IsOpen
+
+		Dim CanSend As Boolean = IsOpen AndAlso Pending <> PendingReply.TransmitAck
+		btnHexSend.Enabled = CanSend
+		btnVisualSend.Enabled = CanSend
+		btnUseRx.Enabled = LastRxReport IsNot Nothing
+
+		ApplyCapabilities()
+		UpdateConnectionStatus(IsOpen, Detecting)
+		RefreshThemeStates()
+	End Sub
+
+	Private Sub UpdateConnectionStatus(ByVal IsOpen As Boolean, ByVal Detecting As Boolean)
+		If IsOpen Then
+			Dim Text As String = "Connected  ·  " & Com.PortName
+			If DeviceCapabilities <> NoCapabilities Then
+				Text &= "  ·  firmware protocol v" & DeviceProtocolVersion.ToString(CultureInfo.InvariantCulture)
+			End If
+			SetStatus(lblStatus, Text, StatusKind.Ok)
+		ElseIf Detecting Then
+			SetStatus(lblStatus, "Searching for the analyzer...", StatusKind.Busy)
+		Else
+			SetStatus(lblStatus, "Not connected  ·  plug in the analyzer or press Auto", StatusKind.Off)
+		End If
+	End Sub
+
+	'Firmware without free timing only accepts the four presets.
+	Private Sub ApplyCapabilities()
+		Dim FreeTiming As Boolean = DeviceCapabilities = NoCapabilities OrElse
+									(DeviceCapabilities And RfProtocolV1.CapabilityFreeTiming) <> 0
+		nudFrameMs.Enabled = FreeTiming
+		If Not FreeTiming AndAlso Not RfProtocolV1.IsSupportedPulseLength(CInt(nudFrameMs.Value)) Then
+			nudFrameMs.Value = RfProtocolV1.DefaultPulseLengthMilliseconds
+		End If
 	End Sub
 
 	Private Sub btnLimpiar_Click(ByVal sender As System.Object, ByVal e As System.EventArgs) Handles btnLimpiar.Click
 		txtComm.Text = ""
-
 	End Sub
+
+	'--- receive --------------------------------------------------------------
 
 	Private Sub Com_DataReceived(ByVal sender As Object, ByVal e As System.IO.Ports.SerialDataReceivedEventArgs) Handles Com.DataReceived
 		Try
-			While Com.BytesToRead > 0
-				Dim Pending As Integer = Com.BytesToRead
-				Dim Bytes(Pending - 1) As Byte
+			While Com.IsOpen AndAlso Com.BytesToRead > 0
+				Dim Available As Integer = Com.BytesToRead
+				Dim Bytes(Available - 1) As Byte
 				Dim Read As Integer = Com.Read(Bytes, 0, Bytes.Length)
 				Dim Reports As IList(Of RxReport)
 				SyncLock ReceiveParser
 					Reports = ReceiveParser.Push(Bytes, 0, Read)
 				End SyncLock
 
-				For Each Report As RxReport In Reports
-					Dim Frame As Byte() = Report.RawFrame
-					If IsHandleCreated AndAlso Not IsDisposed Then
-						If Report.Kind = RxReportKind.RfCode Then
-							BeginInvoke(New Action(Of Byte())(AddressOf ProcessReceivedFrame), New Object() {Frame})
-						Else
-							'Device info / TX ack: log only, they are not RF codes.
-							BeginInvoke(New Action(Of String)(AddressOf AppendCommunicationLog),
-										New Object() {"Device: " & Report.Kind.ToString() & " " & RfProtocolV1.FormatBytes(Frame)})
-						End If
-					End If
-				Next
+				If Reports.Count > 0 AndAlso IsHandleCreated AndAlso Not IsDisposed Then
+					BeginInvoke(New Action(Of IList(Of RxReport))(AddressOf HandleReports), New Object() {Reports})
+				End If
 			End While
 		Catch ex As TimeoutException
 			Debug.Print(ex.Message)
@@ -203,18 +380,210 @@ Public Class frmMain
 		End Try
 	End Sub
 
-	Private Sub ProcessReceivedFrame(ByVal Frame As Byte())
-		Array.Copy(Frame, RxBuff, RX_BUFF_SIZE)
-		AppendCommunicationLog("Received: " & RfProtocolV1.FormatBytes(Frame))
+	Private Sub HandleReports(ByVal Reports As IList(Of RxReport))
+		If IsDisposed Then
+			Return
+		End If
+
+		For Each Report As RxReport In Reports
+			Select Case Report.Kind
+				Case RxReportKind.RfCode
+					HandleRfCode(Report)
+				Case RxReportKind.DeviceInfo
+					HandleDeviceInfo(Report)
+				Case RxReportKind.TransmitAck
+					HandleTransmitAck(Report)
+			End Select
+		Next
+		UpdateRxStatistics()
+	End Sub
+
+	Private Sub HandleRfCode(ByVal Report As RxReport)
+		RxFrames += 1
+		If Not RxFilter.Accept(Report) Then
+			Return
+		End If
+
+		RxShown += 1
+		LastRxReport = Report
+		btnUseRx.Enabled = True
+		Array.Copy(Report.RawFrame, RxBuff, RX_BUFF_SIZE)
+		AppendCommunicationLog("RX " & RfProtocolV1.FormatCode24(Report.Code24, " ") &
+							   "   frame " & (Report.FrameDurationMicroseconds / 1000.0).ToString("N2", CultureInfo.InvariantCulture) & " ms" &
+							   "   [" & RfProtocolV1.FormatBytes(Report.RawFrame) & "]")
 		DecodeData()
 	End Sub
 
+	Private Sub HandleDeviceInfo(ByVal Report As RxReport)
+		DeviceCapabilities = Report.Capabilities
+		DeviceProtocolVersion = Report.ProtocolVersion
+		If Pending = PendingReply.DeviceInfo Then
+			EndPending()
+		End If
+		AppendCommunicationLog("Device: RF Analyzer, protocol v" & Report.ProtocolVersion.ToString(CultureInfo.InvariantCulture) &
+							   ", " & RfProtocolV1.DescribeCapabilities(Report.Capabilities) & ".")
+		Activar()
+	End Sub
+
+	Private Sub HandleTransmitAck(ByVal Report As RxReport)
+		Dim Description As String = RfProtocolV1.FormatCode24(Report.Code24, " ") & ", " &
+									Report.AckFrameMilliseconds.ToString(CultureInfo.InvariantCulture) & " ms x " &
+									Report.AckRepetitions.ToString(CultureInfo.InvariantCulture)
+		If Report.AckStatus = RfProtocolV1.TransmitStatusOk Then
+			AppendCommunicationLog("TX done: " & Description & ".")
+		ElseIf Report.AckStatus = RfProtocolV1.TransmitStatusRejected Then
+			AppendCommunicationLog("TX rejected by the device: " & Description & ".")
+		Else
+			AppendCommunicationLog("TX status 0x" & Report.AckStatus.ToString("X2", CultureInfo.InvariantCulture) & ": " & Description & ".")
+		End If
+
+		If Pending = PendingReply.TransmitAck Then
+			EndPending()
+			Activar()
+		End If
+	End Sub
+
+	Private Sub UpdateRxStatistics()
+		If RxFrames = 0 Then
+			lblStats.Text = ""
+		Else
+			lblStats.Text = "RF frames " & RxFrames.ToString(CultureInfo.InvariantCulture) &
+							"  ·  shown " & RxShown.ToString(CultureInfo.InvariantCulture) &
+							"  ·  noise " & (RxFrames - RxShown).ToString(CultureInfo.InvariantCulture)
+		End If
+	End Sub
+
+	Private Sub nudMinRepeats_ValueChanged(sender As Object, e As EventArgs) Handles nudMinRepeats.ValueChanged
+		RxFilter = New RxRepeatFilter(CInt(nudMinRepeats.Value))
+	End Sub
+
 	Public Sub AppendCommunicationLog(ByVal Message As String)
-		Dim Updated As String = Message & vbCrLf & vbCrLf & txtComm.Text
+		Dim Updated As String = DateTime.Now.ToString("HH:mm:ss.fff", CultureInfo.InvariantCulture) & "  " & Message & vbCrLf & txtComm.Text
 		If Updated.Length > MaxCommunicationLogCharacters Then
 			Updated = Updated.Substring(0, MaxCommunicationLogCharacters)
 		End If
 		txtComm.Text = Updated
+	End Sub
+
+	'--- send -----------------------------------------------------------------
+
+	'Asks the device for its identity and capabilities.
+	Private Sub QueryDevice()
+		If WriteToDevice(SerialDeviceDiscovery.GetLegacyProbeCommand()) Then
+			BeginPending(PendingReply.DeviceInfo, 1000)
+		End If
+	End Sub
+
+	Public Sub SendCode(ByVal Code24 As UInteger)
+		If Pending = PendingReply.TransmitAck Then
+			Return  'the device ignores commands while it is still transmitting
+		End If
+
+		Dim FrameMs As Integer = CInt(nudFrameMs.Value)
+		Dim Repetitions As Integer = CInt(txtNumPulses.Value)
+		TxBuff = RfProtocolV1.BuildTransmitFrame(Code24, FrameMs, Repetitions)
+		If Not WriteToDevice(TxBuff) Then
+			Return
+		End If
+
+		AppendCommunicationLog("TX " & RfProtocolV1.FormatCode24(Code24, " ") & ", " &
+							   FrameMs.ToString(CultureInfo.InvariantCulture) & " ms x " & Repetitions.ToString(CultureInfo.InvariantCulture) &
+							   "   [" & RfProtocolV1.FormatBytes(TxBuff) & "]")
+
+		Dim ExpectsAck As Boolean = DeviceCapabilities = NoCapabilities OrElse
+									(DeviceCapabilities And RfProtocolV1.CapabilityTransmitAck) <> 0
+		If ExpectsAck Then
+			PendingTxCode = Code24
+			BeginPending(PendingReply.TransmitAck, RfProtocolV1.EstimateTransmitMilliseconds(FrameMs, Repetitions) + 1000)
+			Activar()
+		End If
+	End Sub
+
+	Private Function WriteToDevice(ByVal Data As Byte()) As Boolean
+		Try
+			If Not Com.IsOpen Then
+				Throw New InvalidOperationException("The serial port is not open.")
+			End If
+			Com.Write(Data, 0, Data.Length)
+			Return True
+		Catch ex As TimeoutException
+			AppendCommunicationLog("Serial write timed out.")
+		Catch ex As Exception When TypeOf ex Is IOException OrElse TypeOf ex Is InvalidOperationException OrElse
+								   TypeOf ex Is UnauthorizedAccessException
+			HandleDeviceLost("Lost the connection to the analyzer: " & ex.Message)
+		End Try
+		Return False
+	End Function
+
+	Private Sub BeginPending(ByVal What As PendingReply, ByVal TimeoutMs As Integer)
+		Pending = What
+		tmrReply.Stop()
+		tmrReply.Interval = Math.Max(1, TimeoutMs)
+		tmrReply.Start()
+	End Sub
+
+	Private Sub EndPending()
+		Pending = PendingReply.None
+		tmrReply.Stop()
+	End Sub
+
+	Private Sub tmrReply_Tick(sender As Object, e As EventArgs) Handles tmrReply.Tick
+		Dim What As PendingReply = Pending
+		EndPending()
+
+		Select Case What
+			Case PendingReply.DeviceInfo
+				If DeviceQueryRetries > 0 Then
+					'The first command after power-up can be lost while the
+					'firmware starts: ask once more before giving up.
+					DeviceQueryRetries -= 1
+					QueryDevice()
+				Else
+					AppendCommunicationLog("The device did not answer the identification query. " &
+										   "Check the port; older firmware does not answer it.")
+				End If
+			Case PendingReply.TransmitAck
+				AppendCommunicationLog("No TX acknowledgement for " & RfProtocolV1.FormatCode24(PendingTxCode, " ") &
+									   ". The device may have missed the command; try again.")
+				Activar()
+		End Select
+	End Sub
+
+	Private Sub btnUseRx_Click(sender As Object, e As EventArgs) Handles btnUseRx.Click
+		If LastRxReport Is Nothing Then
+			Return
+		End If
+
+		txtHexSend.Text = RfProtocolV1.FormatCode24(LastRxReport.Code24, " ")
+		Dim FrameMs As Integer = RfProtocolV1.FrameMillisecondsFromMicroseconds(LastRxReport.FrameDurationMicroseconds)
+		If nudFrameMs.Enabled AndAlso RfProtocolV1.IsValidFrameMilliseconds(FrameMs) Then
+			nudFrameMs.Value = FrameMs
+			AppendCommunicationLog("Loaded " & txtHexSend.Text & " at " & FrameMs.ToString(CultureInfo.InvariantCulture) & " ms into Hex Send.")
+		Else
+			AppendCommunicationLog("Loaded " & txtHexSend.Text & " into Hex Send. Its frame time (" &
+								   FrameMs.ToString(CultureInfo.InvariantCulture) & " ms) cannot be sent; kept " &
+								   nudFrameMs.Value.ToString(CultureInfo.InvariantCulture) & " ms.")
+		End If
+	End Sub
+
+	'The preset buttons only fill in the frame time.
+	Private Sub rdPreset_CheckedChanged(sender As Object, e As EventArgs) Handles rd16mS.CheckedChanged, rd32mS.CheckedChanged, rd48mS.CheckedChanged, rd64mS.CheckedChanged
+		Dim Preset As RadioButton = DirectCast(sender, RadioButton)
+		If Not Preset.Checked Then
+			Return
+		End If
+		Dim Ms As Integer = If(Preset Is rd16mS, 16, If(Preset Is rd32mS, 32, If(Preset Is rd48mS, 48, 64)))
+		If nudFrameMs.Value <> Ms Then
+			nudFrameMs.Value = Ms
+		End If
+	End Sub
+
+	Private Sub nudFrameMs_ValueChanged(sender As Object, e As EventArgs) Handles nudFrameMs.ValueChanged
+		Dim Ms As Integer = CInt(nudFrameMs.Value)
+		rd16mS.Checked = Ms = 16
+		rd32mS.Checked = Ms = 32
+		rd48mS.Checked = Ms = 48
+		rd64mS.Checked = Ms = 64
 	End Sub
 
 	Private Sub DecodeData()
@@ -244,7 +613,7 @@ Public Class frmMain
 		If Learning = True Then
 			Buttons = RxBuff(2) >> 4
 
-			lbOrder.Text = "     | Btn |              Address              |"
+			lbOrder.Text = "  |Btn |       Address       |"
 			lbPattern.Text = "D3 ~ D0 / A19 ~ A0 <- LSB sent first"
 			lbCode.Text = "Learning"
 			lbCode2.Text = "(4 bits buttons / 20 bits address)"
@@ -254,13 +623,13 @@ Public Class frmMain
 			lbCode.Text = "Fixed"
 
 			If rb4CH.Checked = True Then
-				lbOrder.Text = "     |     Btn     |          Address          |"
+				lbOrder.Text = "  |  Btn   |     Address     |"
 				lbPattern.Text = "D0 ~ D3 / A7 ~ A0 <- LSB sent first"
 				lbCode2.Text = "(8 bits buttons / 16 bits address)"
 			End If
 
 			If rb6CH.Checked = True Then
-				lbOrder.Text = "     |         Btn          |     Address      |"
+				lbOrder.Text = "  |     Btn     |  Address   |"
 				lbPattern.Text = "D0 ~ D5 / A5 ~ A0 <- LSB sent first"
 				lbCode2.Text = "(12 bits buttons / 12 bits address)"
 
@@ -268,7 +637,7 @@ Public Class frmMain
 			End If
 
 			If rb8CH.Checked = True Then
-				lbOrder.Text = "     |     Btn     |          Address          |"
+				lbOrder.Text = "  |  Btn   |     Address     |"
 				lbPattern.Text = "Data / A7 ~ A0 <- LSB sent first"
 				lbCode2.Text = "(8 bits buttons / 16 bits address)"
 			End If
@@ -434,22 +803,22 @@ Public Class frmMain
 		Dim TotTime As UInteger = (CUInt(RxBuff(5)) << 24) Or (CUInt(RxBuff(6)) << 16) Or (CUInt(RxBuff(7)) << 8) Or CUInt(RxBuff(8))
 		Dim TBS As Decimal = CDec((CUInt(RxBuff(9)) << 24) Or (CUInt(RxBuff(10)) << 16) Or (CUInt(RxBuff(11)) << 8) Or CUInt(RxBuff(12)))
 
-		lbTotTime.Text = (TotTime / 1000).ToString("N2") & " mS"
-		lbBitTime.Text = (TotTime / 32).ToString("N0") & " uS"
-		lbSyncTime.Text = (TotTime / 32 * 8 / 1000).ToString("N2") & " mS"
+		lbTotTime.Text = (TotTime / 1000).ToString("N2") & " ms"
+		lbBitTime.Text = (TotTime / 32).ToString("N0") & " µs"
+		lbSyncTime.Text = (TotTime / 32 * 8 / 1000).ToString("N2") & " ms"
 
 		TBS = TBS / 1000    'convert to mS
 
 		If TBS < 1000 Then  'less than 1 second
-			lbTBS.Text = TBS.ToString("N2") & " mS"
+			lbTBS.Text = TBS.ToString("N2") & " ms"
 		Else
-			lbTBS.Text = (TBS / 1000).ToString("N2") & " Sec"
+			lbTBS.Text = (TBS / 1000).ToString("N2") & " s"
 		End If
 
 		If Learning = True Then
-			lbOscClk.Text = (TotTime / 4096).ToString("N0") & " uS"
+			lbOscClk.Text = (TotTime / 4096).ToString("N0") & " µs"
 		Else
-			lbOscClk.Text = (TotTime / 16384).ToString("N0") & " or " & (TotTime / 512).ToString("N0") & " uS"
+			lbOscClk.Text = (TotTime / 16384).ToString("N0") & " or " & (TotTime / 512).ToString("N0") & " µs"
 		End If
 
 	End Sub
@@ -458,18 +827,21 @@ Public Class frmMain
 		Dim CountTo As Integer = IIf(Learning = True, 9, IIf(rb6CH.Checked = True, 5, 7))    'count up to 5, 7 or 9, used on the FOR loops
 
 		'drawing constants
-		Const GrpCeroX As Integer = 5
-		Const GrpCeroY As Integer = 15
+		'sizes are in design pixels, scaled like the rest of the form
+		Dim Kx As Single = AutoScaleFactor.Width
+		Dim Ky As Single = AutoScaleFactor.Height
+		Dim GrpCeroX As Integer = CInt(5 * Kx)
+		Dim GrpCeroY As Integer = CInt(15 * Ky)
 
-		Dim CeroX As Integer = GrpCeroX + IIf(Learning = False, 20, 15)
-		Const CeroY As Integer = GrpCeroY + 20
+		Dim CeroX As Integer = GrpCeroX + CInt(IIf(Learning = False, 20, 15) * Kx)
+		Dim CeroY As Integer = GrpCeroY + CInt(20 * Ky)
 		Dim MaxX As Integer = grpAddress.Width - GrpCeroX - 5
 		Dim MaxY As Integer = grpAddress.Height - GrpCeroY - 5
 
-		Const SqWidth As Integer = 10
-		Const SqHeight As Integer = 10
-		Dim SepX As Integer = IIf(Learning = False, 5, 3)
-		Const SepY As Integer = 5
+		Dim SqWidth As Integer = CInt(10 * Kx)
+		Dim SqHeight As Integer = CInt(10 * Ky)
+		Dim SepX As Integer = CInt(IIf(Learning = False, 5, 3) * Kx)
+		Dim SepY As Integer = CInt(5 * Ky)
 
 		Dim LbHeight As Integer = lbAddr1.Height
 		Dim LbWidth As Integer = lbAddr1.Width
@@ -531,11 +903,11 @@ Public Class frmMain
 
 		'position H/L labels
 		If chkInvHL.Checked = False Then
-			lbAddrH.Location = New Point(CeroX - LbWidth - IIf(Learning = False, 5, 3), CeroY)
-			lbAddrL.Location = New Point(CeroX - LbWidth - IIf(Learning = False, 5, 3), CeroY + SqHeight * 2 + SepY)
+			lbAddrH.Location = New Point(CeroX - LbWidth - SepX, CeroY)
+			lbAddrL.Location = New Point(CeroX - LbWidth - SepX, CeroY + SqHeight * 2 + SepY)
 		Else
-			lbAddrL.Location = New Point(CeroX - LbWidth - IIf(Learning = False, 5, 3), CeroY)
-			lbAddrH.Location = New Point(CeroX - LbWidth - IIf(Learning = False, 5, 3), CeroY + SqHeight * 2 + SepY)
+			lbAddrL.Location = New Point(CeroX - LbWidth - SepX, CeroY)
+			lbAddrH.Location = New Point(CeroX - LbWidth - SepX, CeroY + SqHeight * 2 + SepY)
 		End If
 
 		'draw empty squares
@@ -689,49 +1061,41 @@ Public Class frmMain
 	End Sub
 
 	Private Sub txtHexSend_KeyPress(sender As Object, e As KeyPressEventArgs) Handles txtHexSend.KeyPress
-		'only allow hex characters
-		If (e.KeyChar >= "0") And (e.KeyChar <= "9") Then
-			'allowed, nothing to do
-		ElseIf (e.KeyChar >= "a") And (e.KeyChar <= "f") Then
-			e.KeyChar = Char.ToUpper(e.KeyChar) 'convert to upper case
-		ElseIf (e.KeyChar >= "A") And (e.KeyChar <= "F") Then
-			'allowed, nothing to do
-		ElseIf e.KeyChar = Convert.ToChar(Keys.Back) Then
-			'allowed, nothing to do
+		'only hex digits; control keys (backspace, Ctrl+C/V/X/A) pass through
+		If Char.IsControl(e.KeyChar) OrElse Uri.IsHexDigit(e.KeyChar) Then
+			e.KeyChar = Char.ToUpperInvariant(e.KeyChar)
 		Else
 			e.Handled = True
 		End If
 	End Sub
 
+	'Shows the code as "AB CD EF": keeps the hex digits (pasted text may contain
+	'spaces, 0x, : or -), uses the last six and pads on the left with zeros.
 	Private Sub txtHexSend_LostFocus(sender As Object, e As EventArgs) Handles txtHexSend.LostFocus
-		txtHexSend.Text = txtHexSend.Text.Replace(" ", "")  'remove spaces
+		Dim Digits As New System.Text.StringBuilder()
+		Dim Text As String = txtHexSend.Text.Trim()
+		If Text.StartsWith("0x", StringComparison.OrdinalIgnoreCase) Then
+			Text = Text.Substring(2)
+		End If
+		For Each Character As Char In Text
+			If Uri.IsHexDigit(Character) Then
+				Digits.Append(Char.ToUpperInvariant(Character))
+			End If
+		Next
 
-		Dim AddZeros As Byte = 6 - txtHexSend.Text.Length
-
-		Select Case AddZeros
-			Case 1
-				txtHexSend.Text = txtHexSend.Text.Insert(0, "0")
-			Case 2
-				txtHexSend.Text = txtHexSend.Text.Insert(0, "00")
-			Case 3
-				txtHexSend.Text = txtHexSend.Text.Insert(0, "000")
-			Case 4
-				txtHexSend.Text = txtHexSend.Text.Insert(0, "0000")
-			Case 5
-				txtHexSend.Text = txtHexSend.Text.Insert(0, "00000")
-			Case 6
-				txtHexSend.Text = txtHexSend.Text.Insert(0, "000000")
-
-		End Select
+		Dim Compact As String = Digits.ToString()
+		If Compact.Length > 6 Then
+			Compact = Compact.Substring(Compact.Length - 6)
+		End If
+		Compact = Compact.PadLeft(6, "0"c)
 
 		txtHexSend.MaxLength = 8
-		txtHexSend.Text = txtHexSend.Text.Insert(2, " ")
-		txtHexSend.Text = txtHexSend.Text.Insert(5, " ")
+		txtHexSend.Text = Compact.Substring(0, 2) & " " & Compact.Substring(2, 2) & " " & Compact.Substring(4, 2)
 	End Sub
 
 	Private Sub txtHexSend_GotFocus(sender As Object, e As EventArgs) Handles txtHexSend.GotFocus
-		txtHexSend.Text = txtHexSend.Text.Replace(" ", "")  'remove spaces
-		txtHexSend.MaxLength = 6
+		'room for a pasted "0xAB CD EF"; LostFocus cleans it up
+		txtHexSend.MaxLength = 12
 	End Sub
 
 	Private Sub btnHexClear_Click(sender As Object, e As EventArgs) Handles btnHexClear.Click
@@ -746,10 +1110,7 @@ Public Class frmMain
 			Return
 		End If
 
-		HexDataTx(0) = CByte((Code24 >> 16) And &HFFUI)
-		HexDataTx(1) = CByte((Code24 >> 8) And &HFFUI)
-		HexDataTx(2) = CByte(Code24 And &HFFUI)
-		TxSend(HexDataTx)
+		SendCode(Code24)
 	End Sub
 
 	Private Sub chkLearning_CheckedChanged(sender As Object, e As EventArgs) Handles chkLearning.CheckedChanged
@@ -1050,8 +1411,7 @@ Public Class frmMain
 	End Sub
 
 	Private Sub btnVisualSend_Click(sender As Object, e As EventArgs) Handles btnVisualSend.Click
-		'Debug.Print(Hex(VisualDataTx))
-		TxSend(VisualDataTx)
+		SendCode((CUInt(VisualDataTx(0)) << 16) Or (CUInt(VisualDataTx(1)) << 8) Or CUInt(VisualDataTx(2)))
 	End Sub
 
 	Private Sub chkButtons_Click(sender As Object, e As EventArgs) Handles chkD0.Click, chkD1.Click, chkD2.Click, chkD3.Click, chkD4.Click, chkD5.Click, chkD6.Click, chkD7.Click

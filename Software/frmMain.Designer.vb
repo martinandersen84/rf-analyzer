@@ -174,6 +174,17 @@ Partial Class frmMain
 		Me.rd16mS = New System.Windows.Forms.RadioButton()
 		Me.rd48mS = New System.Windows.Forms.RadioButton()
 		Me.rd64mS = New System.Windows.Forms.RadioButton()
+		Me.nudFrameMs = New System.Windows.Forms.NumericUpDown()
+		Me.btnUseRx = New System.Windows.Forms.Button()
+		Me.btnDetect = New System.Windows.Forms.Button()
+		Me.nudMinRepeats = New System.Windows.Forms.NumericUpDown()
+		Me.lbMinRepeats = New System.Windows.Forms.Label()
+		Me.tipMain = New System.Windows.Forms.ToolTip(Me.components)
+		Me.tmrDevice = New System.Windows.Forms.Timer(Me.components)
+		Me.tmrReply = New System.Windows.Forms.Timer(Me.components)
+		Me.stsMain = New System.Windows.Forms.StatusStrip()
+		Me.lblStatus = New System.Windows.Forms.ToolStripStatusLabel()
+		Me.lblStats = New System.Windows.Forms.ToolStripStatusLabel()
 		Me.grpButtons.SuspendLayout()
 		Me.GroupBox2.SuspendLayout()
 		Me.grpCommunications.SuspendLayout()
@@ -195,13 +206,16 @@ Partial Class frmMain
 		Me.grpHexSend.SuspendLayout()
 		Me.grpCfg.SuspendLayout()
 		CType(Me.txtNumPulses, System.ComponentModel.ISupportInitialize).BeginInit()
+		CType(Me.nudFrameMs, System.ComponentModel.ISupportInitialize).BeginInit()
+		CType(Me.nudMinRepeats, System.ComponentModel.ISupportInitialize).BeginInit()
+		Me.stsMain.SuspendLayout()
 		Me.SuspendLayout()
 		'
 		'btnAbrir
 		'
-		Me.btnAbrir.Location = New System.Drawing.Point(112, 21)
+		Me.btnAbrir.Location = New System.Drawing.Point(121, 21)
 		Me.btnAbrir.Name = "btnAbrir"
-		Me.btnAbrir.Size = New System.Drawing.Size(44, 22)
+		Me.btnAbrir.Size = New System.Drawing.Size(46, 22)
 		Me.btnAbrir.TabIndex = 0
 		Me.btnAbrir.Text = "Open"
 		Me.btnAbrir.UseVisualStyleBackColor = True
@@ -209,9 +223,9 @@ Partial Class frmMain
 		'cmbPuertos
 		'
 		Me.cmbPuertos.FormattingEnabled = True
-		Me.cmbPuertos.Location = New System.Drawing.Point(10, 22)
+		Me.cmbPuertos.Location = New System.Drawing.Point(8, 22)
 		Me.cmbPuertos.Name = "cmbPuertos"
-		Me.cmbPuertos.Size = New System.Drawing.Size(96, 21)
+		Me.cmbPuertos.Size = New System.Drawing.Size(60, 21)
 		Me.cmbPuertos.TabIndex = 1
 		'
 		'Com
@@ -224,17 +238,30 @@ Partial Class frmMain
 		'txtComm
 		'
 		Me.txtComm.Location = New System.Drawing.Point(6, 19)
+		Me.txtComm.BackColor = System.Drawing.SystemColors.Window
+		Me.txtComm.Font = New System.Drawing.Font("Consolas", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.txtComm.Multiline = True
+		Me.txtComm.ReadOnly = True
 		Me.txtComm.Name = "txtComm"
 		Me.txtComm.ScrollBars = System.Windows.Forms.ScrollBars.Both
+		Me.txtComm.WordWrap = False
 		Me.txtComm.Size = New System.Drawing.Size(588, 81)
 		Me.txtComm.TabIndex = 27
 		'
+		'btnDetect
+		'
+		Me.btnDetect.Location = New System.Drawing.Point(72, 21)
+		Me.btnDetect.Name = "btnDetect"
+		Me.btnDetect.Size = New System.Drawing.Size(46, 22)
+		Me.btnDetect.TabIndex = 3
+		Me.btnDetect.Text = "Auto"
+		Me.btnDetect.UseVisualStyleBackColor = True
+		'
 		'btnCerrar
 		'
-		Me.btnCerrar.Location = New System.Drawing.Point(162, 21)
+		Me.btnCerrar.Location = New System.Drawing.Point(170, 21)
 		Me.btnCerrar.Name = "btnCerrar"
-		Me.btnCerrar.Size = New System.Drawing.Size(44, 22)
+		Me.btnCerrar.Size = New System.Drawing.Size(46, 22)
 		Me.btnCerrar.TabIndex = 2
 		Me.btnCerrar.Text = "Close"
 		Me.btnCerrar.UseVisualStyleBackColor = True
@@ -245,7 +272,7 @@ Partial Class frmMain
 		Me.btnLimpiar.Name = "btnLimpiar"
 		Me.btnLimpiar.Size = New System.Drawing.Size(62, 81)
 		Me.btnLimpiar.TabIndex = 28
-		Me.btnLimpiar.Text = "Clean"
+		Me.btnLimpiar.Text = "Clear"
 		Me.btnLimpiar.UseVisualStyleBackColor = True
 		'
 		'Label1
@@ -480,12 +507,13 @@ Partial Class frmMain
 		'
 		'GroupBox2
 		'
+		Me.GroupBox2.Controls.Add(Me.btnDetect)
 		Me.GroupBox2.Controls.Add(Me.btnAbrir)
 		Me.GroupBox2.Controls.Add(Me.cmbPuertos)
 		Me.GroupBox2.Controls.Add(Me.btnCerrar)
 		Me.GroupBox2.Location = New System.Drawing.Point(12, 12)
 		Me.GroupBox2.Name = "GroupBox2"
-		Me.GroupBox2.Size = New System.Drawing.Size(215, 56)
+		Me.GroupBox2.Size = New System.Drawing.Size(222, 56)
 		Me.GroupBox2.TabIndex = 46
 		Me.GroupBox2.TabStop = False
 		Me.GroupBox2.Text = "Serial Port"
@@ -503,6 +531,8 @@ Partial Class frmMain
 		'
 		'grpData
 		'
+		Me.grpData.Controls.Add(Me.nudMinRepeats)
+		Me.grpData.Controls.Add(Me.lbMinRepeats)
 		Me.grpData.Controls.Add(Me.lbCode2)
 		Me.grpData.Controls.Add(Me.lbOrder)
 		Me.grpData.Controls.Add(Me.lbPattern)
@@ -522,10 +552,30 @@ Partial Class frmMain
 		Me.grpData.TabStop = False
 		Me.grpData.Text = "Data"
 		'
+		'lbMinRepeats
+		'
+		Me.lbMinRepeats.AutoSize = True
+		Me.lbMinRepeats.Location = New System.Drawing.Point(330, 137)
+		Me.lbMinRepeats.Name = "lbMinRepeats"
+		Me.lbMinRepeats.Size = New System.Drawing.Size(65, 13)
+		Me.lbMinRepeats.TabIndex = 20
+		Me.lbMinRepeats.Text = "Min. repeats"
+		'
+		'nudMinRepeats
+		'
+		Me.nudMinRepeats.Location = New System.Drawing.Point(333, 163)
+		Me.nudMinRepeats.Maximum = New Decimal(New Integer() {20, 0, 0, 0})
+		Me.nudMinRepeats.Minimum = New Decimal(New Integer() {1, 0, 0, 0})
+		Me.nudMinRepeats.Name = "nudMinRepeats"
+		Me.nudMinRepeats.Size = New System.Drawing.Size(55, 20)
+		Me.nudMinRepeats.TabIndex = 21
+		Me.nudMinRepeats.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
+		Me.nudMinRepeats.Value = New Decimal(New Integer() {2, 0, 0, 0})
+		'
 		'lbCode2
 		'
 		Me.lbCode2.AutoSize = True
-		Me.lbCode2.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.lbCode2.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.lbCode2.Location = New System.Drawing.Point(122, 105)
 		Me.lbCode2.Name = "lbCode2"
 		Me.lbCode2.Size = New System.Drawing.Size(212, 17)
@@ -535,17 +585,17 @@ Partial Class frmMain
 		'lbOrder
 		'
 		Me.lbOrder.AutoSize = True
-		Me.lbOrder.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.lbOrder.Font = New System.Drawing.Font("Consolas", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.lbOrder.Location = New System.Drawing.Point(76, 39)
 		Me.lbOrder.Name = "lbOrder"
 		Me.lbOrder.Size = New System.Drawing.Size(230, 17)
 		Me.lbOrder.TabIndex = 51
-		Me.lbOrder.Text = "     |     Btn     |          Address          |"
+		Me.lbOrder.Text = "  |  Btn   |     Address     |"
 		'
 		'lbPattern
 		'
 		Me.lbPattern.AutoSize = True
-		Me.lbPattern.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.lbPattern.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.lbPattern.Location = New System.Drawing.Point(76, 75)
 		Me.lbPattern.Name = "lbPattern"
 		Me.lbPattern.Size = New System.Drawing.Size(227, 17)
@@ -564,7 +614,7 @@ Partial Class frmMain
 		'lbCode
 		'
 		Me.lbCode.AutoSize = True
-		Me.lbCode.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.lbCode.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.lbCode.Location = New System.Drawing.Point(76, 105)
 		Me.lbCode.Name = "lbCode"
 		Me.lbCode.Size = New System.Drawing.Size(46, 17)
@@ -583,7 +633,7 @@ Partial Class frmMain
 		'lbRcvDat
 		'
 		Me.lbRcvDat.AutoSize = True
-		Me.lbRcvDat.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.lbRcvDat.Font = New System.Drawing.Font("Consolas", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.lbRcvDat.Location = New System.Drawing.Point(76, 22)
 		Me.lbRcvDat.Name = "lbRcvDat"
 		Me.lbRcvDat.Size = New System.Drawing.Size(316, 17)
@@ -602,7 +652,7 @@ Partial Class frmMain
 		'lbBtn
 		'
 		Me.lbBtn.AutoSize = True
-		Me.lbBtn.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.lbBtn.Font = New System.Drawing.Font("Consolas", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.lbBtn.Location = New System.Drawing.Point(76, 135)
 		Me.lbBtn.Name = "lbBtn"
 		Me.lbBtn.Size = New System.Drawing.Size(140, 17)
@@ -613,7 +663,7 @@ Partial Class frmMain
 		'lbAddr
 		'
 		Me.lbAddr.AutoSize = True
-		Me.lbAddr.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.lbAddr.Font = New System.Drawing.Font("Consolas", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.lbAddr.Location = New System.Drawing.Point(76, 165)
 		Me.lbAddr.Name = "lbAddr"
 		Me.lbAddr.Size = New System.Drawing.Size(228, 17)
@@ -705,12 +755,12 @@ Partial Class frmMain
 		'lbTotTime
 		'
 		Me.lbTotTime.AutoSize = True
-		Me.lbTotTime.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.lbTotTime.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.lbTotTime.Location = New System.Drawing.Point(76, 22)
 		Me.lbTotTime.Name = "lbTotTime"
 		Me.lbTotTime.Size = New System.Drawing.Size(40, 17)
 		Me.lbTotTime.TabIndex = 44
-		Me.lbTotTime.Text = "0 mS"
+		Me.lbTotTime.Text = "0 ms"
 		'
 		'grpTiming
 		'
@@ -734,12 +784,12 @@ Partial Class frmMain
 		'lbTBS
 		'
 		Me.lbTBS.AutoSize = True
-		Me.lbTBS.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.lbTBS.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.lbTBS.Location = New System.Drawing.Point(326, 52)
 		Me.lbTBS.Name = "lbTBS"
 		Me.lbTBS.Size = New System.Drawing.Size(40, 17)
 		Me.lbTBS.TabIndex = 52
-		Me.lbTBS.Text = "0 mS"
+		Me.lbTBS.Text = "0 ms"
 		'
 		'Label17
 		'
@@ -753,12 +803,12 @@ Partial Class frmMain
 		'lbOscClk
 		'
 		Me.lbOscClk.AutoSize = True
-		Me.lbOscClk.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.lbOscClk.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.lbOscClk.Location = New System.Drawing.Point(221, 22)
 		Me.lbOscClk.Name = "lbOscClk"
 		Me.lbOscClk.Size = New System.Drawing.Size(40, 17)
 		Me.lbOscClk.TabIndex = 50
-		Me.lbOscClk.Text = "0 mS"
+		Me.lbOscClk.Text = "0 ms"
 		'
 		'Label27
 		'
@@ -772,12 +822,12 @@ Partial Class frmMain
 		'lbSyncTime
 		'
 		Me.lbSyncTime.AutoSize = True
-		Me.lbSyncTime.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.lbSyncTime.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.lbSyncTime.Location = New System.Drawing.Point(76, 52)
 		Me.lbSyncTime.Name = "lbSyncTime"
 		Me.lbSyncTime.Size = New System.Drawing.Size(40, 17)
 		Me.lbSyncTime.TabIndex = 48
-		Me.lbSyncTime.Text = "0 mS"
+		Me.lbSyncTime.Text = "0 ms"
 		'
 		'Label25
 		'
@@ -791,12 +841,12 @@ Partial Class frmMain
 		'lbBitTime
 		'
 		Me.lbBitTime.AutoSize = True
-		Me.lbBitTime.Font = New System.Drawing.Font("Microsoft Sans Serif", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.lbBitTime.Font = New System.Drawing.Font("Segoe UI", 10.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.lbBitTime.Location = New System.Drawing.Point(221, 52)
 		Me.lbBitTime.Name = "lbBitTime"
 		Me.lbBitTime.Size = New System.Drawing.Size(40, 17)
 		Me.lbBitTime.TabIndex = 46
-		Me.lbBitTime.Text = "0 mS"
+		Me.lbBitTime.Text = "0 ms"
 		'
 		'Label4
 		'
@@ -813,9 +863,9 @@ Partial Class frmMain
 		Me.grpChannels.Controls.Add(Me.rb8CH)
 		Me.grpChannels.Controls.Add(Me.rb6CH)
 		Me.grpChannels.Controls.Add(Me.rb4CH)
-		Me.grpChannels.Location = New System.Drawing.Point(234, 12)
+		Me.grpChannels.Location = New System.Drawing.Point(240, 12)
 		Me.grpChannels.Name = "grpChannels"
-		Me.grpChannels.Size = New System.Drawing.Size(207, 56)
+		Me.grpChannels.Size = New System.Drawing.Size(201, 56)
 		Me.grpChannels.TabIndex = 52
 		Me.grpChannels.TabStop = False
 		Me.grpChannels.Text = "Remote Channels"
@@ -1697,7 +1747,7 @@ Partial Class frmMain
 		'
 		'txtHexSend
 		'
-		Me.txtHexSend.Font = New System.Drawing.Font("Microsoft Sans Serif", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.txtHexSend.Font = New System.Drawing.Font("Consolas", 11.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.txtHexSend.Location = New System.Drawing.Point(36, 25)
 		Me.txtHexSend.MaxLength = 6
 		Me.txtHexSend.Name = "txtHexSend"
@@ -1709,7 +1759,7 @@ Partial Class frmMain
 		'Label16
 		'
 		Me.Label16.AutoSize = True
-		Me.Label16.Font = New System.Drawing.Font("Microsoft Sans Serif", 12.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
+		Me.Label16.Font = New System.Drawing.Font("Consolas", 11.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.Label16.Location = New System.Drawing.Point(9, 28)
 		Me.Label16.Name = "Label16"
 		Me.Label16.Size = New System.Drawing.Size(25, 20)
@@ -1732,26 +1782,27 @@ Partial Class frmMain
 		'
 		'btnHexClear
 		'
-		Me.btnHexClear.Location = New System.Drawing.Point(118, 25)
+		Me.btnHexClear.Location = New System.Drawing.Point(116, 25)
 		Me.btnHexClear.Name = "btnHexClear"
-		Me.btnHexClear.Size = New System.Drawing.Size(41, 26)
+		Me.btnHexClear.Size = New System.Drawing.Size(46, 26)
 		Me.btnHexClear.TabIndex = 67
 		Me.btnHexClear.Text = "Clear"
-		Me.btnHexClear.TextAlign = System.Drawing.ContentAlignment.MiddleRight
-		Me.btnHexClear.UseVisualStyleBackColor = True
+				Me.btnHexClear.UseVisualStyleBackColor = True
 		'
 		'btnHexSend
 		'
-		Me.btnHexSend.Location = New System.Drawing.Point(165, 25)
+		Me.btnHexSend.Location = New System.Drawing.Point(166, 25)
 		Me.btnHexSend.Name = "btnHexSend"
-		Me.btnHexSend.Size = New System.Drawing.Size(62, 26)
+		Me.btnHexSend.Size = New System.Drawing.Size(66, 26)
 		Me.btnHexSend.TabIndex = 66
-		Me.btnHexSend.Text = "Hex Send"
+		Me.btnHexSend.Text = "Send"
 		Me.btnHexSend.UseVisualStyleBackColor = True
 		'
 		'grpCfg
 		'
 		Me.grpCfg.BackColor = System.Drawing.SystemColors.Control
+		Me.grpCfg.Controls.Add(Me.btnUseRx)
+		Me.grpCfg.Controls.Add(Me.nudFrameMs)
 		Me.grpCfg.Controls.Add(Me.Label19)
 		Me.grpCfg.Controls.Add(Me.txtNumPulses)
 		Me.grpCfg.Controls.Add(Me.Label18)
@@ -1764,24 +1815,45 @@ Partial Class frmMain
 		Me.grpCfg.Size = New System.Drawing.Size(238, 99)
 		Me.grpCfg.TabIndex = 67
 		Me.grpCfg.TabStop = False
-		Me.grpCfg.Text = "Send Data Config"
+		Me.grpCfg.Text = "Send Config"
+		'
+		'nudFrameMs
+		'
+		Me.nudFrameMs.Location = New System.Drawing.Point(72, 18)
+		Me.nudFrameMs.Maximum = New Decimal(New Integer() {100, 0, 0, 0})
+		Me.nudFrameMs.Minimum = New Decimal(New Integer() {10, 0, 0, 0})
+		Me.nudFrameMs.Name = "nudFrameMs"
+		Me.nudFrameMs.Size = New System.Drawing.Size(51, 20)
+		Me.nudFrameMs.TabIndex = 68
+		Me.nudFrameMs.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
+		Me.nudFrameMs.Value = New Decimal(New Integer() {32, 0, 0, 0})
+		'
+		'btnUseRx
+		'
+		Me.btnUseRx.Enabled = False
+		Me.btnUseRx.Location = New System.Drawing.Point(150, 64)
+		Me.btnUseRx.Name = "btnUseRx"
+		Me.btnUseRx.Size = New System.Drawing.Size(80, 23)
+		Me.btnUseRx.TabIndex = 76
+		Me.btnUseRx.Text = "Use last RX"
+		Me.btnUseRx.UseVisualStyleBackColor = True
 		'
 		'Label19
 		'
 		Me.Label19.AutoSize = True
-		Me.Label19.Location = New System.Drawing.Point(154, 24)
+		Me.Label19.Location = New System.Drawing.Point(154, 21)
 		Me.Label19.Name = "Label19"
-		Me.Label19.Size = New System.Drawing.Size(58, 13)
+		Me.Label19.Size = New System.Drawing.Size(62, 13)
 		Me.Label19.TabIndex = 75
-		Me.Label19.Text = "No. Pulses"
+		Me.Label19.Text = "Repetitions"
 		'
 		'txtNumPulses
 		'
-		Me.txtNumPulses.Location = New System.Drawing.Point(157, 54)
+		Me.txtNumPulses.Location = New System.Drawing.Point(157, 40)
 		Me.txtNumPulses.Maximum = New Decimal(New Integer() {255, 0, 0, 0})
 		Me.txtNumPulses.Minimum = New Decimal(New Integer() {1, 0, 0, 0})
 		Me.txtNumPulses.Name = "txtNumPulses"
-		Me.txtNumPulses.Size = New System.Drawing.Size(55, 20)
+		Me.txtNumPulses.Size = New System.Drawing.Size(68, 20)
 		Me.txtNumPulses.TabIndex = 74
 		Me.txtNumPulses.TextAlign = System.Windows.Forms.HorizontalAlignment.Center
 		Me.txtNumPulses.Value = New Decimal(New Integer() {10, 0, 0, 0})
@@ -1789,22 +1861,22 @@ Partial Class frmMain
 		'Label18
 		'
 		Me.Label18.AutoSize = True
-		Me.Label18.Location = New System.Drawing.Point(34, 24)
+		Me.Label18.Location = New System.Drawing.Point(9, 21)
 		Me.Label18.Name = "Label18"
-		Me.Label18.Size = New System.Drawing.Size(76, 13)
+		Me.Label18.Size = New System.Drawing.Size(59, 13)
 		Me.Label18.TabIndex = 73
-		Me.Label18.Text = "Pulse Duration"
+		Me.Label18.Text = "Frame (ms)"
 		'
 		'rd32mS
 		'
 		Me.rd32mS.AutoSize = True
 		Me.rd32mS.Checked = True
-		Me.rd32mS.Location = New System.Drawing.Point(80, 44)
+		Me.rd32mS.Location = New System.Drawing.Point(72, 44)
 		Me.rd32mS.Name = "rd32mS"
-		Me.rd32mS.Size = New System.Drawing.Size(52, 17)
+		Me.rd32mS.Size = New System.Drawing.Size(51, 17)
 		Me.rd32mS.TabIndex = 72
 		Me.rd32mS.TabStop = True
-		Me.rd32mS.Text = "32mS"
+		Me.rd32mS.Text = "32 ms"
 		Me.rd32mS.UseVisualStyleBackColor = True
 		'
 		'rd16mS
@@ -1812,10 +1884,10 @@ Partial Class frmMain
 		Me.rd16mS.AutoSize = True
 		Me.rd16mS.Location = New System.Drawing.Point(12, 44)
 		Me.rd16mS.Name = "rd16mS"
-		Me.rd16mS.Size = New System.Drawing.Size(52, 17)
+		Me.rd16mS.Size = New System.Drawing.Size(51, 17)
 		Me.rd16mS.TabIndex = 71
 		Me.rd16mS.TabStop = True
-		Me.rd16mS.Text = "16mS"
+		Me.rd16mS.Text = "16 ms"
 		Me.rd16mS.UseVisualStyleBackColor = True
 		'
 		'rd48mS
@@ -1823,27 +1895,57 @@ Partial Class frmMain
 		Me.rd48mS.AutoSize = True
 		Me.rd48mS.Location = New System.Drawing.Point(12, 67)
 		Me.rd48mS.Name = "rd48mS"
-		Me.rd48mS.Size = New System.Drawing.Size(52, 17)
+		Me.rd48mS.Size = New System.Drawing.Size(51, 17)
 		Me.rd48mS.TabIndex = 70
-		Me.rd48mS.Text = "48mS"
+		Me.rd48mS.Text = "48 ms"
 		Me.rd48mS.UseVisualStyleBackColor = True
 		'
 		'rd64mS
 		'
 		Me.rd64mS.AutoSize = True
-		Me.rd64mS.Location = New System.Drawing.Point(80, 67)
+		Me.rd64mS.Location = New System.Drawing.Point(72, 67)
 		Me.rd64mS.Name = "rd64mS"
-		Me.rd64mS.Size = New System.Drawing.Size(52, 17)
+		Me.rd64mS.Size = New System.Drawing.Size(51, 17)
 		Me.rd64mS.TabIndex = 69
 		Me.rd64mS.TabStop = True
-		Me.rd64mS.Text = "64mS"
+		Me.rd64mS.Text = "64 ms"
 		Me.rd64mS.UseVisualStyleBackColor = True
+		'
+		'tmrDevice
+		'
+		Me.tmrDevice.Interval = 1500
+		'
+		'tmrReply
+		'
+		Me.tmrReply.Interval = 1000
+		'
+		'stsMain
+		'
+		Me.stsMain.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.lblStatus, Me.lblStats})
+		Me.stsMain.Location = New System.Drawing.Point(0, 576)
+		Me.stsMain.Name = "stsMain"
+		Me.stsMain.Size = New System.Drawing.Size(700, 22)
+		Me.stsMain.SizingGrip = False
+		Me.stsMain.TabIndex = 80
+		'
+		'lblStatus
+		'
+		Me.lblStatus.Name = "lblStatus"
+		Me.lblStatus.Spring = True
+		Me.lblStatus.Text = "Not connected"
+		Me.lblStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+		'
+		'lblStats
+		'
+		Me.lblStats.Name = "lblStats"
+		Me.lblStats.Text = ""
 		'
 		'frmMain
 		'
 		Me.AutoScaleDimensions = New System.Drawing.SizeF(6.0!, 13.0!)
 		Me.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font
-		Me.ClientSize = New System.Drawing.Size(700, 576)
+		Me.ClientSize = New System.Drawing.Size(700, 598)
+		Me.Controls.Add(Me.stsMain)
 		Me.Controls.Add(Me.grpCfg)
 		Me.Controls.Add(Me.grpHexSend)
 		Me.Controls.Add(Me.grpVisualSend)
@@ -1854,6 +1956,7 @@ Partial Class frmMain
 		Me.Controls.Add(Me.grpCommunications)
 		Me.Controls.Add(Me.GroupBox2)
 		Me.Controls.Add(Me.grpButtons)
+		Me.Font = New System.Drawing.Font("Segoe UI", 9.0!, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, CType(0, Byte))
 		Me.FormBorderStyle = System.Windows.Forms.FormBorderStyle.FixedSingle
 		Me.HelpButton = True
 		Me.Location = New System.Drawing.Point(50, 100)
@@ -1901,7 +2004,12 @@ Partial Class frmMain
 		Me.grpCfg.ResumeLayout(False)
 		Me.grpCfg.PerformLayout()
 		CType(Me.txtNumPulses, System.ComponentModel.ISupportInitialize).EndInit()
+		CType(Me.nudFrameMs, System.ComponentModel.ISupportInitialize).EndInit()
+		CType(Me.nudMinRepeats, System.ComponentModel.ISupportInitialize).EndInit()
+		Me.stsMain.ResumeLayout(False)
+		Me.stsMain.PerformLayout()
 		Me.ResumeLayout(False)
+		Me.PerformLayout()
 
 	End Sub
 	Friend WithEvents btnAbrir As System.Windows.Forms.Button
@@ -2055,4 +2163,15 @@ Partial Class frmMain
 	Friend WithEvents lbAddr10 As Label
 	Friend WithEvents lbAddr9 As Label
 	Friend WithEvents lbCode2 As Label
+	Friend WithEvents nudFrameMs As NumericUpDown
+	Friend WithEvents btnUseRx As Button
+	Friend WithEvents btnDetect As Button
+	Friend WithEvents nudMinRepeats As NumericUpDown
+	Friend WithEvents lbMinRepeats As Label
+	Friend WithEvents tipMain As ToolTip
+	Friend WithEvents tmrDevice As Timer
+	Friend WithEvents tmrReply As Timer
+	Friend WithEvents stsMain As StatusStrip
+	Friend WithEvents lblStatus As ToolStripStatusLabel
+	Friend WithEvents lblStats As ToolStripStatusLabel
 End Class

@@ -185,6 +185,7 @@ Partial Class frmMain
 		Me.stsMain = New System.Windows.Forms.StatusStrip()
 		Me.lblStatus = New System.Windows.Forms.ToolStripStatusLabel()
 		Me.lblStats = New System.Windows.Forms.ToolStripStatusLabel()
+		Me.lblUpdate = New System.Windows.Forms.ToolStripStatusLabel()
 		Me.grpButtons.SuspendLayout()
 		Me.GroupBox2.SuspendLayout()
 		Me.grpCommunications.SuspendLayout()
@@ -1921,10 +1922,11 @@ Partial Class frmMain
 		'
 		'stsMain
 		'
-		Me.stsMain.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.lblStatus, Me.lblStats})
+		Me.stsMain.Items.AddRange(New System.Windows.Forms.ToolStripItem() {Me.lblStatus, Me.lblUpdate, Me.lblStats})
 		Me.stsMain.Location = New System.Drawing.Point(0, 576)
 		Me.stsMain.Name = "stsMain"
 		Me.stsMain.Size = New System.Drawing.Size(700, 22)
+		Me.stsMain.ShowItemToolTips = True
 		Me.stsMain.SizingGrip = False
 		Me.stsMain.TabIndex = 80
 		'
@@ -1934,6 +1936,14 @@ Partial Class frmMain
 		Me.lblStatus.Spring = True
 		Me.lblStatus.Text = "Not connected"
 		Me.lblStatus.TextAlign = System.Drawing.ContentAlignment.MiddleLeft
+		'
+		'lblUpdate
+		'
+		Me.lblUpdate.IsLink = True
+		Me.lblUpdate.LinkBehavior = System.Windows.Forms.LinkBehavior.HoverUnderline
+		Me.lblUpdate.Name = "lblUpdate"
+		Me.lblUpdate.Text = ""
+		Me.lblUpdate.Visible = False
 		'
 		'lblStats
 		'
@@ -2174,4 +2184,5 @@ Partial Class frmMain
 	Friend WithEvents stsMain As StatusStrip
 	Friend WithEvents lblStatus As ToolStripStatusLabel
 	Friend WithEvents lblStats As ToolStripStatusLabel
+	Friend WithEvents lblUpdate As ToolStripStatusLabel
 End Class

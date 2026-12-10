@@ -4,8 +4,10 @@ Imports System.ComponentModel
 Imports System.Collections.Generic
 Imports System.Globalization
 Imports System.IO
+Imports System.Threading.Tasks
 Imports RfAnalyzer.Protocol
 Imports RfAnalyzer.Serial
+Imports RfAnalyzer.Updates
 
 Public Class frmMain
 	Dim Learning As Boolean         'tells if the remote is fixed of learning code
@@ -64,6 +66,9 @@ Public Class frmMain
 		Else
 			AppendCommunicationLog("Automatic port detection disabled by --no-auto-detect.")
 		End If
+		If Not HasArgument("--no-update-check") Then
+			BeginUpdateCheck()
+		End If
 	End Sub
 
 	Private Sub SetupToolTips()
@@ -80,13 +85,56 @@ Public Class frmMain
 	End Sub
 
 	Private Function ShouldAutoDetectSerialPort() As Boolean
+		Return Not HasArgument("--no-auto-detect")
+	End Function
+
+	Private Shared Function HasArgument(ByVal Name As String) As Boolean
 		For Each Argument As String In Environment.GetCommandLineArgs()
-			If Argument.Equals("--no-auto-detect", StringComparison.OrdinalIgnoreCase) Then
-				Return False
+			If Argument.Equals(Name, StringComparison.OrdinalIgnoreCase) Then
+				Return True
 			End If
 		Next
-		Return True
+		Return False
 	End Function
+
+	'--- new version notice ------------------------------------------------
+
+	Private UpdateUrl As String
+
+	'Asks GitHub once per start, in the background. Without internet nothing is shown.
+	Private Sub BeginUpdateCheck()
+		Dim Current As Version = New Version(Application.ProductVersion)
+		Task.Run(Function() UpdateCheck.Check(Current, 8000)).ContinueWith(
+			Sub(Done As Task(Of AvailableUpdate))
+				If IsDisposed OrElse Done.IsFaulted OrElse Done.Result Is Nothing Then
+					Return
+				End If
+				ShowUpdateNotice(Done.Result)
+			End Sub, TaskScheduler.FromCurrentSynchronizationContext())
+	End Sub
+
+	Private Sub ShowUpdateNotice(ByVal Update As AvailableUpdate)
+		UpdateUrl = Update.Url
+		lblUpdate.Text = "Version " & Update.DisplayVersion & " available  ·  Download"
+		lblUpdate.ToolTipText = "Open the release page on GitHub." & vbCrLf &
+								"Download the zip and unzip it over this folder."
+		lblUpdate.LinkColor = Accent
+		lblUpdate.ActiveLinkColor = AccentPressed
+		lblUpdate.Visible = True
+		AppendCommunicationLog("RF Analyzer " & Update.DisplayVersion & " is available: " & Update.Url)
+	End Sub
+
+	Private Sub lblUpdate_Click(ByVal sender As Object, ByVal e As EventArgs) Handles lblUpdate.Click
+		If String.IsNullOrEmpty(UpdateUrl) Then
+			Return
+		End If
+		Try
+			Process.Start(UpdateUrl)
+		Catch ex As Exception When TypeOf ex Is System.ComponentModel.Win32Exception OrElse TypeOf ex Is InvalidOperationException
+			MessageBox.Show("The browser could not be opened." & vbCrLf & UpdateUrl, "RF Analyzer",
+							MessageBoxButtons.OK, MessageBoxIcon.Information)
+		End Try
+	End Sub
 
 	'--- automatic detection -----------------------------------------------
 

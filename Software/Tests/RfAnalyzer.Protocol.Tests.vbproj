@@ -38,6 +38,8 @@
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Management" />
+    <Reference Include="System.Runtime.Serialization" />
+    <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
     <Import Include="Microsoft.VisualBasic" />
@@ -54,6 +56,9 @@
       <Link>SerialDeviceDiscovery.vb</Link>
     </Compile>
     <Compile Include="SerialDeviceDiscovery.Tests.vb" />
+    <Compile Include="..\UpdateCheck.vb">
+      <Link>UpdateCheck.vb</Link>
+    </Compile>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.VisualBasic.targets" />
 </Project>

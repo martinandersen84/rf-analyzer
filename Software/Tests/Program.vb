@@ -6,6 +6,7 @@ Imports System
 Imports System.Collections.Generic
 Imports System.Globalization
 Imports RfAnalyzer.Protocol
+Imports RfAnalyzer.Updates
 
 Namespace Global.RfAnalyzer.Protocol.Tests
     Public Module Program
@@ -25,6 +26,7 @@ Namespace Global.RfAnalyzer.Protocol.Tests
             RunTest("Device frames: info and TX ack", AddressOf TestDeviceFrames)
             RunTest("Repeat filter drops isolated codes", AddressOf TestRepeatFilter)
             RunTest("Transmit timing helpers", AddressOf TestTimingHelpers)
+            RunTest("Update check: software tags and newest release", AddressOf TestUpdateCheck)
             RunTest("Serial discovery policy and signature", AddressOf RfAnalyzer.Serial.Tests.SerialDeviceDiscoveryTests.RunAll)
 
             Console.WriteLine("RESULT passed=" & _passed.ToString(CultureInfo.InvariantCulture) &
@@ -268,6 +270,39 @@ Namespace Global.RfAnalyzer.Protocol.Tests
             AssertEqual("RF receive/transmit", RfProtocolV1.DescribeCapabilities(&H1))
             AssertEqual("none", RfProtocolV1.DescribeCapabilities(0))
             AssertEqual("RF receive/transmit, unknown 0x80", RfProtocolV1.DescribeCapabilities(&H81))
+        End Sub
+
+        Private Sub TestUpdateCheck()
+            AssertEqual("1.2.0", UpdateCheck.ParseSoftwareTag("SOFT_v1.2").ToString())
+            AssertEqual("1.10.3", UpdateCheck.ParseSoftwareTag("SOFT_v1.10.3").ToString())
+            AssertTrue(UpdateCheck.ParseSoftwareTag("FIRM_v1.3") Is Nothing)
+            AssertTrue(UpdateCheck.ParseSoftwareTag("SOFT_vbeta") Is Nothing)
+            AssertTrue(UpdateCheck.ParseSoftwareTag(Nothing) Is Nothing)
+
+            ' Shape of the GitHub API answer, newest first, with fields the check ignores.
+            Dim json As String =
+                "[{""tag_name"":""FIRM_v1.4"",""html_url"":""https://x/FIRM_v1.4"",""draft"":false,""prerelease"":false,""assets"":[]}," &
+                "{""tag_name"":""SOFT_v1.4"",""html_url"":""https://x/SOFT_v1.4"",""draft"":false,""prerelease"":true}," &
+                "{""tag_name"":""SOFT_v1.3.1"",""html_url"":""https://x/SOFT_v1.3.1"",""draft"":false,""prerelease"":false,""body"":""\u00b5s ok""}," &
+                "{""tag_name"":""SOFT_v1.3"",""html_url"":null,""draft"":false,""prerelease"":false}," &
+                "{""tag_name"":""SOFT_v1.2"",""html_url"":""https://x/SOFT_v1.2"",""draft"":false,""prerelease"":false}]"
+            Dim releases = UpdateCheck.ParseReleases(json)
+            AssertEqual(5, releases.Count)
+
+            ' Prerelease 1.4 and firmware tags are skipped; the highest stable wins.
+            Dim update = UpdateCheck.FindNewer(releases, New Version(1, 2, 0))
+            AssertEqual("1.3.1", update.DisplayVersion)
+            AssertEqual("https://x/SOFT_v1.3.1", update.Url)
+
+            ' Same version, with or without the third part, is not an update.
+            AssertTrue(UpdateCheck.FindNewer(releases, New Version(1, 3, 1)) Is Nothing)
+            AssertTrue(UpdateCheck.FindNewer(releases, New Version(1, 3, 1, 0)) Is Nothing)
+            AssertTrue(UpdateCheck.FindNewer(releases, New Version(2, 0)) Is Nothing)
+            AssertTrue(UpdateCheck.FindNewer(UpdateCheck.ParseReleases("[]"), New Version(1, 0)) Is Nothing)
+
+            ' A missing page link falls back to the releases list.
+            Dim onlyOld = UpdateCheck.ParseReleases("[{""tag_name"":""SOFT_v1.3"",""html_url"":null}]")
+            AssertEqual(UpdateCheck.ReleasesPageUrl, UpdateCheck.FindNewer(onlyOld, New Version(1, 2, 0)).Url)
         End Sub
 
         Private Function Rx(ByVal code24 As UInteger, ByVal gap As UInteger) As RxReport

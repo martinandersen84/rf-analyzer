@@ -295,6 +295,14 @@ DPI-aware so it stays sharp on scaled displays. Colours and button style are
 in `Software/Theme.vb`; the version shown in the title bar comes from
 `Software/SharedVersion.vb`, shared with the CLI.
 
+At startup the application asks GitHub, in the background, for the published
+releases (`Software/UpdateCheck.vb`). If a newer software release
+(`SOFT_vX.Y` tag, not a prerelease) exists, the status bar shows
+"Version X.Y.Z available · Download", which opens the release page; download
+the zip and unzip it over the program folder. The check only reads public
+release data and sends nothing about the user or the computer. Without
+internet nothing is shown. Start with `--no-update-check` to skip it.
+
 At startup, and again whenever a USB serial device is plugged in, the
 application performs discovery on a background thread so the UI does not
 freeze. A uniquely verified device is opened automatically; just after
@@ -503,7 +511,7 @@ Run the dependency-free protocol suite after building:
 ./Software/Tests/bin/Release/RfAnalyzer.Protocol.Tests.exe
 ```
 
-The suite currently covers thirteen groups:
+The suite currently covers fourteen groups:
 
 - TX and RX golden vectors;
 - exact 24-bit parsing and formatting;
@@ -515,6 +523,7 @@ The suite currently covers thirteen groups:
 - device-info and TX-acknowledgement frames;
 - the repeat filter (noise, held buttons, lost frames, interleaved codes);
 - frame-time rounding, transmit-duration estimate and capability names;
+- update check: software tags, prereleases and the newest release;
 - USB VID/PID candidate policy;
 - unique, missing, and ambiguous discovery results;
 - exact discovery response matching.
@@ -523,7 +532,7 @@ Build results:
 
 | Target | Result |
 | --- | --- |
-| Windows UI, CLI, and tests | 0 errors; 13/13 test groups pass |
+| Windows UI, CLI, and tests | 0 errors; 14/14 test groups pass |
 | PIC12F1840 | 0 errors; ROM 41%, RAM 27-54% |
 | PIC16F1825 alternative | 0 errors; ROM 21%, RAM 7-14% |
 

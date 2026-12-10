@@ -33,8 +33,8 @@ Namespace Global.RfAnalyzer.Protocol
         Public Const MaximumRepetitions As Integer = 255
         Public Const MaximumCode24 As UInteger = &HFFFFFFUI
 
-        ' Frame times 16/32/48/64 use the firmware's calibrated presets. Firmware
-        ' with CapabilityFreeTiming also accepts any value in this range.
+        ' Firmware with CapabilityFreeTiming accepts any value in this range;
+        ' older firmware only accepted 16/32/48/64.
         Public Const MinimumFrameMilliseconds As Integer = 10
         Public Const MaximumFrameMilliseconds As Integer = 100
 
@@ -537,6 +537,73 @@ Namespace Global.RfAnalyzer.Protocol
             _position = 0
             _discardedByteCount = 0
             _parsedFrameCount = 0
+        End Sub
+    End Class
+
+    ''' <summary>
+    ''' Drops isolated RF codes: a code is accepted only once it has arrived
+    ''' RequiredRepeats times in a row, each frame following the previous one
+    ''' with a gap no longer than two frame durations (one lost frame allowed).
+    ''' Receiver noise decodes as random one-off codes, while a real remote sends
+    ''' the same frame back to back. Frames after the threshold pass straight
+    ''' through, so a held button still produces a stream of reports.
+    ''' </summary>
+    Public NotInheritable Class RxRepeatFilter
+        Private ReadOnly _requiredRepeats As Integer
+        Private _lastCode As UInteger
+        Private _run As Integer
+        Private _filteredCount As Long
+
+        Public Sub New(ByVal requiredRepeats As Integer)
+            If requiredRepeats < 1 Then
+                Throw New ArgumentOutOfRangeException("requiredRepeats", "At least one repeat is required.")
+            End If
+            _requiredRepeats = requiredRepeats
+        End Sub
+
+        Public ReadOnly Property RequiredRepeats As Integer
+            Get
+                Return _requiredRepeats
+            End Get
+        End Property
+
+        ''' <summary>RF-code reports withheld so far.</summary>
+        Public ReadOnly Property FilteredCount As Long
+            Get
+                Return _filteredCount
+            End Get
+        End Property
+
+        ''' <summary>True if the RF-code report should be output.</summary>
+        Public Function Accept(ByVal report As RxReport) As Boolean
+            If report Is Nothing Then
+                Throw New ArgumentNullException("report")
+            End If
+
+            Dim maximumGap As ULong = 2UL * CULng(report.FrameDurationMicroseconds)
+            Dim continues As Boolean = _run > 0 AndAlso
+                                       report.Code24 = _lastCode AndAlso
+                                       CULng(report.TimeBetweenSignalsMicroseconds) <= maximumGap
+            If continues Then
+                If _run < Integer.MaxValue Then
+                    _run += 1
+                End If
+            Else
+                _lastCode = report.Code24
+                _run = 1
+            End If
+
+            If _run >= _requiredRepeats Then
+                Return True
+            End If
+            _filteredCount += 1
+            Return False
+        End Function
+
+        Public Sub Reset()
+            _run = 0
+            _lastCode = 0UI
+            _filteredCount = 0
         End Sub
     End Class
 End Namespace

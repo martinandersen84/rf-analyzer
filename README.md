@@ -112,10 +112,10 @@ The firmware currently provides:
 - a 32 MHz effective system clock from the internal oscillator and PLL;
 - hardware UART at 250000 baud;
 - RF edge capture with an external interrupt and a 1 us Timer1 time base
-  (shared `rf_library`, used unmodified at v1.1RC);
+  (shared `rf_library`);
 - 24-bit RF receive and transmit;
-- calibrated 16, 32, 48, and 64 ms RF frame presets, plus free timing for any
-  frame time from 10 to 100 ms;
+- any RF frame time from 10 to 100 ms, sent with the library's
+  `RF_TX_Send()` and measured within 0.4% of nominal;
 - 1 to 255 transmitted repetitions;
 - a TX acknowledgement after every transmit command (accepted or rejected);
 - signal LED on while valid frames keep arriving, off 200 ms after the last one
@@ -127,13 +127,31 @@ The firmware currently provides:
 The transmitter emits one leading sync preamble and a trailing sync after every
 24-bit repetition. The trailing sync supplies the edge that closes bit 24 and
 also becomes the next repetition's preamble. This makes a single requested
-repetition decodable. The leading sync is sent by the analyzer firmware
-(`TTL2RF` in `funciones.c`) before calling the library's `TX_xxmS` routine, so
-the shared library's transmit timing is unchanged for other projects.
+repetition decodable. Both come from the library's `RF_TX_Send()`, which
+`TTL2RF` (`funciones.c`) calls for every frame time.
 
-Free timing (`TX_FreeTiming` in `funciones.c`) splits the frame into 128 short
-units, as the presets do, and applies the same delay correction as the
-library. Its absolute timing still has to be checked with a logic analyzer.
+`RF_TX_Send()` splits the frame into 128 short units, rounds each duration to
+the nearest microsecond and subtracts a fixed 6 us per delay (measured overhead
+5.7 us at 32 MHz). Measured through a 433 MHz receiver with a logic analyzer
+(2 MHz sampling, rising edge to rising edge):
+
+| Frame | Measured | Error |
+| ---: | ---: | ---: |
+| 16 ms | 15.94 ms | -0.37% |
+| 20 ms | 19.94 ms | -0.30% |
+| 32 ms | 31.92 ms | -0.24% |
+| 33 ms | 32.91 ms | -0.27% |
+| 48 ms | 47.90 ms | -0.21% |
+| 59 ms | 58.88 ms | -0.21% |
+| 63 ms | 62.88 ms | -0.20% |
+| 64 ms | 63.87 ms | -0.20% |
+| 100 ms | 99.80 ms | -0.20% |
+
+The remaining error is mostly the internal oscillator. The old library
+presets (`TX_16mS`...`TX_64mS`) measured 1.7-1.9% short; they are deprecated
+and no longer used here. 10 ms frames (78 us units) are sent but were not
+decoded by the test receiver, whose bandwidth is the likely limit; check them
+directly on `CON1.2`.
 
 The directory `Firmware/v0.1` is historical and is not the recommended
 firmware for the current UI, CLI, or automatic discovery.
@@ -143,14 +161,19 @@ firmware for the current UI, CLI, or automatic discovery.
 On air, a frame contains one sync pulse followed by 24 data bits sent least
 significant bit first. A logical zero uses approximately 25% high time, a
 logical one approximately 75%, and sync approximately 3.125%. The frame-time
-setting (16/32/48/64 ms presets or 10-100 ms free timing) is the nominal
+setting (10-100 ms) is the nominal
 duration of the complete frame, not the width of one individual pulse. To
 replay a captured remote, use the `frame_us` reported by `listen`, rounded to
 whole milliseconds.
 
-The decoder is deliberately specific to this pulse family. Noise rejection and
-timing tolerances must be validated with the intended receiver modules and RF
-environment.
+The decoder is deliberately specific to this pulse family. The firmware accepts
+frames from about 12 ms upwards (`RF_TRAMA_MINIMA 12` in `project.h`, pulses
+of 94 us or more), so 16 ms remotes decode even when they run a little fast or
+the receiver shortens their pulses. The price is receiver noise: with no
+remote nearby the test receiver produced about six one-off random codes per
+second. `listen` therefore shows a code only after two identical consecutive
+frames (see below), which removed all of them while keeping every real button
+press.
 
 ## Serial protocol v1
 
@@ -166,7 +189,7 @@ A transmit command has seven bytes:
 | 0 | 1 | `FF` |
 | 1 | 1 | `55` |
 | 2-4 | 3 | 24-bit RF code, high/middle/low byte |
-| 5 | 1 | nominal frame duration: 10-100 ms (16/32/48/64 use the calibrated presets) |
+| 5 | 1 | nominal frame duration: 10-100 ms |
 | 6 | 1 | repetitions: 1-255 |
 
 Example:
@@ -322,8 +345,7 @@ FF 55 12 34 56 20 0A
 ```
 
 `--frame-ms` is the nominal complete RF frame duration in milliseconds, from 10
-to 100. 16, 32, 48 and 64 use the calibrated presets, and other values use free
-timing. The old `--pulse` spelling remains accepted as an alias.
+to 100; every value uses the same timing routine. The old `--pulse` spelling remains accepted as an alias.
 
 `send` waits for the device's TX acknowledgement. By default the wait is
 `frame_ms * (reps + 1) + 1000` ms; `--ack-timeout-ms` changes it, and
@@ -347,6 +369,13 @@ duration can be up to one frame longer than requested. Structured
 ./Software/Cli/bin/Release/RfAnalyzer.Cli.exe listen --format jsonl --count 20
 ./Software/Cli/bin/Release/RfAnalyzer.Cli.exe listen --duration-ms 60000
 ```
+
+A code is shown only after `--min-repeats` identical consecutive frames
+(default 2), each following the previous one with a gap of at most two frame
+durations, so one lost frame is tolerated. A held button keeps producing
+reports after the first one. `--min-repeats 1` shows every decoded frame,
+noise included; the statistics report how many frames were withheld
+(`frames_filtered`). The Windows UI does not filter yet.
 
 Use Ctrl+C to stop an unlimited capture. `text`, `jsonl`, and `hex` output are
 available. JSON Lines is the most convenient format for test automation;
@@ -426,10 +455,15 @@ MPLAB X is currently more reproducible than invoking the root makefile in a
 clean clone.
 
 `Firmware/RF Analyzer.X/rf_library` is a Git submodule shared with many other
-boards, and this project uses it unmodified. Put device-specific behaviour in
-the analyzer firmware (`main.c`, `funciones.c`, `interrupts.c`, `project.h`).
-Library changes belong in the library's own repository, tested on other
-boards, and only then is the submodule pointer updated here.
+boards. Put device-specific behaviour in the analyzer firmware (`main.c`,
+`funciones.c`, `interrupts.c`, `project.h`). Library changes belong in the
+library's own repository, are added without changing existing functions, and
+only then is the submodule pointer updated here.
+
+The analyzer needs `RF_TX_Send()`, added to the library on branch
+`rf-tx-send` (based on `develop`). The old transmit functions stay in the
+library with a compile-time deprecation warning; this project defines
+`RF_TX_NO_LEGACY`, so any remaining call to them fails to compile.
 
 ## Tests and current verification
 
@@ -439,7 +473,7 @@ Run the dependency-free protocol suite after building:
 ./Software/Tests/bin/Release/RfAnalyzer.Protocol.Tests.exe
 ```
 
-The suite currently covers eleven groups:
+The suite currently covers twelve groups:
 
 - TX and RX golden vectors;
 - exact 24-bit parsing and formatting;
@@ -449,6 +483,7 @@ The suite currently covers eleven groups:
 - 8-channel encode/decode round trips;
 - input validation, including the free-timing range;
 - device-info and TX-acknowledgement frames;
+- the repeat filter (noise, held buttons, lost frames, interleaved codes);
 - USB VID/PID candidate policy;
 - unique, missing, and ambiguous discovery results;
 - exact discovery response matching.
@@ -457,25 +492,33 @@ Build results:
 
 | Target | Result |
 | --- | --- |
-| Windows UI, CLI, and tests | 0 errors; 11/11 test groups pass |
-| PIC12F1840 | 0 errors, 0 warnings; ROM 56%, RAM 26-50% |
-| PIC16F1825 alternative | 0 errors, 0 warnings; ROM 28%, RAM 7-13% |
+| Windows UI, CLI, and tests | 0 errors; 12/12 test groups pass |
+| PIC12F1840 | 0 errors; ROM 41%, RAM 27-54% |
+| PIC16F1825 alternative | 0 errors; ROM 21%, RAM 7-14% |
+
+Both firmware builds show two warnings from the library's `develop` receive
+code (`#warning` about spurious `0xFFFFFF` codes and an unused
+`prevRFmantenido`), not from the analyzer.
 
 Hardware checks on a Rev 1.2 board (12F1840, flashed with Tiny Multi
 Bootloader+):
 
 - discovery answers with capabilities `07`;
-- transmission is acknowledged at 16, 64 and 59 ms (free timing) with 1-10
-  repetitions;
+- transmission is acknowledged and decoded by a separate 433 MHz receiver at
+  16-100 ms with 10 repetitions (timing table above);
 - a 5 ms frame time and zero repetitions are rejected with status `01`;
 - a partial command is discarded after the UART inter-byte timeout;
 - all six buttons of a 6-channel remote are received (about 59 ms frames,
-  consecutive frames while held), and the signal LED follows the button.
+  consecutive frames while held), and the signal LED follows the button;
+- with the 12 ms receive limit, 2 minutes of presses gave 711 frames: all six
+  buttons passed the default repeat filter (101 reports) and none of the
+  noise codes did; 30 s with no remote gave 199 noise frames and 0 reports.
 
-Still required are a logic-analyzer check of the transmitted timing, especially
-free timing; RF loopback against a second receiver; 255-repetition bursts;
-USB disconnect/reconnect; and extended captures. A 30 s capture let two false
-codes through, both with frames of about 100 ms; the host should filter them.
+Still required are a receive test with a 16 ms remote; a direct check of 10 ms
+frames on `CON1.2`; 255-repetition bursts; USB disconnect/reconnect; and the
+occasional first command after flashing or reconnecting that gets no reply
+(twice seen, not reproduced after a 20 s pause; possibly the bootloader's
+start-up window).
 
 ## Audit summary
 

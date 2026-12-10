@@ -23,6 +23,7 @@ Namespace Global.RfAnalyzer.Protocol.Tests
             RunTest("8CH table round-trip", AddressOf TestEightChannelRoundTrip)
             RunTest("Protocol validation", AddressOf TestValidation)
             RunTest("Device frames: info and TX ack", AddressOf TestDeviceFrames)
+            RunTest("Repeat filter drops isolated codes", AddressOf TestRepeatFilter)
             RunTest("Serial discovery policy and signature", AddressOf RfAnalyzer.Serial.Tests.SerialDeviceDiscoveryTests.RunAll)
 
             Console.WriteLine("RESULT passed=" & _passed.ToString(CultureInfo.InvariantCulture) &
@@ -247,6 +248,50 @@ Namespace Global.RfAnalyzer.Protocol.Tests
             report = RfProtocolV1.ParseReceiveFrame(original)
             original(2) = 0
             AssertEqual(&HABCDEFUI, report.Code24, "RxReport must clone the caller's frame.")
+        End Sub
+
+        Private Function Rx(ByVal code24 As UInteger, ByVal gap As UInteger) As RxReport
+            Return RfProtocolV1.ParseReceiveFrame(BuildReceiveFrame(code24, 58800UI, gap))
+        End Function
+
+        Private Sub TestRepeatFilter()
+            ' Real capture: one corrupt frame, then a held button (gap ~70 us).
+            Dim filter As New RxRepeatFilter(2)
+            AssertFalse(filter.Accept(Rx(&H1813EEUI, 7417542UI)))   ' isolated noise
+            AssertFalse(filter.Accept(Rx(&HC0BEEUI, 1873UI)))       ' first frame waits
+            AssertTrue(filter.Accept(Rx(&HC0BEEUI, 76UI)))          ' confirmed
+            AssertTrue(filter.Accept(Rx(&HC0BEEUI, 66UI)))          ' held: passes through
+            AssertEqual(2L, filter.FilteredCount)
+
+            ' Same code after a long pause is a new press: wait again.
+            AssertFalse(filter.Accept(Rx(&HC0BEEUI, 900000UI)))
+            AssertTrue(filter.Accept(Rx(&HC0BEEUI, 70UI)))
+
+            ' One lost frame (gap about one frame) still counts as consecutive.
+            AssertFalse(filter.Accept(Rx(&H300BEEUI, 2000000UI)))
+            AssertTrue(filter.Accept(Rx(&H300BEEUI, 58900UI)))
+
+            ' A different code in between breaks the run.
+            AssertFalse(filter.Accept(Rx(&H30BEEUI, 2000000UI)))
+            AssertFalse(filter.Accept(Rx(&H3BEEUI, 70UI)))
+            AssertFalse(filter.Accept(Rx(&H30BEEUI, 70UI)))
+
+            ' Noise never repeats: nothing passes.
+            Dim noise As New RxRepeatFilter(2)
+            For Each code As UInteger In New UInteger() {&HFCC53AUI, &H670A83UI, &H706CA0UI, &H85099UI}
+                AssertFalse(noise.Accept(Rx(code, 400000UI)))
+            Next
+            AssertEqual(4L, noise.FilteredCount)
+
+            ' 1 disables the filter; 3 needs three frames.
+            Dim off As New RxRepeatFilter(1)
+            AssertTrue(off.Accept(Rx(&HFCC53AUI, 400000UI)))
+            Dim three As New RxRepeatFilter(3)
+            AssertFalse(three.Accept(Rx(&HC00BEEUI, 900000UI)))
+            AssertFalse(three.Accept(Rx(&HC00BEEUI, 70UI)))
+            AssertTrue(three.Accept(Rx(&HC00BEEUI, 70UI)))
+
+            AssertThrows(Of ArgumentOutOfRangeException)(Sub() Call New RxRepeatFilter(0).Reset())
         End Sub
 
         Private Function BuildReceiveFrame(ByVal code24 As UInteger,

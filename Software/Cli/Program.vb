@@ -15,6 +15,9 @@ Imports RfAnalyzer.Serial
 
 Namespace Global.RfAnalyzer.Cli
     Public Module Program
+        ' listen outputs a code only after this many identical consecutive frames.
+        Private Const DefaultMinimumRepeats As Integer = 2
+
         Private _cancelRequested As Integer
 
         Public Function Main(ByVal args As String()) As Integer
@@ -219,10 +222,12 @@ Namespace Global.RfAnalyzer.Cli
         End Function
 
         Private Sub RunListen(ByVal options As CliOptions)
-            options.EnsureOnly("port", "baud", "format", "count", "duration-ms", "read-timeout", "no-stats", "help")
+            options.EnsureOnly("port", "baud", "format", "count", "duration-ms", "read-timeout", "min-repeats", "no-stats", "help")
             If options.HasFlag("help") Then
                 Console.WriteLine("Usage: RfAnalyzer.Cli listen [--port auto|COM3] [--baud 250000]")
                 Console.WriteLine("       [--count N] [--duration-ms N] [--format text|jsonl|hex] [--no-stats]")
+                Console.WriteLine("       [--min-repeats N]  output a code only after N identical consecutive")
+                Console.WriteLine("                          frames (default 2; 1 shows every frame, noise included)")
                 Return
             End If
             If options.Positionals.Count <> 0 Then
@@ -236,6 +241,7 @@ Namespace Global.RfAnalyzer.Cli
             Dim durationMilliseconds As Integer = options.GetInteger("duration-ms", 0, 0, Integer.MaxValue)
             Dim readTimeout As Integer = options.GetInteger("read-timeout", 250, 1, Integer.MaxValue)
             Dim showStats As Boolean = Not options.HasFlag("no-stats")
+            Dim repeatFilter As New RxRepeatFilter(options.GetInteger("min-repeats", DefaultMinimumRepeats, 1, 1000))
 
             Dim parser As New RxFrameParser()
             Dim receivedBytes As Long = 0
@@ -305,6 +311,9 @@ Namespace Global.RfAnalyzer.Cli
                                 If report.Kind <> RxReportKind.RfCode Then
                                     Continue For    ' device info / TX ack are not RF codes
                                 End If
+                                If Not repeatFilter.Accept(report) Then
+                                    Continue For    ' not yet confirmed by an identical frame
+                                End If
                                 WriteReceiveReport(report, outputFormat, DateTime.UtcNow, True)
                                 outputFrames += 1
                             Next
@@ -321,6 +330,7 @@ Namespace Global.RfAnalyzer.Cli
                     WriteStatistics(receivedBytes,
                                     parser.ParsedFrameCount,
                                     outputFrames,
+                                    repeatFilter.FilteredCount,
                                     parser.DiscardedByteCount,
                                     serialErrors,
                                     timer.ElapsedMilliseconds,
@@ -633,6 +643,7 @@ Namespace Global.RfAnalyzer.Cli
         Private Sub WriteStatistics(ByVal receivedBytes As Long,
                                     ByVal parsedFrames As Long,
                                     ByVal outputFrames As Long,
+                                    ByVal filteredFrames As Long,
                                     ByVal discardedBytes As Long,
                                     ByVal serialErrors As SerialErrorCounters,
                                     ByVal elapsedMilliseconds As Long,
@@ -641,6 +652,7 @@ Namespace Global.RfAnalyzer.Cli
                 Console.Error.WriteLine("{""type"":""stats"",""bytes"":" & receivedBytes.ToString(CultureInfo.InvariantCulture) &
                                         ",""frames_parsed"":" & parsedFrames.ToString(CultureInfo.InvariantCulture) &
                                         ",""frames_output"":" & outputFrames.ToString(CultureInfo.InvariantCulture) &
+                                        ",""frames_filtered"":" & filteredFrames.ToString(CultureInfo.InvariantCulture) &
                                         ",""discarded_bytes"":" & discardedBytes.ToString(CultureInfo.InvariantCulture) &
                                         ",""serial_errors"":" & serialErrors.Total.ToString(CultureInfo.InvariantCulture) &
                                         ",""rx_over"":" & serialErrors.RxOver.ToString(CultureInfo.InvariantCulture) &
@@ -654,6 +666,7 @@ Namespace Global.RfAnalyzer.Cli
                 Console.Error.WriteLine("stats bytes=" & receivedBytes.ToString(CultureInfo.InvariantCulture) &
                                         " frames_parsed=" & parsedFrames.ToString(CultureInfo.InvariantCulture) &
                                         " frames_output=" & outputFrames.ToString(CultureInfo.InvariantCulture) &
+                                        " frames_filtered=" & filteredFrames.ToString(CultureInfo.InvariantCulture) &
                                         " discarded=" & discardedBytes.ToString(CultureInfo.InvariantCulture) &
                                         " serial_errors=" & serialErrors.Total.ToString(CultureInfo.InvariantCulture) &
                                         " rx_over=" & serialErrors.RxOver.ToString(CultureInfo.InvariantCulture) &
@@ -755,7 +768,6 @@ Namespace Global.RfAnalyzer.Cli
                 Console.WriteLine("       [--no-wait] [--ack-timeout-ms N]")
             End If
             Console.WriteLine("       [--frame-ms 10..100] [--reps 1..255 | --hold-ms N]")
-            Console.WriteLine("       (16/32/48/64 use the calibrated presets; other values use free timing)")
             Console.WriteLine("       [--pulse N is accepted as a legacy alias for --frame-ms]")
             Console.WriteLine("       [--format text|jsonl|hex]")
         End Sub
@@ -771,6 +783,7 @@ Namespace Global.RfAnalyzer.Cli
             Console.WriteLine("  encode   Build a 7-byte transmit frame without opening a port.")
             Console.WriteLine("  send     Build and write a transmit frame. 'press' is an alias.")
             Console.WriteLine("  listen   Read and decode 13-byte receive reports until stopped.")
+            Console.WriteLine("           A code is shown after 2 identical consecutive frames (--min-repeats).")
             Console.WriteLine("  decode   Decode a 24-bit code or a 13-byte receive report.")
             Console.WriteLine()
             Console.WriteLine("Serial defaults: 250000 baud, 8 data bits, no parity, 1 stop bit, no handshake.")

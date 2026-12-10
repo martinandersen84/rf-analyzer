@@ -460,8 +460,8 @@ boards. Put device-specific behaviour in the analyzer firmware (`main.c`,
 library's own repository, are added without changing existing functions, and
 only then is the submodule pointer updated here.
 
-The analyzer needs `RF_TX_Send()`, added to the library on branch
-`rf-tx-send` (based on `develop`). The old transmit functions stay in the
+The analyzer needs `RF_TX_Send()`, which is in the library's `develop`
+branch; the submodule points there. The old transmit functions stay in the
 library with a compile-time deprecation warning; this project defines
 `RF_TX_NO_LEGACY`, so any remaining call to them fails to compile.
 

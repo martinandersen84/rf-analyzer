@@ -46,8 +46,7 @@
 #define TX_STATUS_OK		0x00	//transmitted
 #define TX_STATUS_REJECTED	0x01	//invalid frame time or zero repetitions; nothing transmitted
 
-//Frame times 16/32/48/64 use the calibrated rf_library routines; any other
-//value in this range uses TX_FreeTiming() in funciones.c.
+//Every frame time in this range is sent with rf_library's RF_TX_Send().
 #define TX_FRAME_MS_MIN		10
 #define TX_FRAME_MS_MAX		100
 
@@ -88,7 +87,14 @@ char RxBuff[RX_BUFF_LEN];
 int8 RxIndex = 0;
 
 #include "rf_library/rf_remotes.h"
+//Shortest frame accepted on receive (pulses under 12000/128 = 94 us are dropped).
+//Below the library default of 16 ms so that 16 ms remotes, including the old
+//library presets (15.7 ms) and pulses shortened by the receiver, still decode.
+//It lets receiver noise through as one-off random codes; the host filters them
+//(listen --min-repeats, default 2 identical consecutive frames).
+#define RF_TRAMA_MINIMA		12
 #include "rf_library/rf_rx.c"
+#define RF_TX_NO_LEGACY		//only RF_TX_Send() is used
 #include "rf_library/rf_tx.c"
 
 rfRemote Recibido;		//direccion rf recibida

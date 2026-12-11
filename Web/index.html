@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RF Analyzer (web prototype)</title>
+<style>
+  :root {
+    --accent: #1d63d8; --accent-hover: #1852b8; --accent-press: #134296;
+    --bg: #f3f4f6; --card: #ffffff; --border: #d4d8de; --text: #1f2328; --muted: #6b7280;
+    --ok: #22a054; --busy: #e69614; --off: #969ba2; --bad: #c62828;
+    --mono: Consolas, "Cascadia Mono", ui-monospace, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); }
+  header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--border); }
+  header h1 { font-size: 17px; margin: 0; font-weight: 600; }
+  header .tag { font-size: 12px; color: var(--muted); }
+  #status { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--off); flex: none; }
+  .dot.ok { background: var(--ok); } .dot.busy { background: var(--busy); } .dot.bad { background: var(--bad); }
+  main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 20px; max-width: 1100px; margin: 0 auto; }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
+  section h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 10px; }
+  #logSection { grid-column: 1 / -1; }
+  button { font: inherit; border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
+  button:hover:not(:disabled) { background: #e8f0fc; }
+  button:disabled { background: #eceded; color: #9aa0a6; cursor: default; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  button.primary:hover:not(:disabled) { background: var(--accent-hover); }
+  button.primary:active:not(:disabled) { background: var(--accent-press); }
+  button.primary:disabled { background: #eceded; border-color: var(--border); color: #9aa0a6; }
+  input { font: inherit; border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
+  input:disabled { background: #f6f6f7; color: #9aa0a6; }
+  .mono { font-family: var(--mono); }
+  .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
+  .row label { color: var(--muted); min-width: 96px; }
+  #lastCode { font: 600 28px var(--mono); letter-spacing: .04em; }
+  #lastBits { font: 14px var(--mono); color: var(--muted); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin-top: 8px; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--mono); }
+  #stats { font-size: 12px; color: var(--muted); }
+  #history { list-style: none; margin: 10px 0 0; padding: 0; max-height: 150px; overflow: auto; font: 13px var(--mono); }
+  #history li { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #f0f1f3; }
+  #history li span:last-child { color: var(--muted); }
+  #hexInput { width: 120px; font: 600 18px var(--mono); text-transform: uppercase; }
+  #frameMs, #reps, #minRepeats { width: 70px; }
+  .presets button { padding: 4px 10px; }
+  .presets button.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
+  #txResult { min-height: 20px; font-size: 13px; }
+  #log { height: 190px; overflow: auto; margin: 0; padding: 8px; background: #fafbfc; border: 1px solid #e5e7eb; border-radius: 6px; font: 12.5px/1.45 var(--mono); white-space: pre; }
+  #unsupported { display: none; margin: 16px 20px 0; padding: 12px 16px; border-radius: 8px; background: #fdecea; color: #7f1d1d; border: 1px solid #f5c2c0; }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1d4ed8"/><stop offset="1" stop-color="#06b6d4"/></linearGradient></defs>
+    <rect width="64" height="64" rx="14" fill="url(#g)"/>
+    <path d="M32 26 L22 54 M32 26 L42 54 M26 43 H38" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <circle cx="32" cy="23" r="4" fill="#fff"/>
+    <path d="M22 14 a14 14 0 0 0 0 18 M42 14 a14 14 0 0 1 0 18" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  </svg>
+  <h1>RF Analyzer</h1><span class="tag">web prototype</span>
+  <div id="status"><span class="dot" id="statusDot"></span><span id="statusText">Not connected</span></div>
+  <button id="connectBtn" class="primary">Connect</button>
+  <button id="disconnectBtn" hidden>Disconnect</button>
+</header>
+
+<div id="unsupported">
+  This page needs the Web Serial API: open it in Chrome or Edge on a computer
+  (not Firefox or Safari), from https or http://localhost.
+</div>
+
+<main>
+  <section>
+    <h2>Receive</h2>
+    <div id="lastCode">-- -- --</div>
+    <div id="lastBits">0b -------- -------- --------</div>
+    <dl class="kv">
+      <dt>Frame</dt><dd id="lastFrame">-</dd>
+      <dt>Quiet time</dt><dd id="lastGap">-</dd>
+      <dt>Received</dt><dd id="lastTime">-</dd>
+    </dl>
+    <div class="row">
+      <label for="minRepeats">Min. repeats</label>
+      <input id="minRepeats" type="number" min="1" max="20" value="2"
+             title="A code is shown only after it arrives this many times in a row. 1 shows noise too.">
+      <span id="stats"></span>
+    </div>
+    <ul id="history"></ul>
+  </section>
+
+  <section>
+    <h2>Send</h2>
+    <div class="row">
+      <label for="hexInput">Code (hex)</label>
+      <input id="hexInput" class="mono" value="00 00 00" maxlength="12" spellcheck="false" autocomplete="off">
+      <button id="useRxBtn" disabled title="Copy the last received code and its frame time">Use last RX</button>
+    </div>
+    <div class="row">
+      <label for="frameMs">Frame (ms)</label>
+      <input id="frameMs" type="number" min="10" max="100" value="32">
+      <span class="presets" id="presets">
+        <button data-ms="16">16</button><button data-ms="32">32</button><button data-ms="48">48</button><button data-ms="64">64</button>
+      </span>
+    </div>
+    <div class="row">
+      <label for="reps">Repetitions</label>
+      <input id="reps" type="number" min="1" max="255" value="10">
+    </div>
+    <div class="row">
+      <label></label>
+      <button id="sendBtn" class="primary" disabled>Send</button>
+      <span id="txResult"></span>
+    </div>
+  </section>
+
+  <section id="logSection">
+    <div class="row" style="margin:0 0 8px">
+      <h2 style="margin:0">Communications</h2>
+      <button id="clearBtn" style="margin-left:auto">Clear</button>
+    </div>
+    <pre id="log"></pre>
+  </section>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

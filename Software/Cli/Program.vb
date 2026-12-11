@@ -101,6 +101,7 @@ Namespace Global.RfAnalyzer.Cli
             If Not String.IsNullOrWhiteSpace(enumerationDiagnostic) Then
                 Console.Error.WriteLine(enumerationDiagnostic)
             End If
+            Dim hidCount As Integer = HidAnalyzerLink.FindDevices().Count
 
             If outputFormat = OutputFormat.JsonLines Then
                 For Each device As SerialDeviceInfo In devices
@@ -108,9 +109,15 @@ Namespace Global.RfAnalyzer.Cli
                                       """,""description"":""" & JsonEscape(device.Description) &
                                       """,""known_usb_candidate"":" & If(device.IsKnownUsbBridge, "true", "false") & "}")
                 Next
-            ElseIf devices.Count = 0 Then
-                Console.WriteLine("No serial ports found.")
+                For i As Integer = 1 To hidCount
+                    Console.WriteLine("{""type"":""hid"",""name"":""hid"",""description"":""RF Analyzer USB (HID) 04D8:003F"",""known_usb_candidate"":true}")
+                Next
+            ElseIf devices.Count = 0 AndAlso hidCount = 0 Then
+                Console.WriteLine("No serial ports or HID analyzers found.")
             Else
+                For i As Integer = 1 To hidCount
+                    Console.WriteLine("hid [discovery candidate] - RF Analyzer USB (HID) 04D8:003F")
+                Next
                 For Each device As SerialDeviceInfo In devices
                     Dim candidate As String = If(device.IsKnownUsbBridge, " [discovery candidate]", String.Empty)
                     Dim description As String = If(String.IsNullOrWhiteSpace(device.Description),
@@ -158,14 +165,16 @@ Namespace Global.RfAnalyzer.Cli
             Dim ackTimeout As Integer = options.GetInteger("ack-timeout-ms", defaultAckTimeout, 1, Integer.MaxValue)
             Dim ack As RxReport = Nothing
 
-            Using port As SerialPort = CreateSerialPort(portName, baudRate)
-                port.WriteTimeout = writeTimeout
-                port.Open()
-                port.DiscardInBuffer()
-                port.Write(frame, 0, frame.Length)
+            Using link As IAnalyzerLink = CreateLink(portName, baudRate)
+                Dim serial As SerialAnalyzerLink = TryCast(link, SerialAnalyzerLink)
+                If serial IsNot Nothing Then serial.WriteTimeout = writeTimeout
+                link.Open()
+                link.DiscardInput()
+                link.Write(frame)
                 If waitForAck Then
-                    ack = WaitForTransmitAck(port, code24, pulse, repetitions, ackTimeout)
+                    ack = WaitForTransmitAck(link, code24, pulse, repetitions, ackTimeout)
                 End If
+                portName = link.Name
             End Using
 
             WriteTransmitResult(frame, code24, pulse, repetitions, outputFormat, portName, waitForAck, ack)
@@ -190,7 +199,7 @@ Namespace Global.RfAnalyzer.Cli
         ''' Reads until the device reports that this TX command finished (or was
         ''' rejected). RF reports that arrive meanwhile are ignored.
         ''' </summary>
-        Private Function WaitForTransmitAck(ByVal port As SerialPort,
+        Private Function WaitForTransmitAck(ByVal link As IAnalyzerLink,
                                             ByVal code24 As UInteger,
                                             ByVal frameMilliseconds As Integer,
                                             ByVal repetitions As Integer,
@@ -201,14 +210,10 @@ Namespace Global.RfAnalyzer.Cli
 
             While timer.ElapsedMilliseconds < timeoutMilliseconds
                 Dim remaining As Long = timeoutMilliseconds - timer.ElapsedMilliseconds
-                port.ReadTimeout = CInt(Math.Max(1L, Math.Min(100L, remaining)))
-
-                Dim bytesRead As Integer
-                Try
-                    bytesRead = port.Read(buffer, 0, buffer.Length)
-                Catch ex As TimeoutException
+                Dim bytesRead As Integer = link.Read(buffer, 0, buffer.Length, CInt(Math.Max(1L, Math.Min(100L, remaining))))
+                If bytesRead <= 0 Then
                     Continue While
-                End Try
+                End If
 
                 For Each report As RxReport In parser.Push(buffer, 0, bytesRead)
                     If report.Kind = RxReportKind.TransmitAck AndAlso
@@ -226,7 +231,7 @@ Namespace Global.RfAnalyzer.Cli
         Private Sub RunListen(ByVal options As CliOptions)
             options.EnsureOnly("port", "baud", "format", "count", "duration-ms", "read-timeout", "min-repeats", "no-stats", "help")
             If options.HasFlag("help") Then
-                Console.WriteLine("Usage: RfAnalyzer.Cli listen [--port auto|COM3] [--baud 250000]")
+                Console.WriteLine("Usage: RfAnalyzer.Cli listen [--port auto|COM3|hid] [--baud 250000]")
                 Console.WriteLine("       [--count N] [--duration-ms N] [--format text|jsonl|hex] [--no-stats]")
                 Console.WriteLine("       [--min-repeats N]  output a code only after N identical consecutive")
                 Console.WriteLine("                          frames (default 2; 1 shows every frame, noise included)")
@@ -260,28 +265,31 @@ Namespace Global.RfAnalyzer.Cli
             AddHandler Console.CancelKeyPress, cancelHandler
 
             Try
-                Using port As SerialPort = CreateSerialPort(portName, baudRate)
+                Using link As IAnalyzerLink = CreateLink(portName, baudRate)
                     Dim errorHandler As SerialErrorReceivedEventHandler =
                         Sub(sender As Object, eventArgs As SerialErrorReceivedEventArgs)
                             serialErrors.Record(eventArgs.EventType)
                         End Sub
 
-                    AddHandler port.ErrorReceived, errorHandler
+                    Dim serial As SerialAnalyzerLink = TryCast(link, SerialAnalyzerLink)
+                    If serial IsNot Nothing Then
+                        AddHandler serial.ErrorReceived, errorHandler
+                        serial.WriteTimeout = 1000
+                    End If
                     Try
-                        port.Open()
-                        port.WriteTimeout = 1000
+                        link.Open()
                         timer.Start()
 
                         ' Firmware 1.4+ receives only while the host keeps talking to
                         ' it: repeat the identity query. Older firmware just answers
                         ' it, and its reply is not an RF code.
                         Dim keepAliveAt As Long = 0
-                        SendKeepAlive(port)
+                        SendKeepAlive(link)
 
                         While Not IsCancellationRequested()
                             If timer.ElapsedMilliseconds - keepAliveAt >= RfProtocolV1.SessionKeepAliveMilliseconds Then
                                 keepAliveAt = timer.ElapsedMilliseconds
-                                SendKeepAlive(port)
+                                SendKeepAlive(link)
                             End If
                             If durationMilliseconds > 0 AndAlso timer.ElapsedMilliseconds >= durationMilliseconds Then
                                 Exit While
@@ -296,12 +304,8 @@ Namespace Global.RfAnalyzer.Cli
                             If pollTimeout = 0 Then
                                 Exit While
                             End If
-                            port.ReadTimeout = pollTimeout
-
-                            Dim bytesRead As Integer = 0
-                            Try
-                                bytesRead = port.Read(buffer, 0, buffer.Length)
-                            Catch ex As TimeoutException
+                            Dim bytesRead As Integer = link.Read(buffer, 0, buffer.Length, pollTimeout)
+                            If bytesRead <= 0 Then
                                 ' Poll frequently so Ctrl+C and --duration-ms
                                 ' remain responsive, but retain a partial frame
                                 ' until the configured inter-byte timeout expires.
@@ -309,10 +313,6 @@ Namespace Global.RfAnalyzer.Cli
                                    timer.ElapsedMilliseconds - lastDataAtMilliseconds >= readTimeout Then
                                     parser.FlushIncomplete()
                                 End If
-                                Continue While
-                            End Try
-
-                            If bytesRead <= 0 Then
                                 Continue While
                             End If
 
@@ -334,7 +334,7 @@ Namespace Global.RfAnalyzer.Cli
                             Next
                         End While
                     Finally
-                        RemoveHandler port.ErrorReceived, errorHandler
+                        If serial IsNot Nothing Then RemoveHandler serial.ErrorReceived, errorHandler
                     End Try
                 End Using
             Finally
@@ -494,33 +494,59 @@ Namespace Global.RfAnalyzer.Cli
                 Return requestedName
             End If
 
+            ' COM ports are probed with the identity query; the HID analyzer has its own USB ID.
+            Dim hidCount As Integer = HidAnalyzerLink.FindDevices().Count
             Dim discovery As SerialDiscoveryResult = SerialDeviceDiscovery.Discover()
             If discovery.Status = SerialDiscoveryStatus.Found Then
-                Return discovery.SelectedDevice.Name
+                If hidCount = 0 Then
+                    Return discovery.SelectedDevice.Name
+                End If
+                Throw New InvalidOperationException(
+                    "An analyzer answered on " & discovery.SelectedDevice.Name &
+                    " and another one is connected as HID. Choose with --port " &
+                    discovery.SelectedDevice.Name & " or --port hid.")
+            End If
+            If hidCount > 0 AndAlso discovery.Status = SerialDiscoveryStatus.None Then
+                Return HidPortName
+            End If
+            If hidCount > 0 Then
+                Throw New InvalidOperationException(
+                    discovery.Diagnostic & " An analyzer is also connected as HID: use --port hid for it, or --port COMx.")
             End If
 
             Throw New InvalidOperationException(
-                discovery.Diagnostic & " Specify --port COMx to bypass automatic discovery.")
+                discovery.Diagnostic & " Specify --port COMx (or --port hid) to bypass automatic discovery.")
         End Function
 
-        Private Sub SendKeepAlive(ByVal port As SerialPort)
+        Private Const HidPortName As String = "hid"
+
+        ''' <summary>
+        ''' COMx: CH340 board, or the native-USB analyzer in CDC mode.
+        ''' hid: the native-USB analyzer in HID mode.
+        ''' </summary>
+        Private Function CreateLink(ByVal portName As String, ByVal baudRate As Integer) As IAnalyzerLink
+            If Not portName.Equals(HidPortName, StringComparison.OrdinalIgnoreCase) Then
+                Return New SerialAnalyzerLink(portName, baudRate)
+            End If
+            Dim paths As IList(Of String) = HidAnalyzerLink.FindDevices()
+            If paths.Count = 0 Then
+                Throw New InvalidOperationException("No analyzer connected as HID (USB 04D8:003F).")
+            End If
+            If paths.Count > 1 Then
+                Throw New InvalidOperationException(paths.Count.ToString(CultureInfo.InvariantCulture) &
+                    " analyzers are connected as HID: leave only one connected.")
+            End If
+            Return New HidAnalyzerLink(paths(0))
+        End Function
+
+        Private Sub SendKeepAlive(ByVal link As IAnalyzerLink)
             Dim command As Byte() = SerialDeviceDiscovery.GetLegacyProbeCommand()
             Try
-                port.Write(command, 0, command.Length)
+                link.Write(command)
             Catch ex As TimeoutException
                 ' The next keep-alive will try again.
             End Try
         End Sub
-
-        Private Function CreateSerialPort(ByVal portName As String, ByVal baudRate As Integer) As SerialPort
-            Dim port As New SerialPort(portName, baudRate, Parity.None, 8, StopBits.One)
-            port.Handshake = Handshake.None
-            port.DtrEnable = False
-            port.RtsEnable = False
-            port.ReadBufferSize = 65536
-            port.WriteBufferSize = 2048
-            Return port
-        End Function
 
         Private Sub WriteTransmitResult(ByVal frame As Byte(),
                                         ByVal code24 As UInteger,
@@ -789,7 +815,7 @@ Namespace Global.RfAnalyzer.Cli
             Console.WriteLine("Usage: RfAnalyzer.Cli " & command & " --code AABBCC [options]")
             Console.WriteLine("   or: RfAnalyzer.Cli " & command & " --button D0 --address AABB [--inverted] [options]")
             If command <> "encode" Then
-                Console.WriteLine("       [--port auto|COM3] [--baud 250000] [--write-timeout 2000]")
+                Console.WriteLine("       [--port auto|COM3|hid] [--baud 250000] [--write-timeout 2000]")
                 Console.WriteLine("       [--no-wait] [--ack-timeout-ms N]")
             End If
             Console.WriteLine("       [--frame-ms 10..100] [--reps 1..255 | --hold-ms N]")
@@ -805,7 +831,7 @@ Namespace Global.RfAnalyzer.Cli
             Console.WriteLine("Commands:")
             Console.WriteLine("  help     Show this help.")
             Console.WriteLine("  version  Show the program version.")
-            Console.WriteLine("  ports    List available serial ports.")
+            Console.WriteLine("  ports    List serial ports and analyzers connected as HID.")
             Console.WriteLine("  encode   Build a 7-byte transmit frame without opening a port.")
             Console.WriteLine("  send     Build and write a transmit frame. 'press' is an alias.")
             Console.WriteLine("  listen   Read and decode 13-byte receive reports until stopped.")
@@ -816,6 +842,7 @@ Namespace Global.RfAnalyzer.Cli
             Console.WriteLine("Transmit defaults: 32 ms nominal frame duration, 10 repetitions.")
             Console.WriteLine("If --port is omitted or set to auto, the device is selected by its protocol signature.")
             Console.WriteLine("Automatic discovery probes only known USB bridge candidates; --port COMx bypasses that probe.")
+            Console.WriteLine("--port hid uses the native-USB analyzer in HID mode (04D8:003F); auto finds it too.")
             Console.WriteLine("send waits until the device confirms the burst has finished (--no-wait skips it).")
             Console.WriteLine()
             Console.WriteLine("Exit codes: 0 ok, 1 unexpected, 2 usage, 3 serial, 4 no TX ack, 5 TX rejected by the device.")

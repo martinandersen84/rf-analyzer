@@ -51,6 +51,9 @@
     <Compile Include="..\RfProtocol.vb">
       <Link>RfProtocol.vb</Link>
     </Compile>
+    <Compile Include="..\AnalyzerLink.vb">
+      <Link>AnalyzerLink.vb</Link>
+    </Compile>
     <Compile Include="..\SerialDeviceDiscovery.vb">
       <Link>SerialDeviceDiscovery.vb</Link>
     </Compile>

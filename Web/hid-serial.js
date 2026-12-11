@@ -1,6 +1,6 @@
 // WebHID transport for the native-USB analyzer built in HID mode (PIC16F1455,
-// firmware build.ps1 -Hid): open index.html?hid. It looks like navigator.serial
-// to app.js, so the rest of the page is the same as with the serial port.
+// firmware build.ps1 -Hid): the page's Connect HID button. It looks like
+// navigator.serial to app.js, so the rest of the page is the same as with a port.
 //
 // Each 64-byte HID report carries the same bytes as the serial port:
 //   byte 0      number of useful bytes (0..63)
@@ -22,6 +22,7 @@ class HidPort {
     this.writable = null;
     this.controller = null;
     this.onReport = null;
+    this.isHid = true;
   }
 
   getInfo() { return { usbVendorId: this.device.vendorId, usbProductId: this.device.productId }; }

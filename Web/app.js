@@ -1,18 +1,20 @@
-// RF Analyzer web app: Web Serial connection, receive with the repeat filter
+// RF Analyzer web app: Web Serial or WebHID connection, receive with the repeat filter
 // and the code breakdown of the Windows application, visual and hexadecimal
 // send with TX acknowledgement. Protocol: protocol.js; codes: remote.js.
 import * as rf from './protocol.js';
 import * as remote from './remote.js';
+import { hidSerial } from './hid-serial.js';
 
-// index.html?hid: the same page over WebHID, for the native-USB analyzer built in
-// HID mode (hid-serial.js looks like navigator.serial).
-const useHid = new URLSearchParams(location.search).has('hid');
-const serialApi = useHid ? (await import('./hid-serial.js')).hidSerial : navigator.serial;
+// Two ways in, same page: Web Serial for the CH340 board and the native-USB
+// analyzer in CDC mode, WebHID for the native-USB analyzer in HID mode
+// (hid-serial.js looks like navigator.serial). Either is null when the browser lacks it.
+const serialApi = navigator.serial ?? null;
+const apis = [serialApi, hidSerial].filter(Boolean);
 
 const $ = (id) => document.getElementById(id);
 const ui = {
   dot: $('statusDot'), status: $('statusText'),
-  connect: $('connectBtn'), disconnect: $('disconnectBtn'),
+  connect: $('connectBtn'), connectHid: $('connectHidBtn'), disconnect: $('disconnectBtn'),
   inv8: $('inv8'),
   lastCode: $('lastCode'), codeType: $('codeType'), codeDesc: $('codeDesc'),
   rxBits: $('rxBits'), rxOrder: $('rxOrder'), rxPattern: $('rxPattern'),
@@ -79,7 +81,8 @@ function portName(p) {
 
 function refreshControls() {
   const open = port !== null;
-  ui.connect.hidden = open;
+  ui.connect.hidden = open || !serialApi;
+  ui.connectHid.hidden = open || !hidSerial;
   ui.disconnect.hidden = !open;
   ui.hexSend.disabled = ui.visualSend.disabled = !open || pendingTx !== null;
   ui.useRx.disabled = lastRx === null;
@@ -105,7 +108,7 @@ async function openPort(candidate, how) {
   port = candidate;
   parser = new rf.FrameParser();
   device = null;
-  log(`Opened ${portName(port)} at ${rf.BAUD_RATE} baud (${how}).`);
+  log(`Opened ${portName(port)} ${port.isHid ? 'over USB HID' : `at ${rf.BAUD_RATE} baud`} (${how}).`);
   readLoopDone = readLoop();
   refreshControls();
   infoRetries = 1;
@@ -519,21 +522,23 @@ function init() {
   ui.helpClose.addEventListener('click', () => ui.helpDlg.close());
   onChannelsChanged();
 
-  if (!serialApi) {
+  if (apis.length === 0) {
     $('unsupported').style.display = 'block';
     ui.connect.disabled = true;
-    setStatus(useHid ? 'WebHID not available' : 'Web Serial not available', 'bad');
+    setStatus('Web Serial and WebHID not available', 'bad');
     return;
   }
 
-  ui.connect.addEventListener('click', async () => {
+  const choose = (api, options) => async () => {
     try {
-      const chosen = await serialApi.requestPort({ filters: rf.CH340_FILTERS });
+      const chosen = await api.requestPort(options);
       await openPort(chosen, 'chosen by you');
     } catch (e) {
       if (e.name !== 'NotFoundError') log(`Could not select a port: ${e.message}`);
     }
-  });
+  };
+  if (serialApi) ui.connect.addEventListener('click', choose(serialApi, { filters: rf.CH340_FILTERS }));
+  if (hidSerial) ui.connectHid.addEventListener('click', choose(hidSerial));
   ui.disconnect.addEventListener('click', () => closePort('Port closed.'));
   ui.hexSend.addEventListener('click', sendHex);
   ui.hex.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !ui.hexSend.disabled) sendHex(); });
@@ -561,12 +566,14 @@ function init() {
   ui.clear.addEventListener('click', () => { ui.log.textContent = ''; ui.history.textContent = ''; frames = 0; shown = 0; updateStats(); });
 
   // Hot-plug: reopen a port this site was already allowed to use.
-  serialApi.addEventListener('connect', (e) => {
-    if (!port) openPort(e.target, 'plugged in');
-  });
-  serialApi.addEventListener('disconnect', (e) => {
-    if (port && e.target === port) closePort('The analyzer was disconnected.');
-  });
+  for (const api of apis) {
+    api.addEventListener('connect', (e) => {
+      if (!port) openPort(e.target, 'plugged in');
+    });
+    api.addEventListener('disconnect', (e) => {
+      if (port && e.target === port) closePort('The analyzer was disconnected.');
+    });
+  }
 
   syncPresets();
   refreshControls();
@@ -579,15 +586,15 @@ function init() {
 
 // Ports granted on an earlier visit open without asking again.
 async function autoOpen() {
-  const granted = (await serialApi.getPorts()).filter((p) => useHid ||
-    rf.CH340_FILTERS.some((f) => p.getInfo().usbVendorId === f.usbVendorId && p.getInfo().usbProductId === f.usbProductId));
+  const serialPorts = serialApi ? (await serialApi.getPorts()).filter((p) =>
+    rf.CH340_FILTERS.some((f) => p.getInfo().usbVendorId === f.usbVendorId && p.getInfo().usbProductId === f.usbProductId)) : [];
+  const granted = serialPorts.concat(hidSerial ? await hidSerial.getPorts() : []);
   if (granted.length === 1) {
     await openPort(granted[0], 'remembered');
   } else if (granted.length > 1) {
     log(`${granted.length} allowed analyzers are plugged in: press Connect to choose one.`);
   } else {
-    log(useHid ? 'Press Connect and choose the RF Analyzer (HID).'
-      : 'Press Connect and choose the RF Analyzer (USB-SERIAL CH340) port.');
+    log('Press Connect COM for the CH340 board or the USB analyzer as a COM port (CDC), or Connect HID for the USB analyzer in HID mode.');
   }
 }
 

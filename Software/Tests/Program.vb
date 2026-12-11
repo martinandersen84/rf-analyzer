@@ -26,6 +26,7 @@ Namespace Global.RfAnalyzer.Protocol.Tests
             RunTest("Device frames: info and TX ack", AddressOf TestDeviceFrames)
             RunTest("Repeat filter drops isolated codes", AddressOf TestRepeatFilter)
             RunTest("Transmit timing helpers", AddressOf TestTimingHelpers)
+            RunTest("HID reports of the native-USB analyzer", AddressOf TestHidReports)
             RunTest("Update check: software tags and newest release", AddressOf TestUpdateCheck)
             RunTest("Serial discovery policy and signature", AddressOf RfAnalyzer.Serial.Tests.SerialDeviceDiscoveryTests.RunAll)
 
@@ -251,6 +252,36 @@ Namespace Global.RfAnalyzer.Protocol.Tests
             report = RfProtocolV1.ParseReceiveFrame(original)
             original(2) = 0
             AssertEqual(&HABCDEFUI, report.Code24, "RxReport must clone the caller's frame.")
+        End Sub
+
+        Private Sub TestHidReports()
+            ' Byte 0 = number of protocol bytes, then the bytes, padded to 64.
+            Dim command As Byte() = RfProtocolV1.BuildTransmitFrame(&H123456UI, 32, 10)
+            Dim reports As IList(Of Byte()) = RfAnalyzer.Serial.HidReportCodec.Pack(command)
+            AssertEqual(1, reports.Count)
+            AssertEqual(64, reports(0).Length)
+            AssertEqual(CByte(7), reports(0)(0))
+            AssertBytes(command, RfAnalyzer.Serial.HidReportCodec.Unpack(reports(0), 0, 64))
+            AssertEqual(CByte(0), reports(0)(8))
+
+            ' Longer writes are split into 63-byte pieces.
+            Dim longData(99) As Byte
+            For i As Integer = 0 To longData.Length - 1
+                longData(i) = CByte(i)
+            Next
+            reports = RfAnalyzer.Serial.HidReportCodec.Pack(longData)
+            AssertEqual(2, reports.Count)
+            AssertEqual(CByte(63), reports(0)(0))
+            AssertEqual(CByte(37), reports(1)(0))
+            AssertEqual(CByte(63), reports(1)(1))
+
+            ' A count larger than the report is clamped; an empty report gives nothing.
+            Dim bogus(63) As Byte
+            bogus(0) = 200
+            AssertEqual(63, RfAnalyzer.Serial.HidReportCodec.Unpack(bogus, 0, 64).Length)
+            AssertEqual(0, RfAnalyzer.Serial.HidReportCodec.Unpack(New Byte(63) {}, 0, 64).Length)
+            AssertEqual(5, RfAnalyzer.Serial.HidReportCodec.Unpack(New Byte() {5, 1, 2, 3, 4, 5, 6}, 0, 7).Length)
+            AssertEqual(2, RfAnalyzer.Serial.HidReportCodec.Unpack(New Byte() {5, 1, 2}, 0, 3).Length)
         End Sub
 
         Private Sub TestTimingHelpers()

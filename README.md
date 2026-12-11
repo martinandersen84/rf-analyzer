@@ -382,6 +382,11 @@ command summary and `COMMAND --help` for that command's options:
 Commands that need hardware use protocol-based discovery when `--port` is
 omitted or set to `auto`. Supply `--port COM3` to bypass discovery deliberately.
 
+The native-USB analyzer in development (`Firmware/RF Analyzer USB.X`) appears
+as a COM port in its CDC build and as `hid` in its HID build: `--port hid`
+selects it, and `auto` also finds it when it is the only analyzer connected.
+With a COM analyzer and an HID one connected, `auto` asks you to choose.
+
 ### Build a command without hardware
 
 ```powershell

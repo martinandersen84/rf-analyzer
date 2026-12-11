@@ -27,8 +27,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Protocol tests
-        run: node --test Web/protocol.test.mjs
+      - name: Protocol and decoding tests
+        run: node --test Web/protocol.test.mjs Web/remote.test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

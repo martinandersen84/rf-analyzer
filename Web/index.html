@@ -3,54 +3,132 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RF Analyzer (web prototype)</title>
+<title>RF Analyzer</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%231d4ed8'/%3E%3Cstop offset='1' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='14' fill='url(%23g)'/%3E%3Cpath d='M32 26 L22 54 M32 26 L42 54 M26 43 H38' stroke='%23fff' stroke-width='4' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='32' cy='23' r='4' fill='%23fff'/%3E%3Cpath d='M22 14 a14 14 0 0 0 0 18 M42 14 a14 14 0 0 1 0 18' stroke='%23fff' stroke-width='3.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
   :root {
-    --accent: #1d63d8; --accent-hover: #1852b8; --accent-press: #134296;
-    --bg: #f3f4f6; --card: #ffffff; --border: #d4d8de; --text: #1f2328; --muted: #6b7280;
+    --accent: #1d63d8; --accent-hover: #1852b8; --accent-press: #134296; --accent-soft: #e8f0fc;
+    --bg: #f3f4f6; --card: #ffffff; --border: #d4d8de; --line: #eceef1; --text: #1f2328; --muted: #6b7280;
     --ok: #22a054; --busy: #e69614; --off: #969ba2; --bad: #c62828;
+    --high: #22a054; --float: #8d939b; --lfloat: #d93025;
     --mono: Consolas, "Cascadia Mono", ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
   body { margin: 0; font: 14px/1.4 "Segoe UI", system-ui, sans-serif; color: var(--text); background: var(--bg); }
-  header { display: flex; align-items: center; gap: 12px; padding: 12px 20px; background: var(--card); border-bottom: 1px solid var(--border); }
+  header { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 10px 20px; background: var(--card); border-bottom: 1px solid var(--border); }
   header h1 { font-size: 17px; margin: 0; font-weight: 600; }
-  header .tag { font-size: 12px; color: var(--muted); }
   #status { margin-left: auto; display: flex; align-items: center; gap: 8px; color: var(--muted); }
   .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--off); flex: none; }
   .dot.ok { background: var(--ok); } .dot.busy { background: var(--busy); } .dot.bad { background: var(--bad); }
-  main { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; padding: 16px 20px; max-width: 1100px; margin: 0 auto; }
-  section { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }
-  section h2 { font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 0 0 10px; }
-  #logSection { grid-column: 1 / -1; }
-  button { font: inherit; border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 6px 14px; cursor: pointer; }
-  button:hover:not(:disabled) { background: #e8f0fc; }
+  .toolbar { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; max-width: 1180px; margin: 14px auto 0; padding: 0 20px; }
+  .toolbar .label { color: var(--muted); font-size: 13px; }
+  .seg { display: inline-flex; border: 1px solid var(--border); border-radius: 7px; overflow: hidden; background: #fff; }
+  .seg label { position: relative; padding: 5px 14px; cursor: pointer; border-right: 1px solid var(--border); user-select: none; }
+  .seg label:last-child { border-right: 0; }
+  .seg input { position: absolute; opacity: 0; pointer-events: none; }
+  .seg label:has(input:checked) { background: var(--accent); color: #fff; font-weight: 600; }
+  .seg label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: -2px; }
+  main { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; padding: 14px 20px 20px; max-width: 1180px; margin: 0 auto; }
+  section { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 16px 14px; min-width: 0; }
+  .span2 { grid-column: span 2; } .span3 { grid-column: 1 / -1; }
+  h2 { font-size: 12.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 10px; }
+  h3 { font-size: 13px; font-weight: 600; margin: 0 0 8px; }
+  button { font: inherit; border: 1px solid var(--border); background: #fff; border-radius: 6px; padding: 5px 13px; cursor: pointer; color: var(--text); }
+  button:hover:not(:disabled) { background: var(--accent-soft); }
   button:disabled { background: #eceded; color: #9aa0a6; cursor: default; }
   button.primary { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
   button.primary:hover:not(:disabled) { background: var(--accent-hover); }
   button.primary:active:not(:disabled) { background: var(--accent-press); }
   button.primary:disabled { background: #eceded; border-color: var(--border); color: #9aa0a6; }
-  input { font: inherit; border: 1px solid var(--border); border-radius: 6px; padding: 5px 8px; }
+  input[type=number], input[type=text] { font: inherit; border: 1px solid var(--border); border-radius: 6px; padding: 4px 8px; }
   input:disabled { background: #f6f6f7; color: #9aa0a6; }
+  label.check { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; user-select: none; }
+  label.check:has(input:disabled) { color: #9aa0a6; cursor: default; }
   .mono { font-family: var(--mono); }
+  .muted { color: var(--muted); }
   .row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 8px 0; }
-  .row label { color: var(--muted); min-width: 96px; }
-  #lastCode { font: 600 28px var(--mono); letter-spacing: .04em; }
-  #lastBits { font: 14px var(--mono); color: var(--muted); }
-  .kv { display: grid; grid-template-columns: auto 1fr; gap: 2px 14px; margin-top: 8px; }
-  .kv dt { color: var(--muted); } .kv dd { margin: 0; font-family: var(--mono); }
+  .row > .lbl { color: var(--muted); min-width: 92px; }
+
+  /* received */
+  .rxTop { display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; margin-bottom: 6px; }
+  #lastCode { font: 600 30px var(--mono); letter-spacing: .04em; }
+  #codeType { font-weight: 700; }
+  .kv { display: grid; grid-template-columns: 92px 1fr; gap: 5px 10px; margin: 0; }
+  .kv dt { color: var(--muted); } .kv dd { margin: 0; min-width: 0; }
+  #rxBits, #rxOrder { font: 13.5px var(--mono); white-space: pre; }
+  #rxOrder { color: var(--accent); }
   #stats { font-size: 12px; color: var(--muted); }
-  #history { list-style: none; margin: 10px 0 0; padding: 0; max-height: 150px; overflow: auto; font: 13px var(--mono); }
-  #history li { display: flex; justify-content: space-between; padding: 3px 0; border-bottom: 1px solid #f0f1f3; }
+  #timing .kv { grid-template-columns: 1fr auto; }
+  #timing dd { font-family: var(--mono); text-align: right; }
+
+  /* buttons and address */
+  .dbtns { display: flex; gap: 6px; flex-wrap: wrap; }
+  .dbtn { min-width: 40px; padding: 5px 0; text-align: center; border: 1px solid #b9bec6; border-radius: 6px; font: 600 13px var(--mono); background: #fff; }
+  .dbtn.high { background: var(--high); border-color: var(--high); color: #fff; }
+  .dbtn.float { background: var(--float); border-color: var(--float); color: #fff; }
+  .legend { display: flex; gap: 12px; margin-top: 10px; font-size: 12px; color: var(--muted); }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; border: 1px solid #b9bec6; }
+  #addrSvg { display: block; margin: 2px 0 8px; }
+  #addrSvg text { font: 11px "Segoe UI", system-ui, sans-serif; fill: var(--muted); }
+
+  /* history */
+  #history { list-style: none; margin: 0; padding: 0; max-height: 170px; overflow: auto; font: 13px var(--mono); }
+  #history li { display: flex; justify-content: space-between; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--line); }
   #history li span:last-child { color: var(--muted); }
-  #hexInput { width: 120px; font: 600 18px var(--mono); text-transform: uppercase; }
-  #frameMs, #reps, #minRepeats { width: 70px; }
-  .presets button { padding: 4px 10px; }
+  #history:empty::before { content: 'Codes received appear here.'; color: var(--muted); font-family: "Segoe UI", system-ui, sans-serif; }
+
+  /* send */
+  .sendHead { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+  .sendHead h2 { margin: 0; }
+  #txResult { font-size: 13px; color: var(--muted); }
+  #txResult.ok { color: var(--ok); } #txResult.bad { color: var(--bad); }
+  .sendGrid { display: grid; grid-template-columns: 230px 1fr 260px; gap: 22px; }
+  .sendGrid > div { min-width: 0; }
+  .sendGrid > div + div { border-left: 1px solid var(--line); padding-left: 22px; }
+  #frameMs, #reps, #minRepeats { width: 68px; }
+  .presets { display: inline-flex; gap: 4px; }
+  .presets button { padding: 3px 9px; }
   .presets button.on { border-color: var(--accent); color: var(--accent); font-weight: 600; }
-  #txResult { min-height: 20px; font-size: 13px; }
-  #log { height: 190px; overflow: auto; margin: 0; padding: 8px; background: #fafbfc; border: 1px solid #e5e7eb; border-radius: 6px; font: 12.5px/1.45 var(--mono); white-space: pre; }
-  #unsupported { display: none; margin: 16px 20px 0; padding: 12px 16px; border-radius: 8px; background: #fdecea; color: #7f1d1d; border: 1px solid #f5c2c0; }
-  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+  table.vgrid { border-collapse: collapse; margin: 4px 0 8px; }
+  .vgrid th { font: 600 12px "Segoe UI", system-ui, sans-serif; color: var(--muted); width: 24px; height: 20px; text-align: center; }
+  .vgrid th.rowh { width: 22px; text-align: left; }
+  .vgrid th.rowh.lf { color: var(--lfloat); }
+  .vgrid td { width: 24px; height: 24px; text-align: center; padding: 0; }
+  .vgrid input { width: 15px; height: 15px; margin: 0; accent-color: var(--accent); cursor: pointer; }
+  .vgrid input.lf { accent-color: var(--lfloat); }
+  .vgrid input:disabled { cursor: default; }
+  .vgrid th.off { color: #c3c7cd; }
+  .sbtns { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+  .sbtn { min-width: 40px; padding: 5px 0; font: 600 13px var(--mono); }
+  .sbtn.high, .sbtn.high:hover:not(:disabled) { background: var(--high); border-color: var(--high); color: #fff; }
+  .sbtn.float, .sbtn.float:hover:not(:disabled) { background: var(--float); border-color: var(--float); color: #fff; }
+  #visualHex { font: 600 15px var(--mono); }
+  #hexInput { width: 118px; font: 600 18px var(--mono); text-transform: uppercase; }
+
+  /* log */
+  .logHead { display: flex; align-items: center; margin-bottom: 8px; }
+  .logHead h2 { margin: 0; }
+  .logHead button { margin-left: auto; }
+  #log { height: 180px; overflow: auto; margin: 0; padding: 8px; background: #fafbfc; border: 1px solid #e5e7eb; border-radius: 6px; font: 12.5px/1.45 var(--mono); white-space: pre; }
+  #unsupported { display: none; max-width: 1140px; margin: 14px auto 0; padding: 12px 16px; border-radius: 8px; background: #fdecea; color: #7f1d1d; border: 1px solid #f5c2c0; }
+
+  dialog { max-width: 720px; border: 1px solid var(--border); border-radius: 10px; padding: 0; box-shadow: 0 12px 40px rgba(0,0,0,.18); }
+  dialog::backdrop { background: rgba(15,23,42,.35); }
+  .dlgHead { display: flex; align-items: center; padding: 12px 18px; border-bottom: 1px solid var(--line); position: sticky; top: 0; background: #fff; }
+  .dlgHead h2 { margin: 0; }
+  .dlgHead button { margin-left: auto; }
+  .dlgBody { padding: 4px 22px 18px; max-height: 70vh; overflow: auto; }
+  .dlgBody h3 { margin: 16px 0 4px; }
+  .dlgBody p, .dlgBody li { margin: 4px 0; }
+  .dlgBody ul { padding-left: 20px; margin: 4px 0; }
+
+  @media (max-width: 1000px) {
+    main { grid-template-columns: 1fr 1fr; }
+    .span2 { grid-column: 1 / -1; }
+    .sendGrid { grid-template-columns: 1fr; }
+    .sendGrid > div + div { border-left: 0; padding-left: 0; border-top: 1px solid var(--line); padding-top: 14px; }
+  }
+  @media (max-width: 640px) { main { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
@@ -62,10 +140,11 @@
     <circle cx="32" cy="23" r="4" fill="#fff"/>
     <path d="M22 14 a14 14 0 0 0 0 18 M42 14 a14 14 0 0 1 0 18" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
   </svg>
-  <h1>RF Analyzer</h1><span class="tag">web prototype</span>
+  <h1>RF Analyzer</h1>
   <div id="status"><span class="dot" id="statusDot"></span><span id="statusText">Not connected</span></div>
   <button id="connectBtn" class="primary">Connect</button>
   <button id="disconnectBtn" hidden>Disconnect</button>
+  <button id="helpBtn" title="Help">?</button>
 </header>
 
 <div id="unsupported">
@@ -73,58 +152,151 @@
   (not Firefox or Safari), from https or http://localhost.
 </div>
 
+<div class="toolbar">
+  <span class="label">Remote channels</span>
+  <span class="seg" role="radiogroup" aria-label="Remote channels">
+    <label><input type="radio" name="channels" value="4" checked>4 ch</label>
+    <label><input type="radio" name="channels" value="6">6 ch</label>
+    <label><input type="radio" name="channels" value="8">8 ch</label>
+  </span>
+  <label class="check"><input type="checkbox" id="inv8" disabled>8 ch inverted</label>
+</div>
+
 <main>
-  <section>
-    <h2>Receive</h2>
-    <div id="lastCode">-- -- --</div>
-    <div id="lastBits">0b -------- -------- --------</div>
+  <section class="span2" id="received">
+    <h2>Received</h2>
+    <div class="rxTop">
+      <div id="lastCode">00 00 00</div>
+      <div><span id="codeType">Fixed</span> <span id="codeDesc" class="muted"></span></div>
+    </div>
     <dl class="kv">
-      <dt>Frame</dt><dd id="lastFrame">-</dd>
-      <dt>Quiet time</dt><dd id="lastGap">-</dd>
-      <dt>Received</dt><dd id="lastTime">-</dd>
+      <dt>Bits</dt><dd><div id="rxBits"></div><div id="rxOrder"></div></dd>
+      <dt>Pattern</dt><dd id="rxPattern"></dd>
+      <dt>Button</dt><dd id="rxButtonBits" class="mono"></dd>
+      <dt>Address</dt><dd id="rxAddressBits" class="mono"></dd>
     </dl>
-    <div class="row">
-      <label for="minRepeats">Min. repeats</label>
+    <div class="row" style="margin-top:12px">
+      <span class="lbl">Min. repeats</span>
       <input id="minRepeats" type="number" min="1" max="20" value="2"
              title="A code is shown only after it arrives this many times in a row. 1 shows noise too.">
       <span id="stats"></span>
     </div>
-    <ul id="history"></ul>
+  </section>
+
+  <section id="timing">
+    <h2>Timing</h2>
+    <dl class="kv">
+      <dt>Total time</dt><dd id="tTotal">0.00 ms</dd>
+      <dt>Sync time</dt><dd id="tSync">0.00 ms</dd>
+      <dt>Bit time</dt><dd id="tBit">0 µs</dd>
+      <dt>Osc clk</dt><dd id="tOsc">0 or 0 µs</dd>
+      <dt>Time between signals</dt><dd id="tGap">0.00 ms</dd>
+      <dt>Received at</dt><dd id="tAt">-</dd>
+    </dl>
   </section>
 
   <section>
-    <h2>Send</h2>
-    <div class="row">
-      <label for="hexInput">Code (hex)</label>
-      <input id="hexInput" class="mono" value="00 00 00" maxlength="12" spellcheck="false" autocomplete="off">
-      <button id="useRxBtn" disabled title="Copy the last received code and its frame time">Use last RX</button>
-    </div>
-    <div class="row">
-      <label for="frameMs">Frame (ms)</label>
-      <input id="frameMs" type="number" min="10" max="100" value="32">
-      <span class="presets" id="presets">
-        <button data-ms="16">16</button><button data-ms="32">32</button><button data-ms="48">48</button><button data-ms="64">64</button>
-      </span>
-    </div>
-    <div class="row">
-      <label for="reps">Repetitions</label>
-      <input id="reps" type="number" min="1" max="255" value="10">
-    </div>
-    <div class="row">
-      <label></label>
-      <button id="sendBtn" class="primary" disabled>Send</button>
-      <span id="txResult"></span>
+    <h2>Buttons</h2>
+    <div class="dbtns" id="rxButtons"></div>
+    <div class="legend"><span><i style="background:var(--high);border-color:var(--high)"></i>Pressed</span><span><i style="background:var(--float);border-color:var(--float)"></i>Floating</span><span><i></i>Not pressed</span></div>
+  </section>
+
+  <section>
+    <h2>Address</h2>
+    <svg id="addrSvg" width="260" height="84" role="img" aria-label="Address pins"></svg>
+    <div class="row" style="margin:0">
+      <label class="check"><input type="checkbox" id="invHL">Invert H/L</label>
+      <label class="check"><input type="checkbox" id="invPins">Invert pins</label>
     </div>
   </section>
 
-  <section id="logSection">
-    <div class="row" style="margin:0 0 8px">
-      <h2 style="margin:0">Communications</h2>
-      <button id="clearBtn" style="margin-left:auto">Clear</button>
+  <section>
+    <h2>History</h2>
+    <ul id="history"></ul>
+  </section>
+
+  <section class="span3">
+    <div class="sendHead"><h2>Send</h2><span id="txResult"></span></div>
+    <div class="sendGrid">
+      <div>
+        <h3>Send config</h3>
+        <div class="row"><span class="lbl">Frame (ms)</span><input id="frameMs" type="number" min="10" max="100" value="32"></div>
+        <div class="row"><span class="lbl"></span><span class="presets" id="presets">
+          <button data-ms="16">16</button><button data-ms="32">32</button><button data-ms="48">48</button><button data-ms="64">64</button></span></div>
+        <div class="row"><span class="lbl">Repetitions</span><input id="reps" type="number" min="1" max="255" value="10"></div>
+        <div class="row"><span class="lbl"></span><button id="useRxBtn" disabled title="Copy the last received code to Hex send and its frame time to Frame (ms)">Use last RX</button></div>
+      </div>
+
+      <div>
+        <div class="row" style="margin-top:0">
+          <h3 style="margin:0">Visual send</h3>
+          <label class="check" style="margin-left:auto"><input type="checkbox" id="learning">Learning code</label>
+        </div>
+        <table class="vgrid" id="vgrid"></table>
+        <div class="sbtns" id="sendButtons"></div>
+        <div class="row">
+          <span class="muted">Code</span><span id="visualHex">0x 00 AA AA</span>
+          <button id="visualSendBtn" class="primary" style="margin-left:auto" disabled>Visual send</button>
+        </div>
+      </div>
+
+      <div>
+        <h3>Hexadecimal send</h3>
+        <div class="row">
+          <span class="mono muted">0x</span>
+          <input id="hexInput" type="text" class="mono" value="00 00 00" maxlength="12" spellcheck="false" autocomplete="off">
+          <button id="hexClearBtn">Clear</button>
+        </div>
+        <div class="row"><button id="hexSendBtn" class="primary" disabled>Send</button></div>
+      </div>
     </div>
+  </section>
+
+  <section class="span3">
+    <div class="logHead"><h2>Communications</h2><button id="clearBtn">Clear</button></div>
     <pre id="log"></pre>
   </section>
 </main>
+
+<dialog id="helpDlg">
+  <div class="dlgHead"><h2>Help</h2><button id="helpClose">Close</button></div>
+  <div class="dlgBody">
+    <h3>General</h3>
+    <ul>
+      <li>Emulates the encoders and decoders of most simple remote controls: PT2240/60/62/64/70/72/94, EV1527 and similar.</li>
+      <li>A frame has 24 data bits (3 bytes) and a sync bit, which carries no information.</li>
+      <li>Learning codes have 20 address bits and 4 button bits, and are always 4-channel.</li>
+      <li>Fixed codes use trinary digits, two bits each: HIGH 11, LOW 00, FLOAT 10.</li>
+    </ul>
+    <h3>Connection</h3>
+    <p>Works in Chrome or Edge on a computer. Press Connect and choose the <b>USB-SERIAL CH340</b> port. The browser remembers it: later the page opens the analyzer by itself, and again whenever it is plugged in.</p>
+    <p>Only one program can use the port: close the RF Analyzer Windows application or the CLI first. With firmware 1.4 the analyzer receives only while a program talks to it; the page keeps it active.</p>
+    <h3>Remote channels</h3>
+    <p>How received and sent codes are shown: 4, 6 or 8 channels. 8 ch inverted swaps the button order of 8-channel remotes. A learning code always shows as 4 channels.</p>
+    <h3>Received</h3>
+    <p>The code in bits and hex, broken down into buttons and address. Bits on the left are the most significant.</p>
+    <p>Min. repeats: a code is shown only after it arrives this many times in a row. The receiver picks up noise that decodes as one-off random codes, while a real remote repeats its frame. The default is 2; 1 shows every frame, noise included.</p>
+    <h3>Timing</h3>
+    <ul>
+      <li>Total time: the whole frame (24 bits + sync). Sync time: the sync pulse. Bit time: each bit.</li>
+      <li>Osc clk: the oscillator of the remote's encoder; only approximate, encoders vary.</li>
+      <li>Time between signals: measured by the analyzer between frames; the serial transfer can affect it.</li>
+    </ul>
+    <h3>Buttons and address</h3>
+    <p>Buttons: green pressed, gray floating, white not pressed.</p>
+    <p>Address: centre joined to H is HIGH, to L is LOW; gray centre is FLOAT and red centre a learning float (learning codes only). On fixed-code remotes this matches the pads soldered on the encoder; on learning remotes it is only a visual aid. Invert pins and Invert H/L help match circuits drawn the other way round.</p>
+    <h3>Send</h3>
+    <ul>
+      <li>Frame (ms): duration of one frame, 10 to 100 ms; 16, 32, 48 and 64 are shortcuts. Repetitions: how many frames, 1 to 255.</li>
+      <li>Use last RX copies the last received code and its frame time, to repeat a remote.</li>
+      <li>Visual send builds the code from the address and buttons. On fixed codes other than 8 channels a button cycles through not pressed, pressed (green) and floating (gray).</li>
+      <li>Hexadecimal send sends a known code of 3 bytes.</li>
+      <li>The analyzer confirms each send when it finishes (TX done); the send buttons wait for it.</li>
+    </ul>
+    <h3>Communications</h3>
+    <p>What is sent and received over the serial port. Invalid or lost data is left out.</p>
+  </div>
+</dialog>
 
 <script type="module" src="app.js"></script>
 </body>

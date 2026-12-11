@@ -1,7 +1,11 @@
-# RF Analyzer web prototype
+# RF Analyzer web app
 
 Receives and sends RF codes from a web page through the browser's Web Serial
-API. Same serial protocol as the Windows application (`Software/RfProtocol.vb`).
+API. Same serial protocol as the Windows application (`Software/RfProtocol.vb`)
+and the same panels: remote channels (4, 6, 8, 8 inverted), data breakdown,
+timing, buttons, address with Invert H/L and Invert pins, visual send with
+learning code, hexadecimal send, and the communications log. The decoding
+follows `Software/frmMain.vb` (`DecodeData`, `GetVisualValue`).
 
 Published at **https://rf-analyzer.martinandersen.es** from the `master`
 branch by `.github/workflows/pages.yml`, after the protocol tests pass.
@@ -21,11 +25,14 @@ program can have the port open. Once allowed, the page reopens the analyzer
 by itself on later visits and when it is plugged in again.
 
 Without hardware, http://localhost:8765/?mock uses a simulated analyzer with
-receiver noise and a remote press every 4 seconds.
+receiver noise and a remote press every 4 seconds, alternating a fixed-code
+and a learning-code remote.
 
 ## Files
 
 - `protocol.js`: frames, parser, repeat filter and helpers;
-- `app.js`: connection, receive and send;
+- `remote.js`: code breakdown, address drawing order, timing and visual send;
+- `app.js`: connection, panels, receive and send;
 - `mock-serial.js`: simulated analyzer for `?mock`;
-- `protocol.test.mjs`: tests, run with `node --test Web/protocol.test.mjs`.
+- `protocol.test.mjs`, `remote.test.mjs`: tests, run with
+  `node --test Web/protocol.test.mjs Web/remote.test.mjs`.

@@ -1,6 +1,6 @@
 // Simulated RF Analyzer for trying the page without hardware: open
 // index.html?mock. It answers the identity query and TX commands like
-// firmware 1.3, sends receiver noise, and a remote press every few seconds.
+// firmware 1.4, sends receiver noise, and a remote press every few seconds.
 import * as rf from './protocol.js';
 
 function rxFrame(code24, frameUs, gapUs) {
@@ -34,7 +34,12 @@ export class MockPort {
     const parser = { buf: [] };
     this.writable = new WritableStream({ write: (chunk) => this.onHostBytes(chunk, parser) });
     this.every(350, () => this.noise());
-    this.every(4000, () => this.press(0x00cbee, 59000, 8));
+    // Alternates a fixed-code and a learning-code remote.
+    let learning = false;
+    this.every(4000, () => {
+      this.press(learning ? 0x1813ee : 0x00cbee, learning ? 41000 : 59000, 8);
+      learning = !learning;
+    });
   }
 
   async close() {

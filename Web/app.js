@@ -88,13 +88,8 @@ async function openPort(candidate, how) {
   try {
     await candidate.open({ baudRate: rf.BAUD_RATE });
   } catch (e) {
-    setStatus('Not connected', '');
-    if (e.name === 'InvalidStateError') {
-      log('The port is already open in this page or another tab.');
-    } else {
-      setStatus('Port busy: close the RF Analyzer Windows app', 'bad');
-      log(`Could not open the port (${e.name}: ${e.message}). Only one program can use it: close the RF Analyzer Windows app, the CLI or any other serial program, then press Connect.`);
-    }
+    setStatus('Port already open elsewhere', 'bad');
+    log(`The port is already open in another program or tab (${e.name}). To use it here, close it there and press Connect.`);
     return;
   }
 

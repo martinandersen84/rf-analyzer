@@ -124,8 +124,15 @@ The firmware currently provides:
   `RF_TX_Send()` and measured within 0.4% of nominal;
 - 1 to 255 transmitted repetitions;
 - a TX acknowledgement after every transmit command (accepted or rejected);
-- signal LED on while valid frames keep arriving, off 200 ms after the last one
-  (measured with Timer2 from the last valid frame);
+- RF reception only while a program is connected: it starts with the first
+  command from the PC and stops 5 s after the last one, so an analyzer left
+  plugged in with no program open sends nothing and its LEDs stay off (the
+  Windows application and `listen` repeat the identity query every 2 s while
+  they are open); transmission works at any time;
+- signal LED only for a repeated code (the same code again within 250 ms of
+  the previous frame, as a real remote does; one-off noise codes do not light
+  it), kept on while frames keep arriving and off 200 ms after the last one
+  (measured with Timer2);
 - a side-effect-free identity response for serial-port discovery;
 - UART framing recovery, a ~20 ms inter-byte timeout that discards partial
   commands, and hardware-overrun recovery.
@@ -247,7 +254,7 @@ FF 55 52 46 41 00 00
 Compatible firmware replies:
 
 ```text
-FF 55 52 46 41 52 46 41 01 00 00 00 07
+FF 55 52 46 41 52 46 41 01 00 00 00 0F
 ```
 
 The response contains the `RFA` identity twice, discovery protocol version 1,
@@ -258,8 +265,17 @@ three reserved zero bytes, and a capability bit mask:
 | 0 | RF receive/transmit |
 | 1 | TX acknowledgement |
 | 2 | free frame timing (10-100 ms) |
+| 3 | RX session: receives only while the host keeps sending commands |
 
-Earlier firmware answers with capabilities `01`. Discovery requires only bit 0.
+Firmware 1.3 answers with `07` and earlier firmware with `01`. Discovery
+requires only bit 0.
+
+With bit 3 the device stays silent until it receives a command and stops
+receiving 5 s after the last one. A host that wants RF reports repeats the
+identity query every 2 s (one lost query is tolerated); its replies can be
+ignored. Transmit commands also keep the session open. Software 1.2.1 and
+earlier do not repeat the query, so with firmware 1.4 they receive only for
+5 s after opening the port or after each transmission.
 
 VID/PID is only used to decide which ports are eligible for the automatic
 probe. A CH340 is a generic bridge and is never accepted as proof by itself. A
@@ -314,7 +330,9 @@ is busy, no board responds, or several boards respond.
 
 On opening, the UI asks the device for its identity and capabilities (asked
 twice if the first query gets no answer) and logs them. Firmware without free
-timing is limited to the 16/32/48/64 ms presets.
+timing is limited to the 16/32/48/64 ms presets. With firmware that receives
+only during a session (bit 3) the UI repeats the query every 2 s while the
+port is open, without logging the replies.
 
 The UI can:
 
@@ -413,7 +431,9 @@ A code is shown only after `--min-repeats` identical consecutive frames
 durations, so one lost frame is tolerated. A held button keeps producing
 reports after the first one. `--min-repeats 1` shows every decoded frame,
 noise included; the statistics report how many frames were withheld
-(`frames_filtered`). The Windows UI applies the same filter.
+(`frames_filtered`). The Windows UI applies the same filter. While it listens,
+`listen` repeats the identity query every 2 s so that firmware 1.4 keeps
+receiving; older firmware just answers it.
 
 Use Ctrl+C to stop an unlimited capture. `text`, `jsonl`, and `hex` output are
 available. JSON Lines is the most convenient format for test automation;
@@ -533,7 +553,7 @@ Build results:
 | Target | Result |
 | --- | --- |
 | Windows UI, CLI, and tests | 0 errors; 14/14 test groups pass |
-| PIC12F1840 | 0 errors; ROM 41%, RAM 27-54% |
+| PIC12F1840 | 0 errors; ROM 44%, RAM 30-54% |
 | PIC16F1825 alternative | 0 errors; ROM 21%, RAM 7-14% |
 
 Both firmware builds show two warnings from the library's `develop` receive
@@ -543,7 +563,11 @@ code (`#warning` about spurious `0xFFFFFF` codes and an unused
 Hardware checks on a Rev 1.2 board (12F1840, flashed with Tiny Multi
 Bootloader+):
 
-- discovery answers with capabilities `07`;
+- discovery answers with capabilities `0F` (firmware 1.4);
+- with the port open and no command sent, nothing arrives in 8 s; after one
+  identity query RF reports arrive for 5 s and then stop; `listen` and the
+  Windows application keep receiving for as long as they run (15 s checked),
+  and a transmission with the session closed is acknowledged;
 - transmission is acknowledged and decoded by a separate 433 MHz receiver at
   16-100 ms with 10 repetitions (timing table above);
 - a 5 ms frame time and zero repetitions are rejected with status `01`;
@@ -576,7 +600,9 @@ The current changes address several concrete defects found during review:
   device reports the rejection;
 - the PIC UART parser owns complete commands, recovers receiver overrun and
   drops partial commands after an inter-byte timeout;
-- the signal LED is driven from Timer2 since the last valid frame;
+- the signal LED is driven from Timer2 since the last valid frame and lights
+  only for repeated codes;
+- an analyzer left plugged in with no program open no longer receives;
 - Timer2 interval measurement now has explicit microsecond units;
 - every transmission begins with a sync, so a single repetition can be decoded;
 - the host knows when a transmission has finished (TX acknowledgement).

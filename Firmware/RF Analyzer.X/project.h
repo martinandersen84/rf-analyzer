@@ -37,7 +37,8 @@
 #define CAP_RF_RX_TX		0x01	//bit 0: RF receive and transmit
 #define CAP_TX_ACK			0x02	//bit 1: replies to every TX command with a TX ack frame
 #define CAP_FREE_TIMING		0x04	//bit 2: accepts any frame time in TX_FRAME_MS_MIN..TX_FRAME_MS_MAX
-#define DEVICE_CAPABILITIES	(CAP_RF_RX_TX | CAP_TX_ACK | CAP_FREE_TIMING)
+#define CAP_RX_SESSION		0x08	//bit 3: receives only while the host keeps sending commands
+#define DEVICE_CAPABILITIES	(CAP_RF_RX_TX | CAP_TX_ACK | CAP_FREE_TIMING | CAP_RX_SESSION)
 
 //TX ack (13 bytes): FF 55 52 46 41 54 58 frame_ms reps Hi Mi Lo status
 //An RX report can never carry these bytes: they would mean a ~1400 s frame.
@@ -67,6 +68,17 @@
 #define LED_HOLD_MS			200
 #define LED_HOLD_TICKS		((LED_HOLD_MS * 1000) / TIMER2_OVERFLOW_US)
 
+//LED SIG lights only when the same code arrives again within this time of the
+//previous frame (a real remote repeats its frame; receiver noise does not).
+//Covers a 100 ms frame plus one lost frame.
+#define LED_REPEAT_MAX_US	250000
+
+//RX session: RF reception is off until the host sends a command (the identity
+//query serves as keep-alive) and turns off again after this much silence, so
+//the analyzer is quiet when no program is using it. TX works at any time.
+#define SESSION_TIMEOUT_MS		5000
+#define SESSION_TIMEOUT_TICKS	((int16)(((int32)SESSION_TIMEOUT_MS * 1000) / TIMER2_OVERFLOW_US))
+
 //A partial serial command is discarded after this much silence (~20 ms), so a
 //lost byte cannot shift the next command.
 #define UART_IDLE_TIMEOUT_TICKS	40
@@ -80,6 +92,10 @@ volatile int32 VueltasTimer2 = 0;
 volatile int16 LedHoldTicks = 0;		//counts down in the Timer2 ISR
 volatile int1 flagLedRx = FALSE;		//TRUE while LedHoldTicks has not expired
 volatile int8 UartIdleTicks = 0;		//Timer2 overflows since the last UART byte
+volatile int16 SessionTicks = 0;		//counts down in the Timer2 ISR
+volatile int1 flagSession = FALSE;		//TRUE while the host keeps sending commands
+int1 RfListening = FALSE;				//RF receive interrupts enabled
+int32 LastRFCode = 0;					//previous code, for the LED repeat check
 int32 TiempoEntreRecepciones = 0;
 int1 HasPreviousRFFrame = FALSE;
 

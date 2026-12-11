@@ -1,4 +1,6 @@
 void config(void);
+void StartListening(void);
+void StopListening(void);
 void RF2TTL(void);
 void TTL2RF(void);
 void SendDeviceInfo(void);
@@ -26,9 +28,28 @@ void config(void){
 	port_a_pullups(WPU_A);
 	set_tris_a(TRIS_A);
 	
-	EncenderRF();		//inicializo RF IN
+	//RF reception starts with the first host command (see StartListening).
+	enable_interrupts(GLOBAL);
 	
 	LED = APAGADO;
+}
+
+//RX session opened by a host command: enable RF reception.
+void StartListening(void){
+	EncenderRF();
+	GetAndRestartInterFrameTime();
+	HasPreviousRFFrame = FALSE;		//the first frame has no meaningful gap
+	RfListening = TRUE;
+}
+
+//No host commands for SESSION_TIMEOUT_MS: stop receiving and stay quiet.
+void StopListening(void){
+	ApagarRF();
+	RfListening = FALSE;
+	disable_interrupts(INT_TIMER2);
+	LedHoldTicks = 0;
+	flagLedRx = FALSE;
+	enable_interrupts(INT_TIMER2);
 }
 
 //Returns microseconds since the previous call and atomically restarts Timer2.
@@ -193,7 +214,10 @@ int8 FrameMs, NumPulses;
 	LedHoldTicks = 0;
 	flagLedRx = FALSE;
 	clear_interrupt(INT_RDA);
-	EncenderRF();
+	//The TX command itself refreshed the session: resume receiving.
+	SessionTicks = SESSION_TIMEOUT_TICKS;
+	flagSession = TRUE;
+	StartListening();
 	LED = APAGADO;
 
 	SendTxAck(FrameMs, NumPulses, TX_STATUS_OK);

@@ -32,6 +32,8 @@ Public Class frmMain
 	Private Const NoCapabilities As Integer = -1
 	Private DeviceCapabilities As Integer = NoCapabilities
 	Private DeviceProtocolVersion As Integer
+	'Firmware with CapabilityRxSession receives only while it hears from us.
+	Private WithEvents tmrKeepAlive As New Timer() With {.Interval = RfProtocolV1.SessionKeepAliveMilliseconds}
 	Private DeviceQueryRetries As Integer
 
 	'What tmrReply is waiting for.
@@ -315,6 +317,7 @@ Public Class frmMain
 		LastRxReport = Nothing
 		DeviceCapabilities = NoCapabilities
 		DeviceQueryRetries = 1
+		tmrKeepAlive.Stop()
 		EndPending()
 		UpdateRxStatistics()
 	End Sub
@@ -328,6 +331,7 @@ Public Class frmMain
 			'The device is already gone; nothing else to release.
 		End Try
 		EndPending()
+		tmrKeepAlive.Stop()
 		Activar()
 	End Sub
 
@@ -463,14 +467,38 @@ Public Class frmMain
 	End Sub
 
 	Private Sub HandleDeviceInfo(ByVal Report As RxReport)
+		'Keep-alive replies repeat the same information: report only news.
+		Dim Changed As Boolean = Pending = PendingReply.DeviceInfo OrElse
+								 DeviceCapabilities <> Report.Capabilities OrElse
+								 DeviceProtocolVersion <> Report.ProtocolVersion
 		DeviceCapabilities = Report.Capabilities
 		DeviceProtocolVersion = Report.ProtocolVersion
 		If Pending = PendingReply.DeviceInfo Then
 			EndPending()
 		End If
+		If Not Changed Then
+			Return
+		End If
+
 		AppendCommunicationLog("Device: RF Analyzer, protocol v" & Report.ProtocolVersion.ToString(CultureInfo.InvariantCulture) &
 							   ", " & RfProtocolV1.DescribeCapabilities(Report.Capabilities) & ".")
+		If (DeviceCapabilities And RfProtocolV1.CapabilityRxSession) <> 0 Then
+			tmrKeepAlive.Start()
+		Else
+			tmrKeepAlive.Stop()
+		End If
 		Activar()
+	End Sub
+
+	'Repeats the identity query so the firmware keeps receiving. Skipped while a
+	'reply is pending: the firmware ignores commands during a transmission, and
+	'the TX command itself keeps the session open.
+	Private Sub tmrKeepAlive_Tick(sender As Object, e As EventArgs) Handles tmrKeepAlive.Tick
+		If Not Com.IsOpen Then
+			tmrKeepAlive.Stop()
+		ElseIf Pending = PendingReply.None Then
+			WriteToDevice(SerialDeviceDiscovery.GetLegacyProbeCommand())
+		End If
 	End Sub
 
 	Private Sub HandleTransmitAck(ByVal Report As RxReport)

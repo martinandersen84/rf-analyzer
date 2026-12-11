@@ -35,6 +35,10 @@ void UartInt(void){
 		if(RxIndex == RX_BUFF_LEN){
 			RxIndex = 0;
 			flagRecepcionOK = TRUE;
+
+			//Any complete command keeps the RX session open.
+			SessionTicks = SESSION_TIMEOUT_TICKS;
+			flagSession = TRUE;
 		}
 	}
 }
@@ -48,6 +52,14 @@ void timer2_isr(void){
 		LedHoldTicks--;
 		if(LedHoldTicks == 0){
 			flagLedRx = FALSE;
+		}
+	}
+
+	//RX session: close it after SESSION_TIMEOUT_MS without host commands.
+	if(SessionTicks != 0){
+		SessionTicks--;
+		if(SessionTicks == 0){
+			flagSession = FALSE;
 		}
 	}
 

@@ -49,6 +49,12 @@ Namespace Global.RfAnalyzer.Protocol
         Public Const CapabilityRfReceiveTransmit As Byte = &H1
         Public Const CapabilityTransmitAck As Byte = &H2
         Public Const CapabilityFreeTiming As Byte = &H4
+        ' Firmware 1.4+: RF reception runs only while the host keeps sending
+        ' commands; it stops SessionTimeoutMilliseconds after the last one.
+        Public Const CapabilityRxSession As Byte = &H8
+        Public Const SessionTimeoutMilliseconds As Integer = 5000
+        ' The host repeats the identity query this often while it listens.
+        Public Const SessionKeepAliveMilliseconds As Integer = 2000
         Public Const TransmitStatusOk As Byte = &H0
         Public Const TransmitStatusRejected As Byte = &H1
 
@@ -101,7 +107,8 @@ Namespace Global.RfAnalyzer.Protocol
             If (capabilities And CapabilityRfReceiveTransmit) <> 0 Then names.Add("RF receive/transmit")
             If (capabilities And CapabilityTransmitAck) <> 0 Then names.Add("TX acknowledgement")
             If (capabilities And CapabilityFreeTiming) <> 0 Then names.Add("frame time 10-100 ms")
-            Dim unknown As Integer = capabilities And Not (CapabilityRfReceiveTransmit Or CapabilityTransmitAck Or CapabilityFreeTiming)
+            If (capabilities And CapabilityRxSession) <> 0 Then names.Add("RX only while connected")
+            Dim unknown As Integer = capabilities And Not (CapabilityRfReceiveTransmit Or CapabilityTransmitAck Or CapabilityFreeTiming Or CapabilityRxSession)
             If unknown <> 0 Then names.Add("unknown 0x" & unknown.ToString("X2", CultureInfo.InvariantCulture))
             If names.Count = 0 Then Return "none"
             Return String.Join(", ", names)

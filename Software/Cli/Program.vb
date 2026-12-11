@@ -230,6 +230,8 @@ Namespace Global.RfAnalyzer.Cli
                 Console.WriteLine("       [--count N] [--duration-ms N] [--format text|jsonl|hex] [--no-stats]")
                 Console.WriteLine("       [--min-repeats N]  output a code only after N identical consecutive")
                 Console.WriteLine("                          frames (default 2; 1 shows every frame, noise included)")
+                Console.WriteLine("While listening, the identity query is repeated every 2 s: firmware 1.4")
+                Console.WriteLine("receives only while a program keeps talking to it.")
                 Return
             End If
             If options.Positionals.Count <> 0 Then
@@ -267,9 +269,20 @@ Namespace Global.RfAnalyzer.Cli
                     AddHandler port.ErrorReceived, errorHandler
                     Try
                         port.Open()
+                        port.WriteTimeout = 1000
                         timer.Start()
 
+                        ' Firmware 1.4+ receives only while the host keeps talking to
+                        ' it: repeat the identity query. Older firmware just answers
+                        ' it, and its reply is not an RF code.
+                        Dim keepAliveAt As Long = 0
+                        SendKeepAlive(port)
+
                         While Not IsCancellationRequested()
+                            If timer.ElapsedMilliseconds - keepAliveAt >= RfProtocolV1.SessionKeepAliveMilliseconds Then
+                                keepAliveAt = timer.ElapsedMilliseconds
+                                SendKeepAlive(port)
+                            End If
                             If durationMilliseconds > 0 AndAlso timer.ElapsedMilliseconds >= durationMilliseconds Then
                                 Exit While
                             End If
@@ -490,6 +503,15 @@ Namespace Global.RfAnalyzer.Cli
                 discovery.Diagnostic & " Specify --port COMx to bypass automatic discovery.")
         End Function
 
+        Private Sub SendKeepAlive(ByVal port As SerialPort)
+            Dim command As Byte() = SerialDeviceDiscovery.GetLegacyProbeCommand()
+            Try
+                port.Write(command, 0, command.Length)
+            Catch ex As TimeoutException
+                ' The next keep-alive will try again.
+            End Try
+        End Sub
+
         Private Function CreateSerialPort(ByVal portName As String, ByVal baudRate As Integer) As SerialPort
             Dim port As New SerialPort(portName, baudRate, Parity.None, 8, StopBits.One)
             port.Handshake = Handshake.None
@@ -600,6 +622,7 @@ Namespace Global.RfAnalyzer.Cli
                 Else
                     Console.WriteLine("Device info: protocol v" & report.ProtocolVersion.ToString(CultureInfo.InvariantCulture) &
                                       ", capabilities 0x" & report.Capabilities.ToString("X2", CultureInfo.InvariantCulture) &
+                                      " (" & RfProtocolV1.DescribeCapabilities(report.Capabilities) & ")" &
                                       " raw=" & RfProtocolV1.FormatBytes(report.RawFrame))
                 End If
                 Return

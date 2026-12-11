@@ -268,6 +268,7 @@ Namespace Global.RfAnalyzer.Protocol.Tests
 
             AssertEqual("RF receive/transmit, TX acknowledgement, frame time 10-100 ms", RfProtocolV1.DescribeCapabilities(&H7))
             AssertEqual("RF receive/transmit, TX acknowledgement, frame time 10-100 ms, RX only while connected", RfProtocolV1.DescribeCapabilities(&HF))
+            AssertEqual("RF receive/transmit, TX acknowledgement, frame time 10-100 ms, RX only while connected, firmware update over USB", RfProtocolV1.DescribeCapabilities(&H1F))
             AssertTrue(RfProtocolV1.SessionKeepAliveMilliseconds * 2 < RfProtocolV1.SessionTimeoutMilliseconds)   ' one lost keep-alive is tolerated
             AssertEqual("RF receive/transmit", RfProtocolV1.DescribeCapabilities(&H1))
             AssertEqual("none", RfProtocolV1.DescribeCapabilities(0))

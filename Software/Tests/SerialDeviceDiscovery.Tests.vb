@@ -25,6 +25,9 @@ Namespace Global.RfAnalyzer.Serial.Tests
         Private Sub TestKnownUsbIdentities()
             AssertTrue(SerialDeviceDiscovery.IsKnownUsbBridge("USB\VID_1A86&PID_7522\ABC"))
             AssertTrue(SerialDeviceDiscovery.IsKnownUsbBridge("USB\VID_1A86&PID_7523\ABC"))
+            AssertTrue(SerialDeviceDiscovery.IsKnownUsbBridge("USB\VID_04D8&PID_000A\5&1"))   ' native-USB prototype
+            AssertFalse(SerialDeviceDiscovery.IsKnownUsbBridge("USB\VID_04D8&PID_E51A\MURF"))  ' MuRF, not an analyzer
+            AssertFalse(SerialDeviceDiscovery.IsKnownUsbBridge("USB\VID_1A86&PID_000A\ABC"))
             AssertFalse(SerialDeviceDiscovery.IsKnownUsbBridge("usb\vid_1a86&pid_5523\abc"))
             AssertFalse(SerialDeviceDiscovery.IsKnownUsbBridge("USB\VID_1A86&PID_55D4\ABC"))
             AssertFalse(SerialDeviceDiscovery.IsKnownUsbBridge("USB\VID_1A86&PID_1234\ABC"))

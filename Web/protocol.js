@@ -10,10 +10,13 @@ export const MIN_FRAME_MS = 10;
 export const MAX_FRAME_MS = 100;
 export const MAX_REPETITIONS = 255;
 
-// USB IDs of the CH340 bridge, used to filter the browser's port list.
+// USB IDs used to filter the browser's port list: the CH340 bridge of the
+// current board and the native-USB (CDC) prototype on the PIC16F1455
+// (04D8:000A is Microchip's CDC demo ID, provisional).
 export const CH340_FILTERS = [
   { usbVendorId: 0x1a86, usbProductId: 0x7523 },
   { usbVendorId: 0x1a86, usbProductId: 0x7522 },
+  { usbVendorId: 0x04d8, usbProductId: 0x000a },
 ];
 
 const DEVICE_ID = [0x52, 0x46, 0x41]; // "RFA"
@@ -26,6 +29,8 @@ export const CAP_FREE_TIMING = 0x04;
 // stops SESSION_TIMEOUT_MS after the last one.
 export const CAP_RX_SESSION = 0x08;
 export const SESSION_TIMEOUT_MS = 5000;
+// Native-USB firmware: can be sent to its bootloader to update it.
+export const CAP_USB_UPDATE = 0x10;
 // The host repeats the identity query this often to keep the session open.
 export const KEEP_ALIVE_MS = 2000;
 export const TX_STATUS_OK = 0x00;
@@ -92,7 +97,8 @@ export function describeCapabilities(caps) {
   if (caps & CAP_TX_ACK) names.push('TX acknowledgement');
   if (caps & CAP_FREE_TIMING) names.push('frame time 10-100 ms');
   if (caps & CAP_RX_SESSION) names.push('RX only while connected');
-  const unknown = caps & ~(CAP_RF_RX_TX | CAP_TX_ACK | CAP_FREE_TIMING | CAP_RX_SESSION) & 0xff;
+  if (caps & CAP_USB_UPDATE) names.push('firmware update over USB');
+  const unknown = caps & ~(CAP_RF_RX_TX | CAP_TX_ACK | CAP_FREE_TIMING | CAP_RX_SESSION | CAP_USB_UPDATE) & 0xff;
   if (unknown) names.push('unknown 0x' + unknown.toString(16).toUpperCase().padStart(2, '0'));
   return names.length ? names.join(', ') : 'none';
 }

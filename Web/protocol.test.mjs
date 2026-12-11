@@ -107,6 +107,7 @@ test('timing helpers', () => {
   assert.equal(p.estimateTransmitMs(100, 255), 25525);
   assert.equal(p.estimateTransmitMs(10, 1), 13);
   assert.equal(p.describeCapabilities(0x0f), 'RF receive/transmit, TX acknowledgement, frame time 10-100 ms, RX only while connected');
+  assert.equal(p.describeCapabilities(0x1f), 'RF receive/transmit, TX acknowledgement, frame time 10-100 ms, RX only while connected, firmware update over USB');
   assert.equal(p.describeCapabilities(0), 'none');
   assert.equal(p.describeCapabilities(0x81), 'RF receive/transmit, unknown 0x80');
 });

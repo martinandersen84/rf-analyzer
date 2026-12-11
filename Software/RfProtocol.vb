@@ -52,6 +52,8 @@ Namespace Global.RfAnalyzer.Protocol
         ' Firmware 1.4+: RF reception runs only while the host keeps sending
         ' commands; it stops SessionTimeoutMilliseconds after the last one.
         Public Const CapabilityRxSession As Byte = &H8
+        ' Native-USB firmware: accepts EnterBootloaderCommand to update itself.
+        Public Const CapabilityUsbUpdate As Byte = &H10
         Public Const SessionTimeoutMilliseconds As Integer = 5000
         ' The host repeats the identity query this often while it listens.
         Public Const SessionKeepAliveMilliseconds As Integer = 2000
@@ -108,7 +110,8 @@ Namespace Global.RfAnalyzer.Protocol
             If (capabilities And CapabilityTransmitAck) <> 0 Then names.Add("TX acknowledgement")
             If (capabilities And CapabilityFreeTiming) <> 0 Then names.Add("frame time 10-100 ms")
             If (capabilities And CapabilityRxSession) <> 0 Then names.Add("RX only while connected")
-            Dim unknown As Integer = capabilities And Not (CapabilityRfReceiveTransmit Or CapabilityTransmitAck Or CapabilityFreeTiming Or CapabilityRxSession)
+            If (capabilities And CapabilityUsbUpdate) <> 0 Then names.Add("firmware update over USB")
+            Dim unknown As Integer = capabilities And Not (CapabilityRfReceiveTransmit Or CapabilityTransmitAck Or CapabilityFreeTiming Or CapabilityRxSession Or CapabilityUsbUpdate)
             If unknown <> 0 Then names.Add("unknown 0x" & unknown.ToString("X2", CultureInfo.InvariantCulture))
             If names.Count = 0 Then Return "none"
             Return String.Join(", ", names)

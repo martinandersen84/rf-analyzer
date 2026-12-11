@@ -4,6 +4,11 @@
 import * as rf from './protocol.js';
 import * as remote from './remote.js';
 
+// index.html?hid: the same page over WebHID, for the native-USB analyzer built in
+// HID mode (hid-serial.js looks like navigator.serial).
+const useHid = new URLSearchParams(location.search).has('hid');
+const serialApi = useHid ? (await import('./hid-serial.js')).hidSerial : navigator.serial;
+
 const $ = (id) => document.getElementById(id);
 const ui = {
   dot: $('statusDot'), status: $('statusText'),
@@ -514,16 +519,16 @@ function init() {
   ui.helpClose.addEventListener('click', () => ui.helpDlg.close());
   onChannelsChanged();
 
-  if (!('serial' in navigator)) {
+  if (!serialApi) {
     $('unsupported').style.display = 'block';
     ui.connect.disabled = true;
-    setStatus('Web Serial not available', 'bad');
+    setStatus(useHid ? 'WebHID not available' : 'Web Serial not available', 'bad');
     return;
   }
 
   ui.connect.addEventListener('click', async () => {
     try {
-      const chosen = await navigator.serial.requestPort({ filters: rf.CH340_FILTERS });
+      const chosen = await serialApi.requestPort({ filters: rf.CH340_FILTERS });
       await openPort(chosen, 'chosen by you');
     } catch (e) {
       if (e.name !== 'NotFoundError') log(`Could not select a port: ${e.message}`);
@@ -556,10 +561,10 @@ function init() {
   ui.clear.addEventListener('click', () => { ui.log.textContent = ''; ui.history.textContent = ''; frames = 0; shown = 0; updateStats(); });
 
   // Hot-plug: reopen a port this site was already allowed to use.
-  navigator.serial.addEventListener('connect', (e) => {
+  serialApi.addEventListener('connect', (e) => {
     if (!port) openPort(e.target, 'plugged in');
   });
-  navigator.serial.addEventListener('disconnect', (e) => {
+  serialApi.addEventListener('disconnect', (e) => {
     if (port && e.target === port) closePort('The analyzer was disconnected.');
   });
 
@@ -574,14 +579,15 @@ function init() {
 
 // Ports granted on an earlier visit open without asking again.
 async function autoOpen() {
-  const granted = (await navigator.serial.getPorts()).filter((p) =>
+  const granted = (await serialApi.getPorts()).filter((p) => useHid ||
     rf.CH340_FILTERS.some((f) => p.getInfo().usbVendorId === f.usbVendorId && p.getInfo().usbProductId === f.usbProductId));
   if (granted.length === 1) {
     await openPort(granted[0], 'remembered');
   } else if (granted.length > 1) {
     log(`${granted.length} allowed analyzers are plugged in: press Connect to choose one.`);
   } else {
-    log('Press Connect and choose the RF Analyzer (USB-SERIAL CH340) port.');
+    log(useHid ? 'Press Connect and choose the RF Analyzer (HID).'
+      : 'Press Connect and choose the RF Analyzer (USB-SERIAL CH340) port.');
   }
 }
 

@@ -262,10 +262,13 @@ Namespace Global.RfAnalyzer.Serial
         Public Const ProbeCommandLength As Integer = 7
         Public Const ProbeResponseLength As Integer = 13
 
-        Private Const KnownVendorToken As String = "VID_1A86"
-        Private Shared ReadOnly KnownProductTokens As String() = New String() {
-            "PID_7523",
-            "PID_7522"
+        ' VID/PID pairs probed by default: the CH340 bridge of the current board
+        ' and the native-USB (CDC) prototype on the PIC16F1455. The 04D8:000A
+        ' pair is Microchip's CDC demo ID, provisional until the board gets its own.
+        Private Shared ReadOnly KnownUsbIds As String()() = New String()() {
+            New String() {"VID_1A86", "PID_7523"},
+            New String() {"VID_1A86", "PID_7522"},
+            New String() {"VID_04D8", "PID_000A"}
         }
 
         ' Kept in one place because this is a compatibility probe and may need
@@ -294,12 +297,9 @@ Namespace Global.RfAnalyzer.Serial
             End If
 
             Dim normalized As String = pnpDeviceId.ToUpperInvariant()
-            If normalized.IndexOf(KnownVendorToken, StringComparison.Ordinal) < 0 Then
-                Return False
-            End If
-
-            For Each productToken As String In KnownProductTokens
-                If normalized.IndexOf(productToken, StringComparison.Ordinal) >= 0 Then
+            For Each pair As String() In KnownUsbIds
+                If normalized.IndexOf(pair(0), StringComparison.Ordinal) >= 0 AndAlso
+                   normalized.IndexOf(pair(1), StringComparison.Ordinal) >= 0 Then
                     Return True
                 End If
             Next

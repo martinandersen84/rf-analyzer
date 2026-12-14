@@ -138,3 +138,11 @@ test('send timing: each frame has its sync, plus one lead-in sync', () => {
   assert.equal(t.total, '164 ms');
   assert.equal(r.describeTxTiming(59, 3).total, '191.75 ms');
 });
+
+test('a held press keeps its shortest frame', () => {
+  const first = { frameUs: 59230, gapUs: 60 };
+  assert.deepEqual(r.pressTiming(null, first), first);
+  // A lost frame makes the next one measure two: the press keeps 59.23 ms.
+  assert.deepEqual(r.pressTiming(first, { frameUs: 117320, gapUs: 70 }), first);
+  assert.deepEqual(r.pressTiming({ frameUs: 117320, gapUs: 70 }, first), first);
+});

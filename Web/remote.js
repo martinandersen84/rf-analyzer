@@ -153,6 +153,17 @@ export function pinsForDrawing(pins, invertPins, invertHL) {
   return ordered;
 }
 
+/**
+ * Frame time of a press held over several frames: the shortest one. When a
+ * frame is lost on air the next one measures two frames (and its sync), so
+ * the latest frame is not a safe value to show, send or save.
+ */
+export function pressTiming(previous, report) {
+  return previous && previous.frameUs <= report.frameUs
+    ? { frameUs: previous.frameUs, gapUs: previous.gapUs }
+    : { frameUs: report.frameUs, gapUs: report.gapUs };
+}
+
 /** The Timing panel values. */
 export function describeTiming(frameUs, gapUs, learning) {
   const n2 = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

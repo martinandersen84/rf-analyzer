@@ -221,7 +221,14 @@ function handleRf(report) {
     // A press starts when the filter has just confirmed a new run of a code;
     // a held button keeps adding frames to the same press.
     const newPress = rx === null || filter.run === filter.required;
-    rx = { ...report, time: newPress ? time(false) : rx.time, count: newPress ? 1 : rx.count + 1 };
+    // The press keeps its shortest frame: a frame lost on air makes the next
+    // one measure two frames, which would also mislead Use and Save.
+    rx = {
+      ...report,
+      ...remote.pressTiming(newPress ? null : rx, report),
+      time: newPress ? time(false) : rx.time,
+      count: newPress ? 1 : rx.count + 1,
+    };
     // A learning code is always a 4-channel remote, as in the Windows app.
     if (remote.isLearningCode(report.code24) && channels() !== 4) setMode('4');
     else renderRx();
@@ -229,7 +236,8 @@ function handleRf(report) {
       lastRxEntry = addActivity({ dir: 'rx', code24: report.code24, frameMs: report.frameUs / 1000 });
       log(`RX ${rf.formatCode24(report.code24)}   frame ${(report.frameUs / 1000).toFixed(2)} ms   [${rf.formatBytes(report.raw)}]`);
     } else if (lastRxEntry) {
-      setActivityMeta(lastRxEntry, `${(report.frameUs / 1000).toFixed(1)} ms · ×${rx.count}`);
+      lastRxEntry.signal.frameMs = rx.frameUs / 1000;
+      setActivityMeta(lastRxEntry, `${(rx.frameUs / 1000).toFixed(1)} ms · ×${rx.count}`);
     }
     refreshControls();
   }
@@ -500,11 +508,13 @@ function addActivity({ dir, code24, frameMs, repetitions, meta }) {
   code.append(el('span', 'mono', rf.formatCode24(code24)), el('span', 'kind', learning ? 'Learning' : 'Fixed'));
   const metaEl = el('span', 'meta', meta ?? `${frameMs.toFixed(1)} ms · ×1`);
   const acts = el('span', 'acts');
+  // A received press can still get a shorter frame time: Use and Save read it when clicked.
+  li.signal = { code24, frameMs, repetitions };
   const use = el('button', 'small primary', 'Use');
   use.title = 'Load into Send';
-  use.addEventListener('click', () => loadIntoSend(code24, frameMs, repetitions));
+  use.addEventListener('click', () => loadIntoSend(code24, li.signal.frameMs, repetitions));
   const keep = el('button', 'small', 'Save');
-  keep.addEventListener('click', () => openSaveDialog({ code24, frameMs: Math.round(frameMs), repetitions: repetitions ?? (Number(ui.reps.value) || 10) }));
+  keep.addEventListener('click', () => openSaveDialog({ code24, frameMs: Math.round(li.signal.frameMs), repetitions: repetitions ?? (Number(ui.reps.value) || 10) }));
   acts.append(use, keep);
   li.append(el('span', `dir ${dir}`, dir.toUpperCase()), el('span', 'time', time(false)), code, metaEl, acts);
   ui.activity.prepend(li);

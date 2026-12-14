@@ -1,3 +1,3 @@
 [submodule "Firmware/RF Analyzer.X/rf_library"]
 	path = Firmware/RF Analyzer.X/rf_library
-	url = https://github.com/ideaalab/rf_library.git
+	url = https://github.com/martinandersen84/rf_library.git

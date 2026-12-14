@@ -1,8 +1,11 @@
-// RF Analyzer web app: Web Serial or WebHID connection, receive with the repeat filter
-// and the code breakdown of the Windows application, visual and hexadecimal
-// send with TX acknowledgement. Protocol: protocol.js; codes: remote.js.
+// RF Analyzer web app: Web Serial or WebHID connection, receive with the repeat
+// filter, send with TX acknowledgement, and saved remotes. Received and sent
+// codes are shown side by side as bubbles (buttons and address pins) and as
+// the bit frame on air. Protocol: protocol.js; codes: remote.js; saved
+// remotes: saved.js.
 import * as rf from './protocol.js';
 import * as remote from './remote.js';
+import * as saved from './saved.js';
 import { hidSerial } from './hid-serial.js';
 
 // Two ways in, same page: Web Serial for the CH340 board and the native-USB
@@ -13,25 +16,26 @@ const apis = [serialApi, hidSerial].filter(Boolean);
 
 const $ = (id) => document.getElementById(id);
 const ui = {
-  dot: $('statusDot'), status: $('statusText'),
+  statusBox: $('status'), status: $('statusText'),
   connect: $('connectBtn'), connectHid: $('connectHidBtn'), disconnect: $('disconnectBtn'),
-  inv8: $('inv8'),
-  lastCode: $('lastCode'), codeType: $('codeType'), codeDesc: $('codeDesc'),
-  rxBits: $('rxBits'), rxOrder: $('rxOrder'), rxPattern: $('rxPattern'),
-  rxButtonBits: $('rxButtonBits'), rxAddressBits: $('rxAddressBits'),
-  tTotal: $('tTotal'), tSync: $('tSync'), tBit: $('tBit'), tOsc: $('tOsc'), tGap: $('tGap'), tAt: $('tAt'),
-  rxButtons: $('rxButtons'), addrSvg: $('addrSvg'), invHL: $('invHL'), invPins: $('invPins'),
-  history: $('history'), minRepeats: $('minRepeats'), stats: $('stats'),
-  hex: $('hexInput'), hexClear: $('hexClearBtn'), hexSend: $('hexSendBtn'),
-  useRx: $('useRxBtn'), frameMs: $('frameMs'), presets: $('presets'), reps: $('reps'), txResult: $('txResult'),
-  learning: $('learning'), vgrid: $('vgrid'), sendButtons: $('sendButtons'),
-  visualHex: $('visualHex'), visualSend: $('visualSendBtn'),
+  rxCard: $('rxCard'), rxType: $('rxType'), rxWhen: $('rxWhen'), rxCode: $('rxCode'),
+  rxUse: $('rxUseBtn'), rxSave: $('rxSaveBtn'), rxGroups: $('rxGroups'), rxWave: $('rxWave'), rxTiming: $('rxTiming'),
+  rxInvHL: $('rxInvHL'), rxInvPins: $('rxInvPins'), minRepeats: $('minRepeats'),
+  activity: $('activity'), stats: $('stats'), activityClear: $('activityClear'),
+  txType: $('txType'), learning: $('learning'), hex: $('hexInput'), txGroups: $('txGroups'), txWave: $('txWave'),
+  txInvHL: $('txInvHL'), txInvPins: $('txInvPins'),
+  frameMs: $('frameMs'), presets: $('presets'), reps: $('reps'),
+  txBit: $('txBit'), txSync: $('txSync'), txTotal: $('txTotal'), txTotalLabel: $('txTotalLabel'),
+  send: $('sendBtn'), txSave: $('txSaveBtn'), txResult: $('txResult'),
+  savedList: $('savedList'), savedEmpty: $('savedEmpty'), importBtn: $('importBtn'), importFile: $('importFile'), exportBtn: $('exportBtn'),
+  saveDlg: $('saveDlg'), saveForm: $('saveForm'), saveTitle: $('saveTitle'), savePreview: $('savePreview'),
+  saveName: $('saveName'), saveRemote: $('saveRemote'), remoteNames: $('remoteNames'), saveCancel: $('saveCancel'),
   log: $('log'), clear: $('clearBtn'),
   help: $('helpBtn'), helpDlg: $('helpDlg'), helpClose: $('helpClose'),
 };
 
 const INFO_TIMEOUT_MS = 600;
-const HISTORY_LENGTH = 30;
+const ACTIVITY_LENGTH = 50;
 
 let port = null;            // open SerialPort
 let reader = null;          // active reader of port.readable
@@ -40,25 +44,23 @@ let closing = false;        // true while we close the port ourselves
 let parser = new rf.FrameParser();
 let filter = new rf.RepeatFilter(2);
 let frames = 0, shown = 0;
-let lastRx = null;
 let device = null;          // { protocolVersion, capabilities } once identified
 let infoTimer = null, infoRetries = 0;
 let keepAliveTimer = null;  // firmware 1.4+ receives only while we keep talking
-let pendingTx = null;       // { code24, frameMs, repetitions, timer }
-let shownCode = { code24: 0, frameUs: 0, gapUs: 0 };   // what the Received panels show
+let pendingTx = null;       // { code24, frameMs, repetitions, timer, entry }
 
-// Visual send: bit pair per address pin A1..A10 and the state of D0..D7.
-const visual = {
-  address: Array(10).fill(remote.PAIR_FLOAT),
-  buttons: Array(8).fill('low'),
-};
+let rx = null;              // last accepted RX report, with .time and .count
+let tx = { code24: 0x00aaaa, learning: false };
+let remotes = saved.load(localStorage);
+let lastRxEntry = null;     // the Activity line of the press in progress
 
 // ---- log and status ------------------------------------------------------
 
-function time() {
+function time(withMs = true) {
   const d = new Date();
   const p = (n, w = 2) => String(n).padStart(w, '0');
-  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}.${p(d.getMilliseconds(), 3)}`;
+  const t = `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+  return withMs ? `${t}.${p(d.getMilliseconds(), 3)}` : t;
 }
 
 function log(text) {
@@ -69,7 +71,7 @@ function log(text) {
 
 function setStatus(text, kind) {
   ui.status.textContent = text;
-  ui.dot.className = 'dot' + (kind ? ' ' + kind : '');
+  ui.statusBox.className = kind || '';
 }
 
 function portName(p) {
@@ -84,8 +86,9 @@ function refreshControls() {
   ui.connect.hidden = open || !serialApi;
   ui.connectHid.hidden = open || !hidSerial;
   ui.disconnect.hidden = !open;
-  ui.hexSend.disabled = ui.visualSend.disabled = !open || pendingTx !== null;
-  ui.useRx.disabled = lastRx === null;
+  ui.send.disabled = !open || pendingTx !== null;
+  for (const b of document.querySelectorAll('[data-send]')) b.disabled = ui.send.disabled;
+  ui.rxUse.disabled = ui.rxSave.disabled = rx === null;
 }
 
 // ---- connection ----------------------------------------------------------
@@ -209,43 +212,28 @@ function handleInfo(info) {
   }
 }
 
+// ---- receive -------------------------------------------------------------
+
 function handleRf(report) {
   frames++;
   if (filter.accept(report)) {
     shown++;
-    lastRx = report;
-    showCode(report);
+    // A press starts when the filter has just confirmed a new run of a code;
+    // a held button keeps adding frames to the same press.
+    const newPress = rx === null || filter.run === filter.required;
+    rx = { ...report, time: newPress ? time(false) : rx.time, count: newPress ? 1 : rx.count + 1 };
+    // A learning code is always a 4-channel remote, as in the Windows app.
+    if (remote.isLearningCode(report.code24) && channels() !== 4) setMode('4');
+    else renderRx();
+    if (newPress) {
+      lastRxEntry = addActivity({ dir: 'rx', code24: report.code24, frameMs: report.frameUs / 1000 });
+      log(`RX ${rf.formatCode24(report.code24)}   frame ${(report.frameUs / 1000).toFixed(2)} ms   [${rf.formatBytes(report.raw)}]`);
+    } else if (lastRxEntry) {
+      setActivityMeta(lastRxEntry, `${(report.frameUs / 1000).toFixed(1)} ms · ×${rx.count}`);
+    }
+    refreshControls();
   }
   updateStats();
-}
-
-function showCode(r) {
-  const ms = (r.frameUs / 1000).toFixed(2);
-  shownCode = r;
-  // A learning code is always a 4-channel remote, as in the Windows app.
-  if (remote.isLearningCode(r.code24) && channels() !== 4) setChannels(4);
-  else renderReceived();
-  ui.tAt.textContent = time();
-  refreshControls();
-
-  // History: one line per press; a held button updates its line. A press
-  // starts when the filter has just confirmed a new run of the same code.
-  const first = ui.history.firstElementChild;
-  const newPress = filter.run === filter.required;
-  if (first && !newPress) {
-    first.dataset.count = String(Number(first.dataset.count) + 1);
-    first.lastElementChild.textContent = `${ms} ms ×${first.dataset.count}`;
-    return;
-  }
-  const li = document.createElement('li');
-  li.dataset.code = String(r.code24);
-  li.dataset.count = '1';
-  li.innerHTML = '<span></span><span></span>';
-  li.firstElementChild.textContent = `${time()}  ${rf.formatCode24(r.code24)}`;
-  li.lastElementChild.textContent = `${ms} ms`;
-  ui.history.prepend(li);
-  while (ui.history.children.length > HISTORY_LENGTH) ui.history.lastElementChild.remove();
-  log(`RX ${rf.formatCode24(r.code24)}   frame ${ms} ms   [${rf.formatBytes(r.raw)}]`);
 }
 
 function updateStats() {
@@ -264,27 +252,24 @@ function readSendConfig() {
   return { frameMs, repetitions };
 }
 
-function sendHex() {
-  normalizeHex();
-  const code24 = rf.parseCode24(ui.hex.value);
-  if (code24 === null) { showTxResult('The code needs exactly six hex digits, e.g. 00 CB EE.', 'bad'); return; }
-  send(code24);
-}
-
 function showTxResult(text, kind = '') {
   ui.txResult.textContent = text;
   ui.txResult.className = kind;
 }
 
-async function send(code24) {
+function sendFromEditor() {
   const config = readSendConfig();
   if (config.error) { showTxResult(config.error, 'bad'); return; }
-  const { frameMs, repetitions } = config;
-  const frame = rf.buildTransmitFrame(code24, frameMs, repetitions);
+  send(tx.code24, config.frameMs, config.repetitions);
+}
 
+async function send(code24, frameMs, repetitions) {
+  if (!port || pendingTx) return;
+  const frame = rf.buildTransmitFrame(code24, frameMs, repetitions);
   const timeout = rf.estimateTransmitMs(frameMs, repetitions) + 1000;
-  pendingTx = { code24, frameMs, repetitions, sent: performance.now(), timer: setTimeout(() => endPendingTx('timeout'), timeout) };
-  showTxResult('Sending...');
+  const entry = addActivity({ dir: 'tx', code24, frameMs, repetitions, meta: `${frameMs} ms × ${repetitions} · sending…` });
+  pendingTx = { code24, frameMs, repetitions, entry, sent: performance.now(), timer: setTimeout(() => endPendingTx('timeout'), timeout) };
+  showTxResult(`Sending ${rf.formatCode24(code24)}…`);
   refreshControls();
   log(`TX ${rf.formatCode24(code24)}, ${frameMs} ms x ${repetitions}   [${rf.formatBytes(frame)}]`);
   try {
@@ -312,12 +297,26 @@ function handleAck(ack) {
 
 function endPendingTx(outcome) {
   if (!pendingTx) return;
+  const { code24, frameMs, repetitions, entry } = pendingTx;
   clearTimeout(pendingTx.timer);
   pendingTx = null;
-  showTxResult({ done: 'Sent ✓', rejected: 'Rejected by the device', timeout: 'No TX acknowledgement' }[outcome] ?? '',
-    outcome === 'done' ? 'ok' : outcome ? 'bad' : '');
+  const words = { done: 'done ✓', rejected: 'rejected', timeout: 'no acknowledgement' }[outcome] ?? 'not sent';
+  setActivityMeta(entry, `${frameMs} ms × ${repetitions} · ${words}`);
+  showTxResult(outcome === 'done' ? `Sent ✓ ${rf.formatCode24(code24)}` : `${rf.formatCode24(code24)}: ${words}`,
+    outcome === 'done' ? 'ok' : 'bad');
   if (outcome === 'timeout') log('No TX acknowledgement: the firmware may be older than 1.3.');
   refreshControls();
+}
+
+// Loads any received, sent or saved code into the Send panel.
+function loadIntoSend(code24, frameMs, repetitions) {
+  tx = { code24, learning: remote.isLearningCode(code24) };
+  if (tx.learning && channels() !== 4) setMode('4');
+  ui.frameMs.value = String(Math.min(rf.MAX_FRAME_MS, Math.max(rf.MIN_FRAME_MS, Math.round(frameMs))));
+  if (repetitions) ui.reps.value = String(repetitions);
+  syncPresets();
+  renderTx();
+  showTxResult(`Loaded ${rf.formatCode24(code24)}`);
 }
 
 function syncPresets() {
@@ -326,201 +325,381 @@ function syncPresets() {
   }
 }
 
-// ---- Received panels (Data, Timing, Buttons, Address) ----------------------
+// ---- the code drawn as bubbles and as a bit frame ------------------------
 
-function channels() {
-  return Number(document.querySelector('input[name=channels]:checked').value);
+const mode = () => document.querySelector('input[name=mode]:checked').value;
+const channels = () => (mode() === '4' ? 4 : mode() === '6' ? 6 : 8);
+const inverted8 = () => mode() === '8i';
+const LETTERS = { 3: 'H', 2: 'F', 0: 'L', 1: '●' };
+const STATE_WORDS = { high: 'pressed', float: 'floating', low: 'not pressed' };
+const PAIR_WORDS = { 3: 'high', 2: 'float', 0: 'low', 1: 'learning float' };
+
+function el(tag, className, text) {
+  const e = document.createElement(tag);
+  if (className) e.className = className;
+  if (text !== undefined) e.textContent = text;
+  return e;
 }
 
-function renderReceived() {
-  const d = remote.decodeCode(shownCode.code24, channels(), ui.inv8.checked);
-  ui.lastCode.textContent = rf.formatCode24(shownCode.code24);
-  ui.codeType.textContent = d.codeType;
-  ui.codeDesc.textContent = d.description;
-  ui.rxBits.textContent = d.bits;
-  ui.rxOrder.textContent = d.order;
-  ui.rxPattern.textContent = d.pattern;
-  ui.rxButtonBits.textContent = d.buttonBits;
-  ui.rxAddressBits.textContent = d.addressBits;
-
-  const t = remote.describeTiming(shownCode.frameUs, shownCode.gapUs, d.learning);
-  ui.tTotal.textContent = t.total;
-  ui.tSync.textContent = t.sync;
-  ui.tBit.textContent = t.bit;
-  ui.tOsc.textContent = t.osc;
-  ui.tGap.textContent = t.gap;
-
-  ui.rxButtons.textContent = '';
-  for (let i = 0; i < channels(); i++) {
-    const b = document.createElement('span');
-    b.className = 'dbtn ' + d.buttons[i];
-    b.textContent = `D${i}`;
-    b.title = { high: 'Pressed', float: 'Floating', low: 'Not pressed' }[d.buttons[i]];
-    ui.rxButtons.append(b);
-  }
-  drawAddress(d.pins);
+function typeLabel(d) {
+  if (d.learning) return 'Learning · 20-bit address';
+  return `Fixed · ${d.mode} ch${d.mode === 8 && inverted8() ? ' inv' : ''}`;
 }
 
-// Each pin is a column of three squares: H, centre, L. The centre joined to
-// H is HIGH, joined to L is LOW, gray alone is FLOAT, red a learning float.
-function drawAddress(pins) {
-  const sq = 14, gap = 6, left = 22, top = 18;
-  const drawn = remote.pinsForDrawing(pins, ui.invPins.checked, ui.invHL.checked);
-  const parts = [];
-  const rowY = (row) => top + row * (sq + gap);
-  parts.push(`<text x="4" y="${rowY(0) + 11}">${ui.invHL.checked ? 'L' : 'H'}</text>`);
-  parts.push(`<text x="4" y="${rowY(2) + 11}">${ui.invHL.checked ? 'H' : 'L'}</text>`);
-  drawn.forEach((pin, col) => {
-    const x = left + col * (sq + gap);
-    parts.push(`<text x="${x + sq / 2}" y="12" text-anchor="middle">${pin.number}</text>`);
-    for (let row = 0; row < 3; row++) {
-      parts.push(`<rect x="${x + .5}" y="${rowY(row) + .5}" width="${sq - 1}" height="${sq - 1}" fill="none" stroke="#9aa0a6"/>`);
-    }
-    const fill = (fromRow, toRow, color) =>
-      parts.push(`<rect x="${x}" y="${rowY(fromRow)}" width="${sq}" height="${rowY(toRow) + sq - rowY(fromRow)}" fill="${color}"/>`);
-    if (pin.pair === remote.PAIR_HIGH) fill(0, 1, '#6b7280');
-    else if (pin.pair === remote.PAIR_LOW) fill(1, 2, '#6b7280');
-    else if (pin.pair === remote.PAIR_FLOAT) fill(1, 1, '#6b7280');
-    else fill(1, 1, '#d93025');
-  });
-  const width = left + drawn.length * (sq + gap);
-  ui.addrSvg.setAttribute('width', String(width));
-  ui.addrSvg.setAttribute('viewBox', `0 0 ${width} 84`);
-  ui.addrSvg.innerHTML = parts.join('');
+// Buttons and address pins. With handlers the bubbles are buttons that edit the code.
+function renderGroups(container, d, { invPins, invHL, onButton, onPin }) {
+  container.textContent = '';
+  const buttons = el('div', 'group buttons');
+  const title = d.mode === 8 && !d.learning
+    ? `Buttons · data 0x${d.dataByte.toString(16).toUpperCase().padStart(2, '0')}`
+    : `Buttons D0–D${d.buttonCount - 1}`;
+  buttons.append(el('div', 'title', title));
+  const row = el('div', 'bubbles');
+  for (let i = 0; i < d.buttonCount; i++) {
+    const state = d.buttons[i];
+    const b = el(onButton ? 'button' : 'div', 'bubble');
+    b.title = `D${i}: ${STATE_WORDS[state]}`;
+    if (onButton) { b.type = 'button'; b.setAttribute('aria-label', b.title); b.addEventListener('click', () => onButton(i, state)); }
+    b.append(el('span', `pill ${state}`, `D${i}`), el('span', 'bits', d.buttonPairs[i] || ' '));
+    row.append(b);
+  }
+  buttons.append(row);
+
+  const address = el('div', 'group address');
+  const drawn = remote.pinsForDrawing(d.pins, invPins, invHL);
+  address.append(el('div', 'title', `Address · pins ${drawn[0].number}–${drawn[drawn.length - 1].number}`));
+  const pins = el('div', 'bubbles');
+  for (const pin of drawn) {
+    const b = el(onPin ? 'button' : 'div', 'bubble');
+    b.title = `Pin ${pin.number}: ${PAIR_WORDS[pin.pair]}`;
+    if (onPin) { b.type = 'button'; b.setAttribute('aria-label', b.title); b.addEventListener('click', () => onPin(pin.number, pin.pair)); }
+    const track = el('span', 'track');
+    track.append(el('span', `bridge p${pin.pair}`));
+    const bits = d.pins[pin.number - 1].toString(2).padStart(2, '0');
+    b.append(el('span', 'pinNo', String(pin.number)), track, el('span', 'letter', LETTERS[pin.pair]), el('span', 'bits', bits));
+    pins.append(b);
+  }
+  address.append(pins);
+  container.append(buttons, address);
 }
 
-// ---- Visual send ---------------------------------------------------------
+const SVG = 'http://www.w3.org/2000/svg';
 
-const PAIR_ROWS = [
-  { pair: remote.PAIR_HIGH, label: 'H', title: 'High' },
-  { pair: remote.PAIR_FLOAT, label: 'F', title: 'Float' },
-  { pair: remote.PAIR_LEARNING_FLOAT, label: '●', title: 'Learning float (learning code only)' },
-  { pair: remote.PAIR_LOW, label: 'L', title: 'Low' },
-];
-
-function buildVisualGrid() {
-  const head = ['<tr><th class="rowh"></th>'];
-  for (let pin = 1; pin <= 10; pin++) head.push(`<th data-pin="${pin}">${pin}</th>`);
-  head.push('</tr>');
-  const rows = PAIR_ROWS.map((row) => {
-    const cells = [`<tr><th class="rowh${row.pair === remote.PAIR_LEARNING_FLOAT ? ' lf' : ''}" title="${row.title}">${row.label}</th>`];
-    for (let pin = 1; pin <= 10; pin++) {
-      cells.push(`<td><input type="radio" name="pin${pin}" value="${row.pair}" title="A${pin - 1}: ${row.title}"` +
-        `${row.pair === remote.PAIR_LEARNING_FLOAT ? ' class="lf"' : ''}></td>`);
-    }
-    return cells.join('') + '</tr>';
-  });
-  ui.vgrid.innerHTML = head.join('') + rows.join('');
-  ui.vgrid.addEventListener('change', (e) => {
-    const pin = Number(e.target.name.slice(3));
-    visual.address[pin - 1] = Number(e.target.value);
-    updateVisual();
-  });
-
-  for (let i = 0; i < 8; i++) {
-    const b = document.createElement('button');
-    b.className = 'sbtn';
-    b.textContent = `D${i}`;
-    b.dataset.index = String(i);
-    ui.sendButtons.append(b);
+function renderWave(container, code24, d, caption) {
+  if (!container.firstChild) {
+    const head = el('div', 'waveHead');
+    head.append(el('b', '', 'Bit frame · as sent on air, bit 0 first →'), el('span', 'caption'));
+    const box = el('div', 'waveBox');
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('viewBox', `0 0 ${remote.WAVE_WIDTH} 56`);
+    svg.setAttribute('preserveAspectRatio', 'none');
+    svg.setAttribute('aria-hidden', 'true');
+    svg.append(document.createElementNS(SVG, 'path'));
+    box.append(el('div', 'regionBands'), svg);
+    container.append(head, el('div', 'regionLabels'), box, el('div', 'waveBits'));
   }
-  ui.sendButtons.addEventListener('click', (e) => {
-    const index = Number(e.target.dataset?.index);
-    if (Number.isNaN(index)) return;
-    const state = visual.buttons[index];
-    if (channels() === 8) {
-      // 8 channels: one button at a time.
-      const next = state === 'high' ? 'low' : 'high';
-      visual.buttons.fill('low');
-      visual.buttons[index] = next;
-    } else if (tristate()) {
-      // Not pressed -> pressed -> floating, as the three-state check boxes.
-      visual.buttons[index] = { low: 'high', high: 'float', float: 'low' }[state];
-    } else {
-      visual.buttons[index] = state === 'high' ? 'low' : 'high';
-    }
-    updateVisual();
-  });
-}
-
-const tristate = () => channels() !== 8 && !ui.learning.checked;
-
-// Applies the limits of the remote type, as the Windows app does on each change.
-function updateVisual() {
-  const mode = channels();
-  const learning = ui.learning.checked;
-  ui.learning.disabled = mode !== 4;
-  if (!learning) {
-    visual.address = visual.address.map((p) => (p === remote.PAIR_LEARNING_FLOAT ? remote.PAIR_FLOAT : p));
-  }
-  if (!tristate()) visual.buttons = visual.buttons.map((s) => (s === 'float' ? 'low' : s));
-  if (mode === 8) {
-    const first = visual.buttons.indexOf('high');
-    visual.buttons = visual.buttons.map((s, i) => (i === first ? 'high' : 'low'));
-  }
-
-  for (let pin = 1; pin <= 10; pin++) {
-    const enabled = pin <= 6 || (pin <= 8 ? mode !== 6 : learning);
-    ui.vgrid.querySelector(`th[data-pin="${pin}"]`).classList.toggle('off', !enabled);
-    for (const input of ui.vgrid.querySelectorAll(`input[name=pin${pin}]`)) {
-      const pair = Number(input.value);
-      input.disabled = !enabled || (pair === remote.PAIR_LEARNING_FLOAT && !learning);
-      input.checked = pair === visual.address[pin - 1];
+  const { path, bits } = remote.waveform(code24);
+  const regions = remote.frameRegions(d);
+  container.querySelector('.caption').textContent = caption;
+  container.querySelector('path').setAttribute('d', path);
+  for (const [selector, withText] of [['.regionLabels', true], ['.regionBands', false]]) {
+    const holder = container.querySelector(selector);
+    holder.textContent = '';
+    for (const r of regions) {
+      const span = el('span', `r-${r.kind}`, withText ? r.label : undefined);
+      span.style.flex = `0 0 ${r.width}%`;
+      holder.append(span);
     }
   }
-  const visible = learning ? 4 : mode;
-  for (const b of ui.sendButtons.children) {
-    const i = Number(b.dataset.index);
-    b.hidden = i >= visible;
-    b.className = 'sbtn ' + visual.buttons[i];
-    b.title = { high: 'Pressed', float: 'Floating', low: 'Not pressed' }[visual.buttons[i]];
+  const bitRow = container.querySelector('.waveBits');
+  bitRow.textContent = '';
+  for (const b of bits) bitRow.append(el('span', '', String(b)));
+  bitRow.append(el('span', 'sync', 'sync'));
+}
+
+function renderRx() {
+  const code24 = rx ? rx.code24 : 0;
+  const d = remote.decodeCode(code24, channels(), inverted8());
+  ui.rxCard.classList.toggle('waiting', rx === null);
+  ui.rxType.textContent = typeLabel(d);
+  ui.rxCode.textContent = rx ? rf.formatCode24(code24) : '-- -- --';
+  ui.rxWhen.textContent = rx ? `${rx.time} · ×${rx.count}` : 'waiting for a remote…';
+  renderGroups(ui.rxGroups, d, { invPins: ui.rxInvPins.checked, invHL: ui.rxInvHL.checked });
+  const frameUs = rx ? rx.frameUs : 0;
+  renderWave(ui.rxWave, code24, d, rx ? `one frame = ${(frameUs / 1000).toFixed(2)} ms (24 bits + its sync)` : '');
+  const t = remote.describeTiming(frameUs, rx ? rx.gapUs : 0, d.learning);
+  ui.rxTiming.textContent = '';
+  for (const [k, v] of [['Frame', t.total], ['Bit', t.bit], ['Sync', t.sync], ['Gap', t.gap], ['Osc clk', t.osc.replace(' or ', ' / ')]]) {
+    const s = el('div', 'stat');
+    s.append(el('div', 'k', k), el('div', 'v', rx ? v : '—'));
+    ui.rxTiming.append(s);
   }
-  ui.visualHex.textContent = '0x ' + rf.formatCode24(visualCode());
 }
 
-function visualCode() {
-  return remote.buildVisualCode({
-    channels: channels(), inverted8: ui.inv8.checked, learning: ui.learning.checked,
-    address: visual.address, buttons: visual.buttons,
+function renderTx({ fromHexInput = false } = {}) {
+  ui.learning.disabled = channels() !== 4;
+  if (ui.learning.disabled) tx.learning = false;
+  ui.learning.checked = tx.learning;
+  const d = remote.decodeCode(tx.code24, channels(), inverted8(), tx.learning);
+  const opts = { channels: channels(), inverted8: inverted8(), learning: tx.learning };
+  ui.txType.textContent = typeLabel(d);
+  if (!fromHexInput) ui.hex.value = rf.formatCode24(tx.code24);
+  ui.send.textContent = `Send ${rf.formatCode24(tx.code24)}`;
+  renderGroups(ui.txGroups, d, {
+    invPins: ui.txInvPins.checked,
+    invHL: ui.txInvHL.checked,
+    onButton: (index, state) => {
+      tx.code24 = remote.setButtonState(tx.code24, index, remote.nextButtonState(state, opts), opts);
+      renderTx();
+    },
+    onPin: (pin, shownPair) => {
+      // The bubble cycles in the order it is drawn, even with H/L inverted.
+      const next = remote.nextPinPair(shownPair, tx.learning);
+      tx.code24 = remote.setPinPair(tx.code24, pin, ui.txInvHL.checked ? remote.invertPair(next) : next);
+      renderTx();
+    },
   });
+  renderTxTiming(d);
 }
 
-function setChannels(mode) {
-  document.querySelector(`input[name=channels][value="${mode}"]`).checked = true;
-  onChannelsChanged();
+function renderTxTiming(d = remote.decodeCode(tx.code24, channels(), inverted8(), tx.learning)) {
+  const config = readSendConfig();
+  if (config.error) {
+    ui.txBit.textContent = ui.txSync.textContent = ui.txTotal.textContent = '—';
+    renderWave(ui.txWave, tx.code24, d, config.error);
+    return;
+  }
+  const t = remote.describeTxTiming(config.frameMs, config.repetitions);
+  ui.txBit.textContent = t.bit;
+  ui.txSync.textContent = t.sync;
+  ui.txTotal.textContent = t.total;
+  ui.txTotalLabel.textContent = `Total · ${t.totalLabel}`;
+  renderWave(ui.txWave, tx.code24, d, `one frame = ${config.frameMs} ms (24 bits + its sync), sent ${config.repetitions} times`);
 }
 
-function onChannelsChanged() {
-  const mode = channels();
-  ui.inv8.disabled = mode !== 8;
-  if (mode !== 4) ui.learning.checked = false;
-  renderReceived();
-  updateVisual();
+function setMode(value) {
+  document.querySelector(`input[name=mode][value="${value}"]`).checked = true;
+  renderRx();
+  renderTx();
 }
 
-// Keeps the hex digits (a pasted "0xAB:CD:EF" works), the last six, padded on the left.
-function normalizeHex() {
-  let text = ui.hex.value.trim();
-  if (/^0x/i.test(text)) text = text.slice(2);
-  const digits = text.replace(/[^0-9a-f]/gi, '').toUpperCase();
-  if (!digits) return;
-  const six = digits.slice(-6).padStart(6, '0');
-  ui.hex.value = `${six.slice(0, 2)} ${six.slice(2, 4)} ${six.slice(4)}`;
+// Keeps the hex digits (a pasted "0xAB:CD:EF" works); six of them make a code.
+function hexDigits(text) {
+  let t = text.trim();
+  if (/^0x/i.test(t)) t = t.slice(2);
+  return t.replace(/[^0-9a-f]/gi, '').toUpperCase();
+}
+
+// ---- Activity: every press received and every send ------------------------
+
+function addActivity({ dir, code24, frameMs, repetitions, meta }) {
+  const li = el('li', 'row');
+  li.dataset.dir = dir;
+  const learning = remote.isLearningCode(code24);
+  const code = el('span', 'code');
+  code.append(el('span', 'mono', rf.formatCode24(code24)), el('span', 'kind', learning ? 'Learning' : 'Fixed'));
+  const metaEl = el('span', 'meta', meta ?? `${frameMs.toFixed(1)} ms · ×1`);
+  const acts = el('span', 'acts');
+  const use = el('button', 'small primary', 'Use');
+  use.title = 'Load into Send';
+  use.addEventListener('click', () => loadIntoSend(code24, frameMs, repetitions));
+  const keep = el('button', 'small', 'Save');
+  keep.addEventListener('click', () => openSaveDialog({ code24, frameMs: Math.round(frameMs), repetitions: repetitions ?? (Number(ui.reps.value) || 10) }));
+  acts.append(use, keep);
+  li.append(el('span', `dir ${dir}`, dir.toUpperCase()), el('span', 'time', time(false)), code, metaEl, acts);
+  ui.activity.prepend(li);
+  while (ui.activity.children.length > ACTIVITY_LENGTH) ui.activity.lastElementChild.remove();
+  return li;
+}
+
+function setActivityMeta(li, text) {
+  if (li) li.querySelector('.meta').textContent = text;
+}
+
+// ---- Saved remotes ---------------------------------------------------------
+
+let editing = null;   // { code24, frameMs, repetitions, signalId? } while the dialog is open
+let lastRemoteName = '';
+
+function persist() {
+  try {
+    saved.store(localStorage, remotes);
+  } catch (e) {
+    log(`Could not keep the saved remotes in this browser: ${e.message}`);
+  }
+  renderSaved();
+}
+
+function suggestedName(code24) {
+  const d = remote.decodeCode(code24, channels(), inverted8());
+  const pressed = d.buttons.slice(0, d.buttonCount).map((s, i) => (s === 'high' ? `D${i}` : null)).filter(Boolean);
+  return pressed.length ? `Button ${pressed.join(' + ')}` : rf.formatCode24(code24);
+}
+
+function openSaveDialog(signal, existing = null) {
+  editing = { ...signal, signalId: existing?.id ?? null };
+  ui.saveTitle.textContent = existing ? 'Edit signal' : 'Save signal';
+  ui.savePreview.textContent = `${rf.formatCode24(signal.code24)} · ${signal.frameMs} ms × ${signal.repetitions}`;
+  ui.saveName.value = existing ? existing.name : suggestedName(signal.code24);
+  ui.saveRemote.value = existing ? existing.remoteName : lastRemoteName;
+  ui.remoteNames.textContent = '';
+  for (const g of remotes) ui.remoteNames.append(Object.assign(document.createElement('option'), { value: g.name }));
+  ui.saveDlg.showModal();
+  ui.saveName.select();
+}
+
+function saveFromDialog(e) {
+  e.preventDefault();
+  if (!editing) return;
+  const name = ui.saveName.value.trim() || rf.formatCode24(editing.code24);
+  lastRemoteName = ui.saveRemote.value.trim();
+  remotes = editing.signalId
+    ? saved.updateSignal(remotes, editing.signalId, { name, remoteName: lastRemoteName })
+    : saved.addSignal(remotes, lastRemoteName, { name, code24: editing.code24, frameMs: editing.frameMs, repetitions: editing.repetitions });
+  editing = null;
+  ui.saveDlg.close();
+  persist();
+}
+
+function renderSaved() {
+  ui.savedEmpty.hidden = remotes.length > 0;
+  ui.exportBtn.disabled = remotes.length === 0;
+  ui.savedList.textContent = '';
+  for (const g of remotes) {
+    const box = el('div', 'remote');
+    const head = el('div', 'remoteHead');
+    const acts = el('span', 'acts');
+    const rename = el('button', '', 'Rename');
+    rename.addEventListener('click', () => {
+      const name = prompt('Remote name', g.name);
+      if (name !== null) { remotes = saved.renameRemote(remotes, g.id, name); persist(); }
+    });
+    const del = el('button', '', 'Delete');
+    del.addEventListener('click', () => {
+      if (confirm(`Delete the remote "${g.name}" and its ${g.items.length} signal(s) from this browser? This cannot be undone.`)) {
+        remotes = saved.removeRemote(remotes, g.id); persist();
+      }
+    });
+    acts.append(rename, del);
+    head.append(el('span', 'name', g.name), el('span', 'muted', `· ${g.items.length}`), acts);
+    const list = el('div', 'signals');
+    for (const s of g.items) {
+      const card = el('div', 'signal');
+      const info = el('div', 'info');
+      info.append(el('div', 'name', s.name), el('div', 'sub', `${rf.formatCode24(s.code24)} · ${s.frameMs} ms × ${s.repetitions}`));
+      info.title = s.name;
+      const sActs = el('span', 'acts');
+      const edit = el('button', 'icon', '✎');
+      edit.setAttribute('aria-label', `Edit ${s.name}`);
+      edit.addEventListener('click', () => openSaveDialog(s, { id: s.id, name: s.name, remoteName: g.name }));
+      const remove = el('button', 'icon', '✕');
+      remove.setAttribute('aria-label', `Delete ${s.name}`);
+      remove.addEventListener('click', () => {
+        if (confirm(`Delete "${s.name}" from this browser? This cannot be undone.`)) { remotes = saved.removeSignal(remotes, s.id); persist(); }
+      });
+      const use = el('button', 'small', 'Use');
+      use.title = 'Load into Send';
+      use.addEventListener('click', () => loadIntoSend(s.code24, s.frameMs, s.repetitions));
+      sActs.append(edit, remove, use);
+      const sendBtn = el('button', 'small primary', 'Send');
+      sendBtn.dataset.send = '';
+      sendBtn.addEventListener('click', () => send(s.code24, s.frameMs, s.repetitions));
+      card.append(info, sActs, sendBtn);
+      list.append(card);
+    }
+    box.append(head, list);
+    ui.savedList.append(box);
+  }
+  refreshControls();
+}
+
+function exportSaved() {
+  const blob = new Blob([saved.toJson(remotes)], { type: 'application/json' });
+  const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: 'rf-analyzer-remotes.json' });
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+
+async function importSaved(file) {
+  try {
+    const before = saved.countSignals(remotes);
+    remotes = saved.merge(remotes, JSON.parse(await file.text()));
+    persist();
+    log(`Imported ${saved.countSignals(remotes) - before} signal(s) from ${file.name}.`);
+    alert(`Imported ${saved.countSignals(remotes) - before} new signal(s).`);
+  } catch (e) {
+    alert(`Could not import ${file.name}: ${e.message}`);
+  }
 }
 
 // ---- wiring --------------------------------------------------------------
 
 function init() {
   // The code panels work without a port too.
-  buildVisualGrid();
-  for (const r of document.querySelectorAll('input[name=channels]')) r.addEventListener('change', onChannelsChanged);
-  ui.inv8.addEventListener('change', () => { renderReceived(); updateVisual(); });
-  ui.learning.addEventListener('change', updateVisual);
-  ui.invHL.addEventListener('change', renderReceived);
-  ui.invPins.addEventListener('change', renderReceived);
+  for (const r of document.querySelectorAll('input[name=mode]')) r.addEventListener('change', () => setMode(r.value));
+  ui.rxInvHL.addEventListener('change', renderRx);
+  ui.rxInvPins.addEventListener('change', renderRx);
+  ui.txInvHL.addEventListener('change', () => renderTx());
+  ui.txInvPins.addEventListener('change', () => renderTx());
+  ui.learning.addEventListener('change', () => {
+    tx.learning = ui.learning.checked;
+    // Without learning, a learning float (01) becomes a plain float (10).
+    if (!tx.learning) for (let pin = 1; pin <= 8; pin++) {
+      const shift = 2 * (pin - 1);
+      if (((tx.code24 >> shift) & 3) === remote.PAIR_LEARNING_FLOAT) tx.code24 = remote.setPinPair(tx.code24, pin, remote.PAIR_FLOAT);
+    }
+    renderTx();
+  });
+  ui.hex.addEventListener('input', () => {
+    const digits = hexDigits(ui.hex.value);
+    if (digits.length !== 6) return;
+    tx = { code24: parseInt(digits, 16), learning: remote.isLearningCode(parseInt(digits, 16)) };
+    if (tx.learning && channels() !== 4) setMode('4');
+    renderTx({ fromHexInput: true });
+  });
+  ui.hex.addEventListener('blur', () => { ui.hex.value = rf.formatCode24(tx.code24); });
+  ui.hex.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !ui.send.disabled) sendFromEditor(); });
+  ui.send.addEventListener('click', sendFromEditor);
+  ui.frameMs.addEventListener('input', () => { syncPresets(); renderTxTiming(); });
+  ui.reps.addEventListener('input', () => renderTxTiming());
+  ui.presets.addEventListener('click', (e) => {
+    const ms = e.target.dataset?.ms;
+    if (ms) { ui.frameMs.value = ms; syncPresets(); renderTxTiming(); }
+  });
+  ui.rxUse.addEventListener('click', () => rx && loadIntoSend(rx.code24, rx.frameUs / 1000));
+  ui.rxSave.addEventListener('click', () => rx && openSaveDialog({ code24: rx.code24, frameMs: Math.round(rx.frameUs / 1000), repetitions: 10 }));
+  ui.txSave.addEventListener('click', () => {
+    const config = readSendConfig();
+    if (config.error) { showTxResult(config.error, 'bad'); return; }
+    openSaveDialog({ code24: tx.code24, frameMs: config.frameMs, repetitions: config.repetitions });
+  });
+  ui.saveForm.addEventListener('submit', saveFromDialog);
+  ui.saveCancel.addEventListener('click', () => { editing = null; ui.saveDlg.close(); });
+  ui.exportBtn.addEventListener('click', exportSaved);
+  ui.importBtn.addEventListener('click', () => ui.importFile.click());
+  ui.importFile.addEventListener('change', () => {
+    if (ui.importFile.files[0]) importSaved(ui.importFile.files[0]);
+    ui.importFile.value = '';
+  });
+  ui.minRepeats.addEventListener('change', () => {
+    const n = Math.min(20, Math.max(1, Number(ui.minRepeats.value) || 1));
+    ui.minRepeats.value = String(n);
+    filter = new rf.RepeatFilter(n);
+    frames = 0; shown = 0; updateStats();
+  });
+  ui.activityClear.addEventListener('click', () => { ui.activity.textContent = ''; lastRxEntry = null; frames = 0; shown = 0; updateStats(); });
+  ui.clear.addEventListener('click', () => { ui.log.textContent = ''; });
   ui.help.addEventListener('click', () => ui.helpDlg.showModal());
   ui.helpClose.addEventListener('click', () => ui.helpDlg.close());
-  onChannelsChanged();
+  window.addEventListener('storage', (e) => {
+    // Another tab of this page changed the saved remotes.
+    if (e.key === saved.STORAGE_KEY) { remotes = saved.load(localStorage); renderSaved(); }
+  });
+
+  syncPresets();
+  renderRx();
+  renderTx();
+  renderSaved();
 
   if (apis.length === 0) {
     $('unsupported').style.display = 'block';
@@ -540,30 +719,6 @@ function init() {
   if (serialApi) ui.connect.addEventListener('click', choose(serialApi, { filters: rf.CH340_FILTERS }));
   if (hidSerial) ui.connectHid.addEventListener('click', choose(hidSerial));
   ui.disconnect.addEventListener('click', () => closePort('Port closed.'));
-  ui.hexSend.addEventListener('click', sendHex);
-  ui.hex.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !ui.hexSend.disabled) sendHex(); });
-  ui.hex.addEventListener('blur', normalizeHex);
-  ui.hexClear.addEventListener('click', () => { ui.hex.value = ''; ui.hex.focus(); });
-  ui.visualSend.addEventListener('click', () => send(visualCode()));
-  ui.useRx.addEventListener('click', () => {
-    if (!lastRx) return;
-    ui.hex.value = rf.formatCode24(lastRx.code24);
-    const ms = rf.frameMsFromMicroseconds(lastRx.frameUs);
-    ui.frameMs.value = String(Math.min(rf.MAX_FRAME_MS, Math.max(rf.MIN_FRAME_MS, ms)));
-    syncPresets();
-  });
-  ui.presets.addEventListener('click', (e) => {
-    const ms = e.target.dataset?.ms;
-    if (ms) { ui.frameMs.value = ms; syncPresets(); }
-  });
-  ui.frameMs.addEventListener('input', syncPresets);
-  ui.minRepeats.addEventListener('change', () => {
-    const n = Math.min(20, Math.max(1, Number(ui.minRepeats.value) || 1));
-    ui.minRepeats.value = String(n);
-    filter = new rf.RepeatFilter(n);
-    frames = 0; shown = 0; updateStats();
-  });
-  ui.clear.addEventListener('click', () => { ui.log.textContent = ''; ui.history.textContent = ''; frames = 0; shown = 0; updateStats(); });
 
   // Hot-plug: reopen a port this site was already allowed to use.
   for (const api of apis) {
@@ -575,7 +730,6 @@ function init() {
     });
   }
 
-  syncPresets();
   refreshControls();
   if (new URLSearchParams(location.search).has('mock')) {
     import('./mock-serial.js').then(({ MockPort }) => openPort(new MockPort(), 'simulated analyzer'));

@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: 22
       - name: Protocol and decoding tests
-        run: node --test Web/protocol.test.mjs Web/remote.test.mjs
+        run: node --test Web/protocol.test.mjs Web/remote.test.mjs Web/saved.test.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

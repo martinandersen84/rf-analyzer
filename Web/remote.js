@@ -49,11 +49,14 @@ function pairState(pair) {
  * Splits a received code into what the Windows Data, Buttons and Address
  * panels show. channels: 4, 6 or 8; a learning code always reads as 4.
  */
-export function decodeCode(code24, channels, inverted8 = false) {
+export function decodeCode(code24, channels, inverted8 = false, forceLearning = undefined) {
   const [hi, mi, lo] = bytesOf(code24);
-  const learning = isLearningCode(code24);
+  // The sender says whether its code is a learning one; a received code is
+  // recognised by its 01 pairs.
+  const learning = forceLearning ?? isLearningCode(code24);
   const mode = learning ? 4 : channels;
   const buttons = Array(8).fill('low');
+  const buttonPairs = Array(8).fill('');   // the bits of each button, as sent
   let order, pattern, description, buttonBits, addressBits, addressHi = 0, addressMi = mi;
 
   if (learning) {
@@ -62,8 +65,11 @@ export function decodeCode(code24, channels, inverted8 = false) {
     description = '(4 bits buttons / 20 bits address)';
     const value = hi >> 4;
     buttonBits = `0b ${bin(value, 4)} (0x ${hex(value, 1)})`;
-    const single = [1, 2, 4, 8].indexOf(value);
-    if (single >= 0) buttons[single] = 'high';
+    // One bit per button: several can be pressed at once.
+    for (let d = 0; d < 4; d++) {
+      buttons[d] = (value >> d) & 1 ? 'high' : 'low';
+      buttonPairs[d] = String((value >> d) & 1);
+    }
     addressHi = hi & 15;
     addressBits = `0b ${bin(addressHi, 4)} ${bin(mi, 8)} ${bin(lo, 8)} (0x ${hex(addressHi, 1)} ${hex(mi, 2)} ${hex(lo, 2)})`;
   } else {
@@ -83,11 +89,17 @@ export function decodeCode(code24, channels, inverted8 = false) {
       if (index >= 0) buttons[index] = 'high';
     } else {
       // D0 is the top pair of the high byte, D3 the bottom one.
-      for (let d = 0; d < 4; d++) buttons[d] = pairState((hi >> (6 - 2 * d)) & 3);
+      for (let d = 0; d < 4; d++) {
+        const pair = (hi >> (6 - 2 * d)) & 3;
+        buttons[d] = pairState(pair);
+        buttonPairs[d] = bin(pair, 2);
+      }
       if (mode === 6) {
         const low4 = mi >> 4;
         buttons[4] = pairState((low4 >> 2) & 3);
         buttons[5] = pairState(low4 & 3);
+        buttonPairs[4] = bin((low4 >> 2) & 3, 2);
+        buttonPairs[5] = bin(low4 & 3, 2);
         buttonBits = `0b ${bin(hi, 8)} ${bin(low4, 4)} (0x ${hex(hi, 2)} ${hex(low4, 1)})`;
       } else {
         buttonBits = `0b ${bin(hi, 8)} (0x ${hex(hi, 2)})`;
@@ -121,6 +133,8 @@ export function decodeCode(code24, channels, inverted8 = false) {
     buttonBits,
     addressBits,
     buttons,          // 'high' | 'float' | 'low' for D0..D7
+    buttonPairs,      // bits of each button ('' for 8 channels, which use a table)
+    dataByte: hi,     // 8 channels: the table value
     buttonCount: mode === 4 ? 4 : mode,
     pins,             // bit pair per address pin
   };
@@ -153,32 +167,101 @@ export function describeTiming(frameUs, gapUs, learning) {
   };
 }
 
+export const invertPair = (pair) => (pair === PAIR_LOW ? PAIR_HIGH : pair === PAIR_HIGH ? PAIR_LOW : pair);
+
+// Bit position of address pin 1..10 (pins 9 and 10 exist only in learning codes).
+const pinShift = (pin) => (pin <= 8 ? 2 * (pin - 1) : 16 + 2 * (pin - 9));
+
+/** Sets address pin 1..10 to a bit pair. */
+export function setPinPair(code24, pin, pair) {
+  const shift = pinShift(pin);
+  return ((code24 & ~(3 << shift)) | ((pair & 3) << shift)) & 0xffffff;
+}
+
 /**
- * Builds the code of the Visual Send panel.
- * address: bit pair for pins A1..A10 (A9, A10 used only for learning codes).
- * buttons: D0..D7 as 'high' | 'float' | 'low'.
+ * Sets button D0..D7 to 'high' | 'float' | 'low', as the Windows Visual Send
+ * panel encodes it. 8 channels: one button at a time from the table ('low'
+ * on the pressed one leaves no button). Learning: one bit per button.
  */
-export function buildVisualCode({ channels, inverted8 = false, learning = false, address, buttons }) {
-  const pair = (state) => (state === 'high' ? PAIR_HIGH : state === 'float' ? PAIR_FLOAT : PAIR_LOW);
-  let hi = 0, mi = 0, lo = 0;
-
-  for (let i = 0; i < 4; i++) lo |= (address[i] & 3) << (2 * i);
-  mi |= (address[4] & 3) | ((address[5] & 3) << 2);
-  if (channels === 6 && !learning) {
-    mi |= (pair(buttons[4]) << 6) | (pair(buttons[5]) << 4);
-  } else {
-    mi |= ((address[6] & 3) << 4) | ((address[7] & 3) << 6);
-  }
-
+export function setButtonState(code24, index, state, { channels, inverted8 = false, learning = false }) {
+  const pair = state === 'high' ? PAIR_HIGH : state === 'float' ? PAIR_FLOAT : PAIR_LOW;
   if (learning) {
-    hi = (address[8] & 3) | ((address[9] & 3) << 2);
-    const bits = [0, 1, 2, 3].reduce((acc, d) => acc | (buttons[d] === 'high' ? 1 << d : 0), 0);
-    hi |= bits << 4;
-  } else if (channels === 8) {
-    const selected = buttons.findIndex((state) => state === 'high');
-    hi = selected >= 0 ? encode8ChannelButton(selected, inverted8) : 0;
-  } else {
-    hi = (pair(buttons[0]) << 6) | (pair(buttons[1]) << 4) | (pair(buttons[2]) << 2) | pair(buttons[3]);
+    const bit = 1 << (20 + index);
+    return state === 'high' ? code24 | bit : code24 & ~bit;
   }
-  return (hi << 16) | (mi << 8) | lo;
+  if (channels === 8) {
+    const hi = state === 'high' ? encode8ChannelButton(index, inverted8) : 0;
+    return ((hi << 16) | (code24 & 0xffff)) >>> 0;
+  }
+  // D0..D3: pairs of the high byte from the top; 6 channels: D4, D5 at the top of the middle byte.
+  const shift = index < 4 ? 22 - 2 * index : index === 4 ? 14 : 12;
+  return ((code24 & ~(3 << shift)) | (pair << shift)) & 0xffffff;
+}
+
+/** Next state of a send button when clicked: not pressed, pressed, floating. */
+export function nextButtonState(state, { channels, learning = false }) {
+  if (learning || channels === 8) return state === 'high' ? 'low' : 'high';
+  return { low: 'high', high: 'float', float: 'low' }[state];
+}
+
+/** Next pair of an address pin when clicked: H, F, L (and learning float). */
+export function nextPinPair(pair, learning) {
+  return { [PAIR_HIGH]: PAIR_FLOAT, [PAIR_FLOAT]: PAIR_LOW, [PAIR_LOW]: learning ? PAIR_LEARNING_FLOAT : PAIR_HIGH, [PAIR_LEARNING_FLOAT]: PAIR_HIGH }[pair];
+}
+
+// A frame is 128 units: 24 bits of 4 units (0 = 1 high + 3 low, 1 = 3 high +
+// 1 low), sent from bit 0, then the sync (1 high + 31 low). Same as the
+// rf_library's RF_TX_Send().
+export const WAVE_WIDTH = 640;
+export const WAVE_HIGH_Y = 8;
+export const WAVE_LOW_Y = 48;
+
+/** SVG path of one frame as sent on air, and its bits in the same order. */
+export function waveform(code24) {
+  const unit = WAVE_WIDTH / 128;
+  const bits = [];
+  let x = 0;
+  let path = `M0 ${WAVE_LOW_Y}`;
+  const pulse = (high, total) => {
+    path += ` V${WAVE_HIGH_Y} H${x + high * unit} V${WAVE_LOW_Y} H${x + total * unit}`;
+    x += total * unit;
+  };
+  for (let i = 0; i < 24; i++) {
+    const bit = (code24 >> i) & 1;
+    bits.push(bit);
+    pulse(bit ? 3 : 1, 4);
+  }
+  pulse(1, 32);
+  return { path, bits };
+}
+
+/** The parts of a frame in the order they are sent, with their share of its time. */
+export function frameRegions(decoded) {
+  const share = (bits) => (bits * 4 * 100) / 128;
+  let parts;
+  if (decoded.learning) {
+    parts = [['address', 20, 'Address · pin 1 → 10'], ['buttons', 4, 'D0 → D3']];
+  } else if (decoded.mode === 6) {
+    parts = [['address', 12, 'Address · pin 1 → 6'], ['buttons', 12, 'Buttons D5 → D0']];
+  } else if (decoded.mode === 8) {
+    parts = [['address', 16, 'Address · pin 1 → 8'], ['buttons', 8, 'Data']];
+  } else {
+    parts = [['address', 16, 'Address · pin 1 → 8'], ['buttons', 8, 'Buttons D3 → D0']];
+  }
+  return parts.map(([kind, bits, label]) => ({ kind, label, width: share(bits) }))
+    .concat([{ kind: 'sync', label: 'Sync', width: 25 }]);
+}
+
+/** Timing of a send: each frame carries its own sync, plus one lead-in sync. */
+export function describeTxTiming(frameMs, repetitions) {
+  const leadIn = frameMs / 4;
+  const total = leadIn + frameMs * repetitions;
+  const n = (v, d) => v.toLocaleString('en-US', { maximumFractionDigits: d });
+  return {
+    bit: `${n((frameMs * 1000) / 32, 0)} µs`,
+    sync: `${n(frameMs / 4, 2)} ms`,
+    total: `${n(total, 2)} ms`,
+    totalLabel: `${repetitions} × ${frameMs} ms + lead-in sync`,
+    totalMs: total,
+  };
 }

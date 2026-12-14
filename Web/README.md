@@ -2,10 +2,18 @@
 
 Receives and sends RF codes from a web page through the browser's Web Serial
 API, or WebHID for the native-USB analyzer in HID mode. Same serial protocol as the Windows application (`Software/RfProtocol.vb`)
-and the same panels: remote channels (4, 6, 8, 8 inverted), data breakdown,
-timing, buttons, address with Invert H/L and Invert pins, visual send with
-learning code, hexadecimal send, and the communications log. The decoding
-follows `Software/frmMain.vb` (`DecodeData`, `GetVisualValue`).
+and the same decoding (`Software/frmMain.vb`: `DecodeData`, `GetVisualValue`),
+laid out in two columns:
+
+- **Received** and **Activity** (every press received and every send): the code
+  as bubbles (buttons and address pins, with Invert H/L and Invert pins), the
+  bit frame as sent on air and the timing;
+- **Send** (hex or clickable bubbles, learning code, frame time, repetitions)
+  and **Saved remotes**, kept in the browser's `localStorage` and exported or
+  imported as JSON.
+
+Any received code, send or saved signal can be loaded into Send with **Use**.
+The communications log is folded at the bottom.
 
 Published at **https://rf-analyzer.martinandersen.es** from the `master`
 branch by `.github/workflows/pages.yml`, after the protocol tests pass.
@@ -37,10 +45,12 @@ and a learning-code remote.
 ## Files
 
 - `protocol.js`: frames, parser, repeat filter and helpers;
-- `remote.js`: code breakdown, address drawing order, timing and visual send;
+- `remote.js`: code breakdown, address drawing order, bit frame, timing and
+  editing a code from the bubbles;
+- `saved.js`: saved remotes (browser storage, import and export);
 - `app.js`: connection, panels, receive and send;
 - `hid-serial.js`: WebHID transport that looks like `navigator.serial` to
   `app.js` (64-byte reports: byte 0 is the number of protocol bytes that follow);
 - `mock-serial.js`: simulated analyzer for `?mock`;
-- `protocol.test.mjs`, `remote.test.mjs`: tests, run with
-  `node --test Web/protocol.test.mjs Web/remote.test.mjs`.
+- `protocol.test.mjs`, `remote.test.mjs`, `saved.test.mjs`: tests, run with
+  `node --test Web/protocol.test.mjs Web/remote.test.mjs Web/saved.test.mjs`.

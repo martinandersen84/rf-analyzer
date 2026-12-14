@@ -51,8 +51,12 @@ test('learning code: detected by a 01 pair, always 4 channels', () => {
   assert.deepEqual(d.buttons.slice(0, 4), ['high', 'low', 'low', 'low']);
   assert.equal(d.addressBits, '0b 1000 00010011 11101110 (0x 8 13 EE)');
   assert.deepEqual(d.pins, [2, 3, 2, 3, 3, 0, 1, 0, 0, 2]);
-  // Several buttons at once is not a single learning button.
-  assert.equal(r.decodeCode(0x3013ee, 4).buttons.indexOf('high'), -1);
+  assert.deepEqual(d.buttonPairs.slice(0, 4), ['1', '0', '0', '0']);
+  // One bit per button: several can be pressed at once.
+  assert.deepEqual(r.decodeCode(0x3013ee, 4).buttons.slice(0, 4), ['high', 'high', 'low', 'low']);
+  // The sender can say it is a learning code even without a 01 pair.
+  assert.equal(r.decodeCode(0x2aaaaa, 4).learning, false);
+  assert.equal(r.decodeCode(0x2aaaaa, 4, false, true).learning, true);
 });
 
 test('address drawing: invert pins and invert H/L', () => {
@@ -70,35 +74,67 @@ test('timing panel', () => {
   assert.equal(r.describeTiming(59200, 2500000, false).gap, '2.50 s');
 });
 
-test('visual send codes', () => {
-  const floating = Array(10).fill(r.PAIR_FLOAT);
-  const none = Array(8).fill('low');
-  assert.equal(r.buildVisualCode({ channels: 4, address: floating, buttons: none }), 0x00aaaa);
+// Builds a code the way the Send panel does: address pins, then buttons.
+function build(opts, address, buttons) {
+  let code = 0;
+  address.forEach((pair, i) => { code = r.setPinPair(code, i + 1, pair); });
+  buttons.forEach((state, i) => { if (state !== 'low') code = r.setButtonState(code, i, state, opts); });
+  return code;
+}
 
-  const d0 = ['high', ...Array(7).fill('low')];
-  assert.equal(r.buildVisualCode({ channels: 4, learning: true, address: floating, buttons: d0 }), 0x1aaaaa);
-
-  const d2 = ['low', 'low', 'high', 'low', 'low', 'low', 'low', 'low'];
-  assert.equal(r.buildVisualCode({ channels: 8, address: floating, buttons: d2 }), 0x3caaaa);
-  assert.equal(r.buildVisualCode({ channels: 8, inverted8: true, address: floating, buttons: d2 }), 0x0faaaa);
-
-  const six = ['low', 'low', 'low', 'low', 'high', 'float', 'low', 'low'];
-  assert.equal(r.buildVisualCode({ channels: 6, address: floating, buttons: six }), 0x00eaaa);
+test('send codes match the Windows Visual Send panel', () => {
+  const floating = (n) => Array(n).fill(r.PAIR_FLOAT);
+  assert.equal(build({ channels: 4 }, floating(8), []), 0x00aaaa);
+  assert.equal(build({ channels: 4, learning: true }, floating(10), ['high']), 0x1aaaaa);
+  assert.equal(build({ channels: 8 }, floating(8), ['low', 'low', 'high']), 0x3caaaa);
+  assert.equal(build({ channels: 8, inverted8: true }, floating(8), ['low', 'low', 'high']), 0x0faaaa);
+  assert.equal(build({ channels: 6 }, floating(6), ['low', 'low', 'low', 'low', 'high', 'float']), 0x00eaaa);
+  // 8 channels: one button at a time, and releasing it leaves none.
+  let code = r.setButtonState(0x3caaaa, 5, 'high', { channels: 8 });
+  assert.equal(code, 0x0faaaa);
+  assert.equal(r.setButtonState(code, 5, 'low', { channels: 8 }), 0x00aaaa);
 });
 
-test('visual send and receive agree', () => {
-  const address = [3, 0, 2, 3, 0, 2, 3, 0, 0, 0];
-  const buttons = ['high', 'float', 'low', 'high', 'float', 'high', 'low', 'low'];
+test('click cycles', () => {
+  assert.deepEqual(['low', 'high', 'float'].map((s) => r.nextButtonState(s, { channels: 4 })), ['high', 'float', 'low']);
+  assert.equal(r.nextButtonState('high', { channels: 8 }), 'low');
+  assert.equal(r.nextButtonState('low', { channels: 4, learning: true }), 'high');
+  assert.deepEqual([3, 2, 0].map((p) => r.nextPinPair(p, false)), [2, 0, 3]);
+  assert.deepEqual([0, 1].map((p) => r.nextPinPair(p, true)), [1, 3]);
+  assert.deepEqual([0, 1, 2, 3].map(r.invertPair), [3, 1, 2, 0]);
+});
+
+test('send and receive agree', () => {
+  const address = [3, 0, 2, 3, 0, 2, 3, 0];
+  const buttons = ['high', 'float', 'low', 'high', 'float', 'high'];
   for (const channels of [4, 6]) {
-    const code = r.buildVisualCode({ channels, address, buttons });
-    const d = r.decodeCode(code, channels);
+    const d = r.decodeCode(build({ channels }, address.slice(0, channels === 6 ? 6 : 8), buttons.slice(0, channels)), channels);
     assert.deepEqual(d.buttons.slice(0, d.buttonCount), buttons.slice(0, d.buttonCount));
     assert.deepEqual(d.pins, address.slice(0, d.pins.length));
   }
   const learnAddress = [3, 0, 1, 2, 3, 0, 1, 2, 3, 1];
-  const code = r.buildVisualCode({ channels: 4, learning: true, address: learnAddress, buttons: ['low', 'low', 'high', 'low'] });
-  const d = r.decodeCode(code, 4);
+  const d = r.decodeCode(build({ channels: 4, learning: true }, learnAddress, ['low', 'low', 'high', 'high']), 4);
   assert.equal(d.learning, true);
   assert.deepEqual(d.pins, learnAddress);
-  assert.equal(d.buttons.indexOf('high'), 2);
+  assert.deepEqual(d.buttons.slice(0, 4), ['low', 'low', 'high', 'high']);
+});
+
+test('bit frame as sent on air', () => {
+  const { path, bits } = r.waveform(0x000001);
+  assert.deepEqual(bits, [1, ...Array(23).fill(0)]);
+  // Bit 0 is a one: 3 units high (5 px each), 1 low; the next is a zero.
+  assert.ok(path.startsWith('M0 48 V8 H15 V48 H20 V8 H25 V48 H40'));
+  assert.ok(path.endsWith('V8 H485 V48 H640'), 'the sync closes the 640 px frame');
+  const widths = (code, ch) => r.frameRegions(r.decodeCode(code, ch)).map((x) => x.width);
+  assert.deepEqual(widths(0x00cbee, 4), [50, 25, 25]);
+  assert.deepEqual(widths(0x00cbee, 6), [37.5, 37.5, 25]);
+  assert.deepEqual(widths(0x1813ee, 4), [62.5, 12.5, 25]);
+});
+
+test('send timing: each frame has its sync, plus one lead-in sync', () => {
+  const t = r.describeTxTiming(16, 10);
+  assert.equal(t.bit, '500 µs');
+  assert.equal(t.sync, '4 ms');
+  assert.equal(t.total, '164 ms');
+  assert.equal(r.describeTxTiming(59, 3).total, '191.75 ms');
 });

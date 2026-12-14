@@ -146,3 +146,26 @@ test('a held press keeps its shortest frame', () => {
   assert.deepEqual(r.pressTiming(first, { frameUs: 117320, gapUs: 70 }), first);
   assert.deepEqual(r.pressTiming({ frameUs: 117320, gapUs: 70 }, first), first);
 });
+
+test('Auto: channels and family from the codes of one remote', () => {
+  // A real 6-channel remote: D0..D3 on the top byte, D4 and D5 on bits 12-15.
+  const sixChannel = [0xc00bee, 0x300bee, 0x0c0bee, 0x030bee, 0x003bee, 0x00cbee];
+  const pick = (code, history) => {
+    const a = r.detectRemote(code, history);
+    return [a.channels, a.learning, a.confidence, a.family.name];
+  };
+  assert.deepEqual(pick(0xc00bee, []), [4, false, 'guess', 'PT2262-type']);
+  assert.deepEqual(pick(0x00cbee, []), [6, false, 'guess', 'PT2262-type']);
+  assert.deepEqual(pick(0xc00bee, [0x300bee]), [4, false, 'likely', 'PT2262-type']);
+  assert.deepEqual(pick(0xc00bee, sixChannel), [6, false, 'sure', 'PT2262-type']);
+  assert.equal(r.detectRemote(0xc00bee, sixChannel).buttonsSeen, 6);
+  // Codes of another remote (other address) do not count.
+  assert.deepEqual(pick(0xc0aaaa, sixChannel), [4, false, 'guess', 'PT2262-type']);
+  // 8 channels: 3F, 3C, 33 or 0F on the button byte.
+  assert.deepEqual(pick(0x3faaaa, []), [8, false, 'sure', 'PT2262-type']);
+  assert.deepEqual(pick(0xc0aaaa, [0x3caaaa]), [8, false, 'sure', 'PT2262-type']);
+  // Learning: a 01 pair in this code or in another button of the same remote.
+  assert.deepEqual(pick(0x1813ee, []), [4, true, 'sure', 'EV1527-type']);
+  assert.equal(r.isLearningCode(0x2aaaaa), false);
+  assert.deepEqual(pick(0x2aaaaa, [0x1aaaaa]), [4, true, 'sure', 'EV1527-type']);
+});

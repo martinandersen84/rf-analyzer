@@ -53,6 +53,8 @@
   .tag { font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
   .tag.rx { color: var(--accent); } .tag.tx { color: var(--tx); }
   .chip { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #eef1f5; color: var(--slate); }
+  .chip.family { background: #fff; border: 1px solid var(--border); font-weight: 500; color: var(--muted); }
+  .chip[hidden] { display: none; }
   h2 { margin: 0; font-size: 15px; font-weight: 700; }
   .codeRow { display: flex; align-items: center; gap: 12px; margin: 10px 0 14px; flex-wrap: wrap; }
   .bigCode { font: 600 40px/1.1 var(--mono); letter-spacing: .04em; }
@@ -187,7 +189,8 @@
   <div class="brand">
     <span class="muted" style="font-size:13px">Remote</span>
     <span class="seg" role="radiogroup" aria-label="Remote type">
-      <label><input type="radio" name="mode" value="4" checked>4 ch</label>
+      <label title="Finds the remote from the codes received: channels, fixed or learning"><input type="radio" name="mode" value="auto" checked>Auto</label>
+      <label><input type="radio" name="mode" value="4">4 ch</label>
       <label><input type="radio" name="mode" value="6">6 ch</label>
       <label><input type="radio" name="mode" value="8">8 ch</label>
       <label title="8 channels with the button order inverted"><input type="radio" name="mode" value="8i">8 ch inv</label>
@@ -211,7 +214,8 @@
     <section class="card waiting" id="rxCard">
       <div class="head">
         <span class="tag rx">↓ Received</span>
-        <span class="chip" id="rxType">Fixed · 4 ch</span>
+        <span class="chip" id="rxType">Auto</span>
+        <span class="chip family" id="rxFamily" hidden></span>
         <span class="muted" style="font-size:12px" id="rxWhen">waiting for a remote…</span>
         <span class="grow"></span>
         <label class="field" style="flex-direction:row;align-items:center;gap:6px" title="A code is shown only after it arrives this many times in a row. 1 shows noise too.">Min. repeats <input id="minRepeats" type="number" min="1" max="20" value="2"></label>
@@ -246,6 +250,7 @@
       <div class="head">
         <span class="tag tx">↑ Send</span>
         <span class="chip" id="txType">Fixed · 4 ch</span>
+        <span class="chip family" id="txFamily"></span>
         <span class="grow"></span>
         <label class="check" style="font-size:13px"><input type="checkbox" id="learning">Learning code</label>
       </div>
@@ -329,6 +334,8 @@
     <p>Only one program or tab can have the port open: if it is open elsewhere, close it there to use it here. With firmware 1.4 the analyzer receives only while a program talks to it; the page keeps it active.</p>
     <h3>Remote</h3>
     <p>How codes are split into buttons and address: 4, 6 or 8 channels. 8 ch inv swaps the button order of 8-channel remotes. A learning code always shows as 4 channels.</p>
+    <p><b>Auto</b> finds it from the codes received. Codes of one remote share their address, and what changes between its buttons are the data pins: after two or three different buttons it knows 4 from 6 channels, and 8-channel remotes show values of their own (3F, 3C, 33 or 0F). With one button it is only a guess, marked "auto, 1 button". A 01 pair, in this code or in another button of the same remote, means a learning code. Auto cannot tell 8 ch from 8 ch inv: choose it by hand if the buttons come out in reverse order.</p>
+    <p>The encoder family is shown next to it: PT2262-type for fixed codes (PT2260, PT2262, PT2264 and clones) or EV1527-type for learning codes (EV1527, PT2240, HS1527…). The exact chip cannot be told: compatible encoders send the same frame.</p>
     <h3>Received and Send</h3>
     <ul>
       <li>The code is split into two groups: buttons (green pressed, gray floating, white not pressed) and address pins. Each pin shows the encoder pad: centre joined to H is HIGH, to L is LOW, gray centre is FLOAT and red centre a learning float. Under each bubble are its bits.</li>

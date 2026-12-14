@@ -153,6 +153,65 @@ export function pinsForDrawing(pins, invertPins, invertHL) {
   return ordered;
 }
 
+// ---- Auto mode: what kind of remote sent a code --------------------------
+
+// 8-channel remotes put a value of EIGHT_CHANNEL_TABLE on the button byte.
+// These ones a 4-channel remote would only give with two or three buttons at
+// once. The normal and inverted orders use the same values, so the signal
+// cannot tell them apart.
+const EIGHT_CHANNEL_ONLY = new Set([0x3f, 0x3c, 0x33, 0x0f]);
+// Pins 1-6 are address in every layout, so codes of one remote share them.
+const SHARED_ADDRESS_MASK = 0x000fff;
+const LEARNING_ADDRESS_MASK = 0x0fffff;
+
+export const FAMILIES = {
+  fixed: {
+    name: 'PT2262-type',
+    detail: 'Fixed trinary code: PT2260, PT2262, PT2264 and clones such as SC2262 or HX2262.',
+  },
+  learning: {
+    name: 'EV1527-type',
+    detail: 'Learning code, 20-bit address and 4 button bits: EV1527, PT2240, HS1527 and similar.',
+  },
+};
+
+/**
+ * Guesses the remote that sent code24 from the code and from other codes
+ * received before (history), comparing the codes of the same remote: its
+ * address stays, and what changes between buttons are the data pins.
+ * The exact chip cannot be told: compatible encoders send the same frame.
+ *
+ * Returns { channels, learning, family, buttonsSeen, confidence } where
+ * confidence is 'sure', 'likely' (several buttons agree) or 'guess' (one button).
+ */
+export function detectRemote(code24, history = []) {
+  const codes = [...new Set([code24, ...history])];
+  const learningSiblings = codes.filter((c) => (c & LEARNING_ADDRESS_MASK) === (code24 & LEARNING_ADDRESS_MASK));
+  if (learningSiblings.some(isLearningCode)) {
+    return {
+      channels: 4, learning: true, family: FAMILIES.learning,
+      buttonsSeen: learningSiblings.length, confidence: 'sure',
+    };
+  }
+  const siblings = codes.filter((c) => !isLearningCode(c) && (c & SHARED_ADDRESS_MASK) === (code24 & SHARED_ADDRESS_MASK));
+  const result = (channels, confidence) => ({
+    channels, learning: false, family: FAMILIES.fixed, buttonsSeen: siblings.length, confidence,
+  });
+  const buttonBytes = siblings.map((c) => c >> 16);
+  const changed = siblings.reduce((bits, c) => bits | (c ^ code24), 0);
+  if (buttonBytes.some((b) => EIGHT_CHANNEL_ONLY.has(b))) return result(8, 'sure');
+  if (changed & 0x00f000) return result(6, 'sure');
+  if (siblings.length > 1) {
+    // Several buttons, all on the top byte with one pair each (C0, 30, 0C, 03):
+    // a 4-channel remote, or an 8-channel one that has not shown its other values yet.
+    return result(4, 'likely');
+  }
+  // One button only: no button on the top byte and one on pins D4/D5 means 6 channels.
+  const d4d5 = (code24 >> 12) & 0xf;
+  if ((code24 >> 16) === 0 && (d4d5 === 0xc || d4d5 === 0x3)) return result(6, 'guess');
+  return result(4, 'guess');
+}
+
 /**
  * Frame time of a press held over several frames: the shortest one. When a
  * frame is lost on air the next one measures two frames (and its sync), so

@@ -12,6 +12,11 @@ laid out in two columns:
   and **Saved remotes**, kept in the browser's `localStorage` and exported or
   imported as JSON.
 
+The remote type (Auto, 4, 6, 8 or 8 inverted channels) is chosen at the top.
+Auto compares the codes of the same remote (same address) to tell 4 from 6
+channels, spots 8-channel and learning remotes by their values, and shows the
+encoder family (PT2262-type or EV1527-type); `detectRemote` in `remote.js`.
+
 Any received code, send or saved signal can be loaded into Send with **Use**.
 The communications log is folded at the bottom.
 
@@ -45,8 +50,8 @@ and a learning-code remote.
 ## Files
 
 - `protocol.js`: frames, parser, repeat filter and helpers;
-- `remote.js`: code breakdown, address drawing order, bit frame, timing and
-  editing a code from the bubbles;
+- `remote.js`: code breakdown, remote detection (Auto), address drawing order,
+  bit frame, timing and editing a code from the bubbles;
 - `saved.js`: saved remotes (browser storage, import and export);
 - `app.js`: connection, panels, receive and send;
 - `hid-serial.js`: WebHID transport that looks like `navigator.serial` to

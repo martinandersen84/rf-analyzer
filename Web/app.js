@@ -18,7 +18,7 @@ const $ = (id) => document.getElementById(id);
 const ui = {
   statusBox: $('status'), status: $('statusText'),
   connect: $('connectBtn'), connectHid: $('connectHidBtn'), disconnect: $('disconnectBtn'),
-  rxCard: $('rxCard'), rxType: $('rxType'), rxWhen: $('rxWhen'), rxCode: $('rxCode'),
+  rxCard: $('rxCard'), rxType: $('rxType'), rxFamily: $('rxFamily'), txFamily: $('txFamily'), rxWhen: $('rxWhen'), rxCode: $('rxCode'),
   rxUse: $('rxUseBtn'), rxSave: $('rxSaveBtn'), rxGroups: $('rxGroups'), rxWave: $('rxWave'), rxTiming: $('rxTiming'),
   rxInvHL: $('rxInvHL'), rxInvPins: $('rxInvPins'), minRepeats: $('minRepeats'),
   activity: $('activity'), stats: $('stats'), activityClear: $('activityClear'),
@@ -50,7 +50,8 @@ let keepAliveTimer = null;  // firmware 1.4+ receives only while we keep talking
 let pendingTx = null;       // { code24, frameMs, repetitions, timer, entry }
 
 let rx = null;              // last accepted RX report, with .time and .count
-let tx = { code24: 0x00aaaa, learning: false };
+let tx = { code24: 0x00aaaa, learning: false, layout: null };
+const recentCodes = [];     // codes of recent presses, newest first, for Auto
 let remotes = saved.load(localStorage);
 let lastRxEntry = null;     // the Activity line of the press in progress
 
@@ -229,8 +230,9 @@ function handleRf(report) {
       time: newPress ? time(false) : rx.time,
       count: newPress ? 1 : rx.count + 1,
     };
-    // A learning code is always a 4-channel remote, as in the Windows app.
-    if (remote.isLearningCode(report.code24) && channels() !== 4) setMode('4');
+    if (newPress) rememberCode(report.code24);
+    // A learning code is always a 4-channel remote: a 6 or 8 chosen by hand gives way.
+    if (mode() !== 'auto' && remote.isLearningCode(report.code24) && manualLayout().channels !== 4) setMode('4');
     else renderRx();
     if (newPress) {
       lastRxEntry = addActivity({ dir: 'rx', code24: report.code24, frameMs: report.frameUs / 1000 });
@@ -318,8 +320,7 @@ function endPendingTx(outcome) {
 
 // Loads any received, sent or saved code into the Send panel.
 function loadIntoSend(code24, frameMs, repetitions) {
-  tx = { code24, learning: remote.isLearningCode(code24) };
-  if (tx.learning && channels() !== 4) setMode('4');
+  setTxCode(code24);
   ui.frameMs.value = String(Math.min(rf.MAX_FRAME_MS, Math.max(rf.MIN_FRAME_MS, Math.round(frameMs))));
   if (repetitions) ui.reps.value = String(repetitions);
   syncPresets();
@@ -336,8 +337,39 @@ function syncPresets() {
 // ---- the code drawn as bubbles and as a bit frame ------------------------
 
 const mode = () => document.querySelector('input[name=mode]:checked').value;
-const channels = () => (mode() === '4' ? 4 : mode() === '6' ? 6 : 8);
-const inverted8 = () => mode() === '8i';
+const manualLayout = () => ({
+  channels: mode() === '6' ? 6 : mode().startsWith('8') ? 8 : 4, inverted8: mode() === '8i', auto: null,
+});
+
+function rememberCode(code24) {
+  const i = recentCodes.indexOf(code24);
+  if (i >= 0) recentCodes.splice(i, 1);
+  recentCodes.unshift(code24);
+  recentCodes.length = Math.min(recentCodes.length, 40);
+}
+
+// How to split a code into buttons and address: the remote chosen by hand,
+// or in Auto what this code and the other buttons received say.
+function layoutOf(code24) {
+  if (mode() !== 'auto') return manualLayout();
+  const auto = remote.detectRemote(code24, recentCodes);
+  return { channels: auto.channels, inverted8: false, auto };
+}
+
+// The Send panel keeps the layout its code was loaded with, so clicking the
+// bubbles does not reshape them.
+function txLayout() {
+  if (mode() !== 'auto') return manualLayout();
+  if (!tx.layout) tx.layout = layoutOf(tx.code24);
+  return tx.layout;
+}
+
+function setTxCode(code24) {
+  tx = { code24, learning: false, layout: null };
+  const layout = txLayout();
+  tx.learning = layout.auto ? layout.auto.learning : remote.isLearningCode(code24);
+  if (!layout.auto && tx.learning && layout.channels !== 4) setMode('4');
+}
 const LETTERS = { 3: 'H', 2: 'F', 0: 'L', 1: '●' };
 const STATE_WORDS = { high: 'pressed', float: 'floating', low: 'not pressed' };
 const PAIR_WORDS = { 3: 'high', 2: 'float', 0: 'low', 1: 'learning float' };
@@ -349,9 +381,26 @@ function el(tag, className, text) {
   return e;
 }
 
-function typeLabel(d) {
-  if (d.learning) return 'Learning · 20-bit address';
-  return `Fixed · ${d.mode} ch${d.mode === 8 && inverted8() ? ' inv' : ''}`;
+function typeLabel(d, layout) {
+  const kind = d.learning ? 'Learning · 4 ch' : `Fixed · ${d.mode} ch${d.mode === 8 && layout.inverted8 ? ' inv' : ''}`;
+  if (!layout.auto) return kind;
+  const seen = layout.auto.buttonsSeen;
+  return `${kind} · auto, ${seen} button${seen === 1 ? '' : 's'}`;
+}
+
+function typeTitle(layout) {
+  if (!layout.auto) return 'Chosen in Remote. Auto finds it from the codes received.';
+  const a = layout.auto;
+  const how = { sure: 'Detected', likely: 'Most likely', guess: 'A guess from one button; press other buttons of the remote to confirm it' }[a.confidence];
+  return `${how}: ${a.buttonsSeen} button${a.buttonsSeen === 1 ? '' : 's'} of this remote received.` +
+    (a.channels === 8 ? ' The signal cannot tell 8 ch from 8 ch inv: choose 8 ch inv if the buttons come out in reverse order.' : '');
+}
+
+function showFamily(chip, d, visible) {
+  const family = remote.FAMILIES[d.learning ? 'learning' : 'fixed'];
+  chip.hidden = !visible;
+  chip.textContent = `${family.name} encoder`;
+  chip.title = `${family.detail} The exact chip cannot be told from the signal: compatible encoders send the same frame.`;
 }
 
 // Buttons and address pins. With handlers the bubbles are buttons that edit the code.
@@ -427,9 +476,12 @@ function renderWave(container, code24, d, caption) {
 
 function renderRx() {
   const code24 = rx ? rx.code24 : 0;
-  const d = remote.decodeCode(code24, channels(), inverted8());
+  const layout = layoutOf(code24);
+  const d = remote.decodeCode(code24, layout.channels, layout.inverted8);
   ui.rxCard.classList.toggle('waiting', rx === null);
-  ui.rxType.textContent = typeLabel(d);
+  ui.rxType.textContent = rx || !layout.auto ? typeLabel(d, layout) : 'Auto';
+  ui.rxType.title = rx ? typeTitle(layout) : '';
+  showFamily(ui.rxFamily, d, rx !== null);
   ui.rxCode.textContent = rx ? rf.formatCode24(code24) : '-- -- --';
   ui.rxWhen.textContent = rx ? `${rx.time} · ×${rx.count}` : 'waiting for a remote…';
   renderGroups(ui.rxGroups, d, { invPins: ui.rxInvPins.checked, invHL: ui.rxInvHL.checked });
@@ -445,12 +497,15 @@ function renderRx() {
 }
 
 function renderTx({ fromHexInput = false } = {}) {
-  ui.learning.disabled = channels() !== 4;
+  const layout = txLayout();
+  ui.learning.disabled = layout.channels !== 4;
   if (ui.learning.disabled) tx.learning = false;
   ui.learning.checked = tx.learning;
-  const d = remote.decodeCode(tx.code24, channels(), inverted8(), tx.learning);
-  const opts = { channels: channels(), inverted8: inverted8(), learning: tx.learning };
-  ui.txType.textContent = typeLabel(d);
+  const d = remote.decodeCode(tx.code24, layout.channels, layout.inverted8, tx.learning);
+  const opts = { channels: layout.channels, inverted8: layout.inverted8, learning: tx.learning };
+  ui.txType.textContent = typeLabel(d, layout);
+  ui.txType.title = typeTitle(layout);
+  showFamily(ui.txFamily, d, true);
   if (!fromHexInput) ui.hex.value = rf.formatCode24(tx.code24);
   ui.send.textContent = `Send ${rf.formatCode24(tx.code24)}`;
   renderGroups(ui.txGroups, d, {
@@ -470,7 +525,7 @@ function renderTx({ fromHexInput = false } = {}) {
   renderTxTiming(d);
 }
 
-function renderTxTiming(d = remote.decodeCode(tx.code24, channels(), inverted8(), tx.learning)) {
+function renderTxTiming(d = remote.decodeCode(tx.code24, txLayout().channels, txLayout().inverted8, tx.learning)) {
   const config = readSendConfig();
   if (config.error) {
     ui.txBit.textContent = ui.txSync.textContent = ui.txTotal.textContent = '—';
@@ -487,6 +542,10 @@ function renderTxTiming(d = remote.decodeCode(tx.code24, channels(), inverted8()
 
 function setMode(value) {
   document.querySelector(`input[name=mode][value="${value}"]`).checked = true;
+  // Back in Auto the Send code is looked at again: a 6 or 8 chosen by hand
+  // may have cleared its learning mark.
+  tx.layout = null;
+  if (value === 'auto') tx.learning = txLayout().auto.learning || tx.learning;
   renderRx();
   renderTx();
 }
@@ -541,7 +600,8 @@ function persist() {
 }
 
 function suggestedName(code24) {
-  const d = remote.decodeCode(code24, channels(), inverted8());
+  const layout = layoutOf(code24);
+  const d = remote.decodeCode(code24, layout.channels, layout.inverted8);
   const pressed = d.buttons.slice(0, d.buttonCount).map((s, i) => (s === 'high' ? `D${i}` : null)).filter(Boolean);
   return pressed.length ? `Button ${pressed.join(' + ')}` : rf.formatCode24(code24);
 }
@@ -663,8 +723,7 @@ function init() {
   ui.hex.addEventListener('input', () => {
     const digits = hexDigits(ui.hex.value);
     if (digits.length !== 6) return;
-    tx = { code24: parseInt(digits, 16), learning: remote.isLearningCode(parseInt(digits, 16)) };
-    if (tx.learning && channels() !== 4) setMode('4');
+    setTxCode(parseInt(digits, 16));
     renderTx({ fromHexInput: true });
   });
   ui.hex.addEventListener('blur', () => { ui.hex.value = rf.formatCode24(tx.code24); });

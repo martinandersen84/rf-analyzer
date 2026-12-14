@@ -10,10 +10,16 @@ confirmacion. Capacidades `0x1F`: las de siempre mas `0x10`, actualizacion por U
 
 ## Variantes
 
+La placa final usa **HID**: no crea puerto COM ni necesita drivers, y el
+bootloader ya es HID. Con HID funcionan la web (Connect HID, WebHID) y la CLI
+(`--port hid`); la aplicacion de Windows no lo soporta y se queda para las
+placas con CH340. **CDC** se mantiene como alternativa por si se retoma: sale
+del mismo codigo (`RFA_HID=0`) y funciona como un puerto COM mas.
+
 | Compilar | Archivo | USB | Uso |
 |---|---|---|---|
-| `.\build.ps1` | `build\rf_analyzer_usb.hex` | CDC, puerto COM, 04D8:000A | aplicacion de Windows, CLI y web como con el CH340 |
-| `.\build.ps1 -Hid` | `build\rf_analyzer_usb_hid.hex` | HID, informes de 64 bytes, 04D8:003F | web con WebHID |
+| `.\build.ps1` | `build\rf_analyzer_usb_hid.hex` | HID, informes de 64 bytes, 04D8:003F | web (Connect HID) y CLI (`--port hid`) |
+| `.\build.ps1 -Cdc` | `build\rf_analyzer_usb_cdc.hex` | CDC, puerto COM, 04D8:000A | aplicacion de Windows, CLI y web como con el CH340 |
 
 Los VID:PID son **provisionales** (demos CDC y HID de Microchip). Antes de
 fabricar hace falta un PID propio, distinto del MuRF (04D8:E51A).
@@ -25,8 +31,8 @@ despues los mismos bytes que por el puerto serie (ver `usb_desc_hid.h`).
 
 Corre sobre el bootloader HID del MuRF (`bl_map.h`, app en 0x0500).
 
-    .\flash.ps1                                 # CDC
-    .\flash.ps1 build\rf_analyzer_usb_hid.hex   # HID
+    .\flash.ps1          # HID
+    .\flash.ps1 -Cdc     # CDC
 
 `flash.ps1` no necesita tocar la placa: manda al analizador la orden
 `FF 55 52 46 41 FF 42` (por el puerto COM o en un informe HID), espera al

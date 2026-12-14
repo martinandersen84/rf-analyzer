@@ -2,7 +2,7 @@
  * File:   main.c
  * Author: IDEAA Lab
  *
- * RF Analyzer USB (PIC16F1455, CDC). Misma logica que el firmware 1.4 con CH340:
+ * RF Analyzer USB (PIC16F1455, HID o CDC). Misma logica que el firmware 1.4 con CH340:
  *  - recibe RF solo mientras el PC le manda ordenes (sesion de 5 s);
  *  - emite con RF_TX_Send() y confirma cada emision (TX ack);
  *  - responde a la consulta de identidad.

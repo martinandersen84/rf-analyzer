@@ -1,6 +1,6 @@
 ﻿# Actualiza el firmware USB del analizador sin tocar la placa (como murf_flash con el MuRF).
-# Uso:  .\flash.ps1                         -> graba build\rf_analyzer_usb.hex (CDC)
-#       .\flash.ps1 build\rf_analyzer_usb_hid.hex   (HID)
+# Uso:  .\flash.ps1                 -> graba build\rf_analyzer_usb_hid.hex (HID)
+#       .\flash.ps1 -Cdc            -> graba build\rf_analyzer_usb_cdc.hex (CDC)
 #       .\flash.ps1 otro.hex [-Port COM7]
 # Vale para pasar de una variante a la otra.
 #
@@ -12,13 +12,14 @@
 # Si ya esta en el bootloader (por ejemplo, tras pulsar SYNC 2 s), empieza en el paso 2.
 param(
     [Parameter(Position = 0)][string]$Hex,
+    [switch]$Cdc,
     [string]$Port,
     [string]$MurfTools,
     [int]$Esperar = 15000
 )
 $ErrorActionPreference = 'Stop'
 $here = Split-Path -Parent $MyInvocation.MyCommand.Path
-if (-not $Hex) { $Hex = Join-Path $here 'build\rf_analyzer_usb.hex' }
+if (-not $Hex) { $Hex = Join-Path $here $(if ($Cdc) { 'build\rf_analyzer_usb_cdc.hex' } else { 'build\rf_analyzer_usb_hid.hex' }) }
 if (-not $MurfTools) { $MurfTools = Join-Path $here '..\..\..\MuRF\Frimware\MuRF.X\tools' }
 $Hex = (Resolve-Path $Hex).Path
 $flash = Join-Path $MurfTools 'murf_flash.ps1'

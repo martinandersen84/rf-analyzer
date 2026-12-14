@@ -2,16 +2,17 @@
  * File:   project.h
  * Author: IDEAA Lab
  *
- * RF Analyzer con USB nativo (CDC, puerto COM virtual) para PIC16F1455.
+ * RF Analyzer con USB nativo (HID; CDC como alternativa) para PIC16F1455.
  * EN PRUEBAS sobre la placa del MuRF: receptor RF en RC1 (INT), LED WS2812
  * en RC5, pulsador SYNC en RA3. Emisor RF en RC2 (libre en el MuRF).
  *
  * Habla el mismo protocolo serie que el analizador con CH340 (firmware 1.4).
- * Dos variantes, segun RFA_HID (build.ps1 / build.ps1 -Hid):
- *  - CDC (RFA_HID=0): puerto COM virtual; la aplicacion de Windows, la CLI y la
- *    web funcionan igual que con el CH340.
- *  - HID (RFA_HID=1): sin puerto COM; los mismos bytes van en informes HID de
- *    64 bytes (ver usb_desc_hid.h).
+ * Dos variantes, segun RFA_HID (build.ps1 / build.ps1 -Cdc):
+ *  - HID (RFA_HID=1, la elegida): sin puerto COM ni drivers; los mismos bytes
+ *    van en informes HID de 64 bytes (ver usb_desc_hid.h). La usan la web
+ *    (WebHID) y la CLI (--port hid).
+ *  - CDC (RFA_HID=0, alternativa): puerto COM virtual; la aplicacion de
+ *    Windows, la CLI y la web funcionan igual que con el CH340.
  * Corre sobre el bootloader HID del MuRF (bl_map.h): app reubicada en APP_START.
  *
  * bl_map.h, ws2812_min.c y fuses.h son copias de MuRF/Frimware/MuRF.X
@@ -59,7 +60,7 @@
 
 //--- USB -----------------------------------------------------------------------
 #ifndef RFA_HID
-#define RFA_HID		0
+#define RFA_HID		1			//HID por defecto; 0 = CDC
 #endif
 
 //PROVISIONAL: PID de las demos CDC (000A) y HID personalizado (003F) de Microchip.

@@ -1,0 +1,12 @@
+# Estado local e historial de KiCad
+.history/
+*.kicad_prl
+*-backups/
+fp-info-cache
+~*.lck
+
+# Netlist intermedia: se regenera con kicad-cli y lleva rutas locales
+net.net
+
+# Notas de pedidos y precios
+PEDIDOS.md

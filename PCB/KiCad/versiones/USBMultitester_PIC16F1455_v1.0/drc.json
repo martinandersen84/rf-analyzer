@@ -1,0 +1,382 @@
+{
+    "$schema": "https://schemas.kicad.org/drc.v1.json",
+    "coordinate_units": "mm",
+    "date": "2026-12-14T20:42:21",
+    "ignored_checks": [
+        {
+            "description": "Footprint has no courtyard defined",
+            "key": "missing_courtyard"
+        },
+        {
+            "description": "Track endpoint not centered on via",
+            "key": "track_not_centered_on_via"
+        },
+        {
+            "description": "Tuning profile track geometries",
+            "key": "tuning_profile_track_geometries"
+        },
+        {
+            "description": "Footprint doesn't match symbol's footprint filters",
+            "key": "footprint_filters_mismatch"
+        },
+        {
+            "description": "Footprint component type doesn't match footprint pads",
+            "key": "footprint_type_mismatch"
+        }
+    ],
+    "included_severities": [
+        "error",
+        "warning"
+    ],
+    "kicad_version": "10.0.9",
+    "schematic_parity": [],
+    "source": "AnalizadorRF.kicad_pcb",
+    "unconnected_items": [],
+    "violations": [
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Huella R1",
+                    "pos": {
+                        "x": 110.4,
+                        "y": 106.0
+                    },
+                    "uuid": "01a9d7e7-1c3a-4300-8338-b078d9a53fd1"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Package_SO'",
+            "items": [
+                {
+                    "description": "Huella U1",
+                    "pos": {
+                        "x": 116.0,
+                        "y": 110.5
+                    },
+                    "uuid": "07dc54c5-5a92-4301-a59f-53d69c827626"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Huella R7",
+                    "pos": {
+                        "x": 140.74,
+                        "y": 117.0
+                    },
+                    "uuid": "17ae7cc5-af82-4899-986f-78da45e69167"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Huella R9",
+                    "pos": {
+                        "x": 148.1,
+                        "y": 117.0
+                    },
+                    "uuid": "3c447f71-49da-4e17-8ff5-fe05301b58ac"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Fuse'",
+            "items": [
+                {
+                    "description": "Huella F1",
+                    "pos": {
+                        "x": 112.5,
+                        "y": 102.0
+                    },
+                    "uuid": "59817eb9-d84e-4879-ab66-03d6d6d8bf87"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Huella J3",
+                    "pos": {
+                        "x": 125.5,
+                        "y": 107.96
+                    },
+                    "uuid": "5fa35de5-318b-480b-9f55-e6961b2d4e97"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Huella R3",
+                    "pos": {
+                        "x": 116.65,
+                        "y": 115.6
+                    },
+                    "uuid": "608b252f-6336-4f64-ab65-3948b2483679"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Connector_PinSocket_2.54mm'",
+            "items": [
+                {
+                    "description": "Huella J8",
+                    "pos": {
+                        "x": 150.9,
+                        "y": 107.96
+                    },
+                    "uuid": "6b11ed7f-d5d6-465a-addb-026b0c13b447"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Huella R4",
+                    "pos": {
+                        "x": 125.5,
+                        "y": 117.0
+                    },
+                    "uuid": "6d1686b0-8550-4232-b4bc-333a678c4cd9"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Huella J6",
+                    "pos": {
+                        "x": 140.74,
+                        "y": 107.96
+                    },
+                    "uuid": "6ed3650a-b4fa-4c0d-a2f4-67ca8bbd179e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Huella R6",
+                    "pos": {
+                        "x": 135.66,
+                        "y": 117.0
+                    },
+                    "uuid": "72261a60-5b3f-4fb6-a13e-3ca3e17d52ee"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Huella J7",
+                    "pos": {
+                        "x": 145.82,
+                        "y": 107.96
+                    },
+                    "uuid": "7ec87e34-b8d7-4fdf-9465-85856f436a1c"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Huella R10",
+                    "pos": {
+                        "x": 148.1,
+                        "y": 118.5
+                    },
+                    "uuid": "9b650fed-8f6a-4427-9140-b0fa83f14cf5"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Connector_USB'",
+            "items": [
+                {
+                    "description": "Huella J1",
+                    "pos": {
+                        "x": 103.5,
+                        "y": 110.5
+                    },
+                    "uuid": "a2b60c9e-3140-4f29-8971-854449803384"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Huella J4",
+                    "pos": {
+                        "x": 130.579999,
+                        "y": 107.96
+                    },
+                    "uuid": "a2d2bb60-e24e-4dd8-a4f9-7ff5dfb24b23"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Huella R2",
+                    "pos": {
+                        "x": 110.4,
+                        "y": 115.0
+                    },
+                    "uuid": "b9eb102e-a6b3-44cf-a7e3-b9a32e9c14b8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Huella C4",
+                    "pos": {
+                        "x": 121.0,
+                        "y": 117.6
+                    },
+                    "uuid": "c9a57bea-c6e3-4b45-849e-46255696c577"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Huella C1",
+                    "pos": {
+                        "x": 114.05,
+                        "y": 116.0
+                    },
+                    "uuid": "ccd11ec5-f47a-4e60-90e5-bfb344dbf09e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Connector_PinHeader_2.54mm'",
+            "items": [
+                {
+                    "description": "Huella J5",
+                    "pos": {
+                        "x": 135.66,
+                        "y": 107.96
+                    },
+                    "uuid": "de1d0a67-4de5-4bed-a99b-638bb011cb95"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Huella C3",
+                    "pos": {
+                        "x": 116.0,
+                        "y": 104.9
+                    },
+                    "uuid": "e2892cfd-3a74-4138-8989-48263ba5f57e"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Huella R5",
+                    "pos": {
+                        "x": 130.579999,
+                        "y": 117.0
+                    },
+                    "uuid": "e5e383bc-d783-4c13-9500-3bd60455eaa8"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Capacitor_SMD'",
+            "items": [
+                {
+                    "description": "Huella C2",
+                    "pos": {
+                        "x": 112.3,
+                        "y": 116.3
+                    },
+                    "uuid": "f31c5db4-eb94-46e0-86b4-9d060d505dcc"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        },
+        {
+            "description": "La configuración actual no incluye la biblioteca de huellas 'Resistor_SMD'",
+            "items": [
+                {
+                    "description": "Huella R8",
+                    "pos": {
+                        "x": 145.82,
+                        "y": 117.0
+                    },
+                    "uuid": "f9a21930-5eae-429e-88fc-62da8c389028"
+                }
+            ],
+            "severity": "warning",
+            "type": "lib_footprint_issues"
+        }
+    ]
+}

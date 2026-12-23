@@ -347,8 +347,6 @@ recargo.
   con cantidad 0.
 
 Pendiente:
-- La carcasa de `PCB/Carcasa/` es de la placa anterior: hay que rehacerla para
-  74,5 × 26 mm, los dos USB-C y el jumper.
 - Firmware y web para el 1459: bootloader, pines nuevos, modos por puerto,
   lectura de la tensión de los puertos y salidas en drenador abierto con el
   jumper en 3V3.

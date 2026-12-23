@@ -50,7 +50,9 @@ bootloader.
 - `bl_map.h`, `ws2812_min.c` y `fuses.h` son copias del MuRF (commit 31b6b19).
   Si cambia el mapa del bootloader, hay que copiar `bl_map.h` y recompilar.
 - La libreria RF es la del analizador (`../RF Analyzer.X/rf_library`).
-- Recibe bien tramas de 28 ms o mas. Con tramas mas cortas pierde flancos: la
-  libreria procesa cada flanco en el bucle principal y solo guarda el ultimo.
+- El WS580 no saca los pulsos de menos de unos 200 us, asi que en las tramas de
+  menos de 26 ms varios bits llegan pegados. Por eso se usa el decodificador V4
+  de la libreria (`RF_DECODE_V4`): desde 24 ms lee todas las probadas y de 16 a
+  22 ms, la mayoria (22 de 28 rafagas; con V2, ninguna).
 - CCS 5.118 no entiende `#if NOMBRE` en archivos con fin de linea LF: los
   fuentes tienen que estar en CRLF.

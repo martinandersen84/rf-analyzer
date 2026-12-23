@@ -23,7 +23,6 @@
 
 //#define RF_RX_TIMER0		//para que cuente con el timer0
 //#define RF_MANTENIDO_TIME_OUT	1000	//cuanto tiempo tiene que pasar para que se interprete como que no esta mantenido (en mS)
-//#define RF_DECODE_V1
 
 //constantes
 #define HEADER1			0xFF
@@ -109,6 +108,9 @@ int8 RxIndex = 0;
 //It lets receiver noise through as one-off random codes; the host filters them
 //(listen --min-repeats, default 2 identical consecutive frames).
 #define RF_TRAMA_MINIMA		12
+//V4 also decodes fast frames whose short pulses the receiver merges (a WS580
+//does it under 26 ms). The receiver is a plug-in module: it could be any.
+#define RF_DECODE_V4
 #include "rf_library/rf_rx.c"
 #define RF_TX_NO_LEGACY		//only RF_TX_Send() is used
 #include "rf_library/rf_tx.c"

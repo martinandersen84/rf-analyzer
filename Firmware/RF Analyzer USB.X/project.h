@@ -172,6 +172,8 @@ int16 bl_req;
 //--- Libreria RF (la misma que el analizador con CH340, sin cambios) ---------------
 #include "../RF Analyzer.X/rf_library/rf_remotes.h"
 #define RF_TRAMA_MINIMA		12
+//V4: el WS580 pega los pulsos cortos de las tramas de menos de 26 ms.
+#define RF_DECODE_V4
 #include "../RF Analyzer.X/rf_library/rf_rx.c"
 #define RF_TX_NO_LEGACY
 #include "../RF Analyzer.X/rf_library/rf_tx.c"

@@ -73,9 +73,9 @@ void main(void){
 	config();
 
 	while(TRUE){
-		//La libreria RF solo guarda el ultimo flanco: hay que llamar a DataReady()
-		//antes del siguiente (~150 us con tramas de 20 ms). Por eso el RF se mira en
-		//cada vuelta y el resto (USB, LED, SYNC) solo una vez por milisegundo.
+		//La libreria RF (V4) guarda los pulsos en una cola y DataReady() los procesa:
+		//el RF se mira en cada vuelta para que no se llene, y el resto (USB, LED,
+		//SYNC) solo una vez por milisegundo.
 		if((RfListening == TRUE) && (DataReady() == TRUE)){
 			TiempoEntreRecepciones = GetAndRestartInterFrameTime();
 			Recibido.Completo = rfBuffer.Completo;

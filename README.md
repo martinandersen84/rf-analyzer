@@ -119,7 +119,9 @@ The firmware currently provides:
 - hardware UART at 250000 baud;
 - RF edge capture with an external interrupt and a 1 us Timer1 time base
   (shared `rf_library`);
-- 24-bit RF receive and transmit;
+- 24-bit RF receive and transmit; reception uses the library's V4 decoder
+  (`RF_DECODE_V4`), which also reads fast frames whose short pulses the
+  receiver merges;
 - any RF frame time from 10 to 100 ms, sent with the library's
   `RF_TX_Send()` and measured within 0.4% of nominal;
 - 1 to 255 transmitted repetitions;
@@ -145,7 +147,7 @@ repetition decodable. Both come from the library's `RF_TX_Send()`, which
 
 `RF_TX_Send()` splits the frame into 128 short units, rounds each duration to
 the nearest microsecond and subtracts a fixed 6 us per delay (measured overhead
-5.7 us at 32 MHz). Measured through a 433 MHz receiver with a logic analyzer
+5.7 us at 32 MHz). Measured through a 315 MHz receiver with a logic analyzer
 (2 MHz sampling, rising edge to rising edge):
 
 | Frame | Measured | Error |
@@ -182,11 +184,19 @@ whole milliseconds.
 The decoder is deliberately specific to this pulse family. The firmware accepts
 frames from about 12 ms upwards (`RF_TRAMA_MINIMA 12` in `project.h`, pulses
 of 94 us or more), so 16 ms remotes decode even when they run a little fast or
-the receiver shortens their pulses. The price is receiver noise: with no
-remote nearby the test receiver produced about six one-off random codes per
-second. `listen` therefore shows a code only after two identical consecutive
-frames (see below), which removed all of them while keeping every real button
-press.
+the receiver shortens their pulses. The price is receiver noise, which can
+form one-off random codes. How many depends on the receiver module and on the
+decoder: with no remote nearby, the noisy receiver of a Rev 1.2 board gave 130
+codes in 16 s with the library's V2 decoder and 1 with V4. `listen` shows a
+code only after two identical consecutive frames (see below), which removes
+them.
+
+The receiver on the serial boards is a plug-in module and could be any model.
+Some, such as the WS580, do not output pulses under about 200 us, so in frames
+under 26 ms several bits arrive merged into one pulse. V4 reads the frame
+normally first and, if that fails, recovers the merged bits from the time they
+take. With a WS580 it reads most codes from 16 ms and all the tested ones from
+24 ms.
 
 ## Serial protocol v1
 
@@ -523,8 +533,9 @@ boards. Put device-specific behaviour in the analyzer firmware (`main.c`,
 library's own repository, are added without changing existing functions, and
 only then is the submodule pointer updated here.
 
-The analyzer needs `RF_TX_Send()`, which is in the library's `develop`
-branch; the submodule points there. The old transmit functions stay in the
+The analyzer needs `RF_TX_Send()` and the V4 decoder with its frame-duration
+fix (commit `a72f336`), which are in the library's `develop` branch; the
+submodule points there. The old transmit functions stay in the
 library with a compile-time deprecation warning; this project defines
 `RF_TX_NO_LEGACY`, so any remaining call to them fails to compile.
 
@@ -558,22 +569,38 @@ Build results:
 | Target | Result |
 | --- | --- |
 | Windows UI, CLI, and tests | 0 errors; 14/14 test groups pass |
-| PIC12F1840 | 0 errors; ROM 44%, RAM 30-54% |
-| PIC16F1825 alternative | 0 errors; ROM 21%, RAM 7-14% |
+| PIC12F1840 | 0 errors; ROM 53%, RAM 54-78% |
+| PIC16F1825 alternative | 0 errors; ROM 26%, RAM 13-20% |
+| PIC16F1455 native USB (HID) | 0 errors; ROM 62%, RAM 45-51% |
 
-Both firmware builds show two warnings from the library's `develop` receive
-code (`#warning` about spurious `0xFFFFFF` codes and an unused
-`prevRFmantenido`), not from the analyzer.
+The PIC12F1840 and PIC16F1825 builds show three warnings from the library's
+`develop` receive code (`#warning` about spurious `0xFFFFFF` codes and the
+unused `prevRFmantenido` and `CountedCycles`), not from the analyzer.
+
+Reception with the V4 decoder, 315 MHz, another analyzer transmitting 4 codes
+at 19 frame times from 16 to 100 ms, 10 frames per burst:
+
+| Receiver | Bursts read | Frames read | Frames over 2% off in `frame_us` |
+| --- | ---: | ---: | ---: |
+| Rev 1.2 board, noisy receiver, V2 | 76/76 | 676/760 | 6 |
+| Rev 1.2 board, noisy receiver, V4 | 76/76 | 678/760 | 0 |
+| v1.0 board, quiet receiver, V2 | 76/76 | 755/760 | 3 |
+| v1.0 board, quiet receiver, V4 | 76/76 | 755/760 | 0 |
+
+On the USB board (WS580), V4 read 22 of 28 bursts at 16-22 ms, where V2 read
+none.
+
+Not tested with V4: real remotes, weak signals, and a WS580 on a serial board.
 
 Hardware checks on a Rev 1.2 board (12F1840, flashed with Tiny Multi
-Bootloader+):
+Bootloader+), done with the V2 decoder:
 
 - discovery answers with capabilities `0F` (firmware 1.4);
 - with the port open and no command sent, nothing arrives in 8 s; after one
   identity query RF reports arrive for 5 s and then stop; `listen` and the
   Windows application keep receiving for as long as they run (15 s checked),
   and a transmission with the session closed is acknowledged;
-- transmission is acknowledged and decoded by a separate 433 MHz receiver at
+- transmission is acknowledged and decoded by a separate 315 MHz receiver at
   16-100 ms with 10 repetitions (timing table above);
 - a 5 ms frame time and zero repetitions are rejected with status `01`;
 - a partial command is discarded after the UART inter-byte timeout;
